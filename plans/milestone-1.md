@@ -2,7 +2,7 @@
 
 The plan for the first implementation milestone: what it builds in each repo, how the code is laid out, the order of work, and when it's done. The issues come from this plan in a separate step, and the GitHub milestone is named **Milestone 1**. Once the issues exist, they are the source of truth and this plan is history.
 
-**Status:** brainstormed with Filip on 2026-11-19. **Revised the same day:** real sandboxes are tested on a Hetzner test VM with the Sysbox provider instead of a Lima VM on the Mac ([ADR 0004 §5](../adr/0004-node-machines-in-the-sandbox.md#5-development-and-testing-call-revised-2026-11-19)). The QEMU provider and the template move after Milestone 1, to sandbox#18 and sandbox#19, so §4's `sbx create` walkthrough shows the later QEMU path; on the test VM, the Sysbox provider starts a workstation container instead of a VM. The sandbox issues are the source of truth. **Revised 2026-11-20:** all test coverage moves out of Milestone 1, to Milestone 2 or 3 (§3, §9). Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**.
+**Status:** brainstormed with Filip on 2026-11-19. **Revised the same day:** real sandboxes are tested on a Hetzner test VM with the Sysbox provider instead of a Lima VM on the Mac ([ADR 0004 §5](../adr/0004-node-machines-in-the-sandbox.md#5-development-and-testing-call-revised-2026-11-19)). The QEMU provider and the template move after Milestone 1, to sandbox#18 and sandbox#19, so §4's `sbx create` walkthrough shows the later QEMU path; on the test VM, the Sysbox provider starts a workstation container instead of a VM. The sandbox issues are the source of truth. **Revised 2026-11-20:** all test coverage moves out of Milestone 1, to Milestone 2 or 3 (§3, §9). **Revised 2026-11-21:** real sandboxes run on the staging sandbox host, `home-sbx`, a nested VM with KVM on Filip's home Proxmox server, set up with Ansible and deployed to from the private `infra` repo ([ADR 0006](../adr/0006-staging-and-infra-as-code.md), [staging plan](staging-and-infra.md)). The Hetzner VM becomes the staging stack host. Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**.
 
 **Inputs:** [ARCHITECTURE](../ARCHITECTURE.md), [FEATURES](../FEATURES.md), [ADR 0002](../adr/0002-learner-driven-scenarios-and-scale-target.md), [ADR 0003](../adr/0003-course-vm-hosting.md), [ADR 0004](../adr/0004-node-machines-in-the-sandbox.md), the [schema plan](schema-v0.1.md) and contracts `v0.1.1`, the lab interface design, and the scaffolds in `sandbox`, `api` and `web`.
 
@@ -14,13 +14,13 @@ The plan for the first implementation milestone: what it builds in each repo, ho
 
 | Half | Who | Ends with |
 |---|---|---|
-| **The real sandbox** | Filip | `sbx` creates a real sandbox on the Hetzner test VM through the Sysbox provider, its three nodes come up, and commands run on the workstation and on each node through the harness. |
+| **The real sandbox** | Filip | `sbx` creates a real sandbox on the staging sandbox host through the Sysbox provider, its three nodes come up, and commands run on the workstation and on each node through the harness. |
 | **The lab on the fake** | Person 2 and Person 3 | In the browser you sign in with a name, start a blank cluster, and watch the fake cluster on the canvas update live. |
 
 - The two halves meet at `ISandboxSession`. `api` builds against `FakeSandboxSession` in Milestone 1 and switches to the real `SandboxSession` in Milestone 2.
 - **No date.** The milestone is sized by its work, at about 10 hours a week per person. Filip's half is the biggest, and Filip takes on the extra hours (DECIDED).
 - **Course requirements:** only the final demo is graded, so issues are organised for the team, not for grading (DECIDED).
-- **The course VM** isn't available yet. If it arrives during Milestone 1, platform#6 (the KVM check) runs at once, and the VM setup (platform#8 to #10) waits for the milestone with the first deploy (DECIDED).
+- **The course VM** isn't available yet. If it arrives during Milestone 1, platform#6 (the KVM check) runs at once, and the VM setup (infra#4 to #6, runs of the `infra` playbook) waits for the milestone with the first deploy (DECIDED).
 
 ### Approaches considered
 
@@ -47,7 +47,7 @@ The plan for the first implementation milestone: what it builds in each repo, ho
 |---|---|---|
 | Sign-in | Name only, behind `IAuthProvider`. The name is the account: the same name signs in to the same account. A sturdier mechanism is planned later. | DECIDED |
 | libvirt | `envmgr` writes domain XML and runs `virsh`, with no native bindings | DECIDED |
-| Testing envmgr, harness and client together | A process provider runs the harness as a plain process, for quick local runs now. Once tests start, PR CI uses it to test the relay, `Hello`, exec and redials with no VM. Real sandboxes are tested by hand on the test VM. | DECIDED |
+| Testing envmgr, harness and client together | A process provider runs the harness as a plain process, for quick local runs now. Once tests start, PR CI uses it to test the relay, `Hello`, exec and redials with no VM. Real sandboxes are tested by hand on the staging sandbox host. | DECIDED |
 | `sandbox` releases | On every `feat` or `fix` merge, like `contracts`: the version comes from the PR title, and CI tags and publishes. `api` bumps `SandboxClient` by hand for now. | DECIDED |
 | Tests | Not in Milestone 1: no test projects and no test steps in CI (Filip, 2026-11-20). They come in Milestone 2 or 3, settled when Milestone 2 is planned (OPEN). The frameworks below stay decided for then. | DECIDED |
 | .NET tests | xUnit v3 | DECIDED |
@@ -58,7 +58,7 @@ The plan for the first implementation milestone: what it builds in each repo, ho
 | The Live lab's first data | The `api` socket on the fake comes first, and `web` builds against it. One fake, in C#. | DECIDED |
 | Scripts | Each repo keeps its scripts in `scripts/`. Tool configs, `.github/`, the Dockerfile and `platform`'s `deploy/`, `lint/` and `dev/` stay where they are. | DECIDED |
 | Web tests | Vitest, with Playwright later | CALL |
-| Real sandboxes | Tested on a Hetzner test VM in the tailnet, through the Sysbox provider, until the course VM arrives. Local machines run no VMs. | DECIDED |
+| Real sandboxes | Tested on the staging sandbox host, through the Sysbox provider, until the course VM arrives. Each `sandbox` release deploys there on its own (ADR 0006). Local machines run no VMs. | DECIDED |
 
 **Not decided here, because Milestone 1 doesn't need them:** the deploy format (nothing deploys to the course VM yet), the LLM provider and the helper budget (the helper is later).
 
@@ -91,7 +91,7 @@ src/
     Lifecycle/SandboxRegistry.cs          what exists, from the provider; re-adoption after a restart
     Lifecycle/StateStore.cs               StateDir: token hashes and IP leases, one file per sandbox
     Providers/ISandboxProvider.cs
-    Providers/Sysbox/SysboxProvider.cs    the test VM now, and the course VM's fallback
+    Providers/Sysbox/SysboxProvider.cs    the staging sandbox host now, and the course VM's fallback
     Providers/Qemu/                       QemuProvider, Virsh, DomainXml, CloudInitWriter: after Milestone 1
     Providers/Process/ProcessProvider.cs  quick local runs, and tests later: the harness as a plain process
   KubernetesLearning.Harness/             Native AOT
@@ -105,7 +105,7 @@ images/
   node/                                   Dockerfile: systemd, sshd, k3s with its airgap images
   workstation/                            the workstation container: learner and harness users, limits
   base/                                   Packer, QEMU builder: the sandbox VM template, after Milestone 1
-scripts/                                  building the images, setting up the test VM
+scripts/                                  building the images
 tests/                                    Milestone 2 or 3, not Milestone 1
   SandboxClient.Tests/  Harness.Tests/  EnvManager.Tests/
   Integration.Tests/                      envmgr + harness + SandboxClient on the process provider
@@ -155,12 +155,12 @@ Message types are the contracts' types. `api` creates sessions through a small f
 - **Node image** (`images/node/`): Ubuntu with systemd, openssh-server and k3s. k3s's own images come from its airgap tarball, so nothing is pulled at runtime. `cp` runs the `k3s` server unit, and `w1` and `w2` run `k3s-agent`. The cluster is created at boot in Milestone 1. Baking it into the template is a later speed-up (CALL).
 - **Template** (`images/base/`): Packer with the QEMU builder from an Ubuntu LTS cloud image (CALL: 24.04, if Sysbox supports it), built for x64 on the course VM once it has KVM (sandbox#18). It contains Docker, Sysbox, kubectl, the harness, the node image, the `learner` and `harness` users with the rights from ADR 0004 §3, and the units that start the nodes and the harness.
 - **Workstation image** (`images/workstation/`): the workstation as a Sysbox container for the Sysbox provider, with the `learner` and `harness` users, the rights from ADR 0004 §3 and the limits. The template reuses its setup script later.
-- **Sandbox network:** on the test VM, each session gets its own Docker network that reaches only `envmgr`'s harness endpoint (CALL).
+- **Sandbox network:** on the staging sandbox host, each session gets its own Docker network that reaches only `envmgr`'s harness endpoint (CALL).
 
-### The test VM
+### The staging sandbox host
 
-- Filip's Hetzner cloud VM, in the tailnet, with Docker and Sysbox from `scripts/setup-test-vm.sh` (sandbox#11). It has no KVM, so it runs the Sysbox path ([ADR 0004 §5](../adr/0004-node-machines-in-the-sandbox.md#5-development-and-testing-call-revised-2026-11-19)).
-- It's for the team's testing only. Its sandboxes share its kernel, so nothing else of value runs on it, and only SSH and Tailscale reach it.
+- `home-sbx`, a nested Ubuntu 24.04 VM with KVM on Filip's home Proxmox server, set up with Docker and Sysbox by the `infra` playbook (infra#2). It runs the Sysbox path now and the QEMU path later, and every `sandbox` release deploys there on its own (infra#3, sandbox#11; [ADR 0006](../adr/0006-staging-and-infra-as-code.md)).
+- It's for the team's testing only. Its sandboxes share its kernel, so nothing else of value runs on it, and only SSH from the home LAN reaches it.
 - The node image is the first thing tested there (sandbox#12), because everything after it depends on Sysbox running systemd, sshd and k3s.
 
 ## 5. `api` (Person 2 and Person 3, by feature)
@@ -259,7 +259,8 @@ dev/
 - The dev Compose reaches `next dev` and `api` on the host through `host.docker.internal`, which works on Windows and on the Mac (on Linux through `host-gateway`).
 - `api` gets read access to the `SandboxClient` package right after its first release (platform#20; a package can't be granted before it exists).
 - platform#13, the Docker-in-Docker profile, is closed as obsolete (ADR 0004).
-- `container-publish` comes at the end of the milestone (Filip, 2026-11-19), since nothing deploys yet. The images have never been built, so expect Dockerfile fixes.
+- `container-publish` comes at the end of the milestone (Filip, 2026-11-19), since nothing deploys yet. The images have never been built, so expect Dockerfile fixes. Its reusable workflow comes earlier, for the node and workstation images in sandbox#12 and #13 (ADR 0006).
+- **Machine setup and deploys** live in the private `infra` repo ([ADR 0006](../adr/0006-staging-and-infra-as-code.md)): infra#1 (the repo), infra#2 (the staging hosts with Ansible) and infra#3 (deploying each `sandbox` release to the staging sandbox host).
 
 ## 8. Order of work
 
@@ -267,7 +268,7 @@ The setup and then the tracks run in parallel. Arrows are hard dependencies.
 
 | Track | Order |
 |---|---|
-| **Filip** | 1. Dev Compose with Caddy → 2. release versioning, `sandbox-release`, `SandboxClient` with the `steady` fake, and the package grant → 3. harness, `envmgr`, the relay and exec on the process provider, and `sbx` → 4. the test VM, then the node image, the workstation image, node targets and the `SysboxProvider` → 5. re-adoption after restart. `container-publish` comes last; the remaining fake scripts follow the Live lab. |
+| **Filip** | 1. Dev Compose with Caddy → 2. release versioning, `sandbox-release`, `SandboxClient` with the `steady` fake, and the package grant → 3. harness, `envmgr`, the relay and exec on the process provider, and `sbx` → 4. the staging sandbox host (infra#2, infra#3), then the node image, the workstation image, node targets and the `SysboxProvider` → 5. re-adoption after restart. `container-publish` comes last; the remaining fake scripts follow the Live lab. |
 | **Setup** | Side by side, one person each, before the features: the `api` skeleton (EF, Postgres, proto JSON, `/healthz`) and the `web` shell (MUI, theme, layout, `lib/api.ts`). Then each person goes on to a feature, which spans both repos. |
 | **Sign-in and sessions** | 1. name-only sign-in → 2. sessions and `FakeProvisioner` → 3. login and home. |
 | **Live lab** | 1. `topologyReducer` on fixture messages → 2. the `api` socket and `LiveSession` on the fake, broadcasting straight through (needs Filip 2 and Sign-in 2) → 3. persist-then-broadcast and `Resync` → 4. `socket.ts`, `sessionStore` and the status banner → 5. the canvas. |
@@ -293,7 +294,7 @@ Moved out on 2026-11-20 (DECIDED by Filip), to Milestone 2 or 3:
 
 ## 10. Done when
 
-- [ ] On the test VM, `sbx create` gives a sandbox whose three nodes are Ready, `sbx exec` runs on the workstation and on each node, and `sbx destroy` leaves nothing behind.
+- [ ] On the staging sandbox host, `sbx create` gives a sandbox whose three nodes are Ready, `sbx exec` runs on the workstation and on each node, and `sbx destroy` leaves nothing behind.
 - [ ] Restarting `envmgr` keeps running sandboxes: they're re-adopted, the harness redials, and `sbx exec` works again.
 - [ ] A merge to `sandbox` `main` publishes the binaries and `SandboxClient`, and `api` uses that package. A merge to `api` or `web` `main` publishes an image.
 - [ ] On `localhost:8080`, on Windows and on the Mac: sign in with a name, start a blank cluster, watch the lab go from starting to live, and see the canvas draw the fake cluster and follow its script. A second tab shows the same thing. A reload catches up from the event log. Ending the session from home works.

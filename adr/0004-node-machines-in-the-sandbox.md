@@ -1,6 +1,7 @@
 # ADR 0004: Cluster nodes are machines inside the sandbox VM
 
 - **Status:** Accepted · 2026-11-19 · **DECIDED** by Filip: the node machines, the workstation, the learner's rights, and the fallback without KVM. Which path the course VM runs stays **OPEN** until platform#6. **Revised** the same day: §5 now tests real sandboxes on a Hetzner test VM through the Sysbox provider, instead of Lima on the Mac (CALL).
+- **Changed by:** [ADR 0006](0006-staging-and-infra-as-code.md), 2026-11-21. §5's Hetzner test VM becomes two staging hosts: real sandboxes run on `home-sbx`, a nested VM with KVM on the home Proxmox server, through the Sysbox path now and the QEMU path later, and Hetzner holds the staging stack.
 - **Changes:** the k3d cluster inside each sandbox ([ADR 0002](0002-learner-driven-scenarios-and-scale-target.md), [ARCHITECTURE §4.2–4.3](../ARCHITECTURE.md#42-envmgr--net-10-self-contained-daemon-on-the-course-vm--filip), [FEATURES §1](../FEATURES.md#1-your-own-real-cluster-in-one-click)), and the no-KVM column of [ADR 0003 §3](0003-course-vm-hosting.md#3-the-sandbox-type-depends-on-kvm-open-until-checked) with its build order in §4. The KVM column of ADR 0003 §3 still holds: one QEMU/libvirt VM per session. The Docker provider of [ADR 0001](0001-hosting-and-harness-transport.md) is dropped.
 - **Builds on:** contracts `v0.1`, which already models nodes as machines (`Target`, `StopNode`, `StopService`), from the [schema plan](../plans/schema-v0.1.md).
 
