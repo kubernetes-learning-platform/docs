@@ -224,6 +224,7 @@ Nothing changes on any host. The output fixes the values the later tasks use.
 - [ ] **Step 3:** Port test (review focus 2):
   - Run `ssh home-sbx 'docker run -d --name portcheck -p 8080:80 nginx:alpine && sleep 2 && ss -tlnH sport = :8080; docker rm -f portcheck'`.
   - Expected: only `127.0.0.1:8080`, nothing on `0.0.0.0` or `[::]`.
+  - Repeat on a user-defined network, which `ip` alone doesn't cover: `docker network create portnet && docker run -d --name portcheck2 --network portnet -p 8081:80 nginx:alpine && sleep 2 && ss -tlnH sport = :8081; docker rm -f portcheck2; docker network rm portnet`. Expected: only `127.0.0.1:8081`.
 - [ ] **Step 4:** Address pool test:
   - Run `ssh home-sbx 'docker network create poolcheck >/dev/null && docker network inspect poolcheck --format "{{(index .IPAM.Config 0).Subnet}}"; docker network rm poolcheck'`.
   - Expected: a `/24` inside `docker_address_pool.base`.
@@ -285,6 +286,7 @@ Nothing changes on any host. The output fixes the values the later tasks use.
   6. `./svc.sh install {{ runner_user }}` with `creates:` set to the unit file, then enable and start the unit.
 - [ ] **Step 2:** Run `ansible-lint`, the syntax check and `ansible-playbook site.yml --limit home-sbx`.
   - Expected: `gh api repos/kubernetes-learning-platform/infra/actions/runners --jq '.runners[] | {name, status, labels: [.labels[].name]}'` lists exactly one `home-sbx`, `online`, with `self-hosted`, `Linux`, `X64` and `staging-sandbox`.
+  - The role also looks the runner up on GitHub, and registers it again if GitHub removed it, for example after 14 days offline.
 - [ ] **Step 3:** Check its rights: `ssh home-sbx 'id gha-runner; sudo -l -U gha-runner'`. Expected: no `docker` or `sudo` group, and "not allowed to run sudo".
 - [ ] **Step 4:** Run the playbook again (review focus 3). Expected: `changed=0`, and the runner list still holds exactly one `home-sbx`.
 - [ ] **Step 5:** With Filip's go, commit `feat: add the runner role`.
