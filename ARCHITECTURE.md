@@ -168,7 +168,7 @@ The sandbox type depends on whether the VM supports nested virtualization (**OPE
 
 | Controller | Routes | Purpose |
 |---|---|---|
-| `AuthController` | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Delegates to `IAuthProvider`. The mechanism is **OPEN**, but the abstraction is fixed. |
+| `AuthController` | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Delegates to `IAuthProvider`. Name only for Milestone 1 (DECIDED); a sturdier mechanism later is **OPEN**, but the abstraction is fixed. |
 | `SessionsController` | `POST /api/sessions` (body: `scenarioId?`, none means a blank cluster; `repoUrl?` is stretch) · `GET /api/sessions` · `GET /api/sessions/{id}` · `DELETE /api/sessions/{id}` | Start/list/inspect/end. A start creates a `queued` session. Enforces one active session per user (DEFAULT). One scenario per session: picking another starts a new sandbox (CALL). |
 | `ScenariosController` | `GET /api/scenarios` · `GET /api/scenarios/{id}` | Scenario catalog for the home screen, with this account's progress. Goals and hint counts are included. Hint text arrives over the socket (`HintRequest`), and the `helper` notes and `solution` are never sent (CALL). |
 | `EventsController` | `GET /api/sessions/{id}/events?afterSeq=&limit=` | Event log pages for timeline + replay. Returns `application/x-protobuf` `EventBatch`. |
@@ -192,7 +192,7 @@ Health: `MapHealthChecks("/healthz")`, not a controller.
 | Realtime | `SessionSocketEndpoint`, `EventFanout`, `TopologyCache` | Assigns `seq`, **persists first, then broadcasts**, batching terminal output (about 50 ms) before writing it. Keeps the latest topology so a fresh socket gets a snapshot immediately. `Resync` replays from the store. |
 | Sandbox link | `LiveSession` + `SandboxClient` | `envmgr` is a separate process and can restart. If the `Connect` stream drops, the session goes `SessionStatus{reconnecting}`, in-flight tool calls fail with a retryable error, `SandboxClient` redials with backoff and jitter, and the fresh `TopologySnapshot` sent on reattach replaces the cached topology (flow 10). |
 | Persistence | `AppDbContext` (EF Core + Npgsql), `EventStore`, migrations | Tables below. |
-| Auth | `IAuthProvider`, `NameOnlyAuthProvider` | Name only for now: the name is the account (DECIDED for Milestone 1). A sturdier mechanism is planned later (OPEN). |
+| Auth | `IAuthProvider`, `NameOnlyAuthProvider` | Name only for now: the name is the account (DECIDED for Milestone 1). A sturdier mechanism is planned later (OPEN). Anyone who types a name gets that account; that's an accepted risk (§10). Details under **Sign-in** below. |
 
 **Scenarios library** (`KubernetesLearning.Scenarios`, Filip). No LLM dependency, so everything here works with the helper off (CALL):
 
@@ -217,11 +217,23 @@ Health: `MapHealthChecks("/healthz")`, not a controller.
 **Database** (CALL):
 
 ```
-users           (id, display_name, auth_subject, created_at)
+users           (id, display_name, auth_provider, auth_subject, created_at)   UNIQUE (auth_provider, auth_subject)
 sessions        (id, user_id, sandbox_id?, sandbox_host?, scenario_id?, repo_url?, status, tokens_used, created_at, ended_at?)
+                UNIQUE (user_id) WHERE status IN ('queued', 'starting', 'live', 'reconnecting')   -- one active session per user
 session_events  (session_id, seq, at, kind, payload bytea)   PK (session_id, seq)  -- append-only
 scenario_progress (user_id, scenario_id, step_id, status, helper_demonstrated, updated_at)   PK (user_id, scenario_id, step_id)
+data_protection_keys (id, friendly_name, xml)   -- ASP.NET Core Data Protection keys, via PersistKeysToDbContext
 ```
+
+`auth_provider` names the `IAuthProvider` that made the account (`name` for `NameOnlyAuthProvider`), and `auth_subject` is that provider's stable ID for the user. A later provider adds its own accounts without colliding with the name-based ones (CALL).
+
+**Sign-in** (CALL unless marked):
+
+- **Names.** `display_name` is trimmed and must be 1–40 characters with no control characters, or login returns 400 with `Error{INVALID_ARGUMENT}`. The name-only provider's `auth_subject` is the trimmed name, case-folded with `ToUpperInvariant`, so "Alice", "alice " and "ALICE" are one account. `display_name` keeps the spelling from the first sign-in.
+- **Find or create** is one upsert (`INSERT … ON CONFLICT (auth_provider, auth_subject) DO NOTHING`, then a select), so two tabs signing in at once get the same account.
+- **Cookie.** ASP.NET Core cookie authentication: `HttpOnly`, `SameSite=Lax`, `Secure` outside local dev, sliding expiry of 7 days. Logout deletes it.
+- **Keys survive restarts.** The cookie is encrypted with Data Protection keys, kept in `data_protection_keys`, so a redeploy or pod restart doesn't sign everyone out.
+- **Socket upgrade.** `/ws/sessions/{id}` checks that `Origin` is our own origin before it checks the cookie, against cross-site WebSocket hijacking. Then only the session's owner may connect (close code 1008).
 
 `session_events.payload` is the serialized `ServerMessage`, so replay feeds the browser **exactly** what it saw live.
 
@@ -644,6 +656,7 @@ The core works and can be demonstrated before any LLM work, because the product 
 12. **Checks run real commands in every sandbox.** They run every few seconds, so each one must stay cheap.
 13. **Scenario reset only covers the scenario's namespaces.** Scenarios must keep their resources inside them. Anything else needs **Start over**.
 14. **Sysbox nodes with systemd, sshd and k3s are untried here.** Check them first, with the node image on the staging sandbox host (sandbox#12), before anything depends on them.
+15. **Name-only sign-in is not protection.** Anyone on the tailnet who types a learner's name gets that account: its sessions, progress and event log. The socket's owner check only compares cookies, so it doesn't change this. Accepted for the demo, because only tailnet devices can reach the app (§11). Graders who pick the same name share one account, so give each a distinct name.
 
 ---
 
