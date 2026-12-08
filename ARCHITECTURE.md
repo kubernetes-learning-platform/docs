@@ -44,7 +44,7 @@
 | Person | Owns | DECIDED |
 |---|---|---|
 | **Filip** | Infra for every repo (CI, lint, releases, deploy), the course VM and the tailnet, `contracts`, `sandbox` (envmgr + harness + sandbox template), the **Agent** and **Scenarios** libraries, and the curated scenarios | ✅ |
-| **Person 2 and Person 3** | `api` and `web`, split **by feature across both repos** (2026-11-19): each takes whole features through `api` and `web`, so one person owns each feature and its contract end to end. Together: auth, sessions, the WebSocket gateway, persistence, the event log, queue integration and progress in `api`; the topology canvas, scenario panel, chat and question card, terminal, config inspector and timeline/replay in `web` | ✅ |
+| **Angela and Matea** | `api` and `web`, split **by feature across both repos** (2026-11-19): each takes whole features through `api` and `web`, so one person owns each feature and its contract end to end. Together: auth, sessions, the WebSocket gateway, persistence, the event log, queue integration and progress in `api`; the topology canvas, scenario panel, chat and question card, terminal, config inspector and timeline/replay in `web` | ✅ |
 
 People help across lines when needed (DECIDED). Filip has the most surface area, but most of it (contracts, CI, sandbox) has to exist first anyway, before `api` and `web` can go far.
 
@@ -61,8 +61,8 @@ All seven live in the GitHub organization [`kubernetes-learning-platform`](https
 | **`docs`** (parent) | Architecture, features, the original brief, ADRs. The hub that links every other repo. | Nothing | Filip (everyone contributes) |
 | **`contracts`** | Protobuf schema for the whole system + codegen | NuGet `KubernetesLearning.Contracts`, npm `@kubernetes-learning-platform/contracts` → GitHub Packages | Filip |
 | **`sandbox`** | `envmgr`, `harness`, `SandboxClient` library, dev CLI, the definition of the sandbox template, scenario demo images | envmgr binary + harness binary → GitHub Releases · NuGet `KubernetesLearning.SandboxClient` · sandbox template → the course VM · scenario images → GHCR | Filip |
-| **`api`** | ASP.NET Core backend + Scenarios library + Agent library + the first scenario | `api` image → GHCR | Person 2 and Person 3, by feature (Scenarios + Agent: Filip) |
-| **`web`** | Next.js frontend | `web` image → GHCR | Person 2 and Person 3, by feature |
+| **`api`** | ASP.NET Core backend + Scenarios library + Agent library + the first scenario | `api` image → GHCR | Angela and Matea, by feature (Scenarios + Agent: Filip) |
+| **`web`** | Next.js frontend | `web` image → GHCR | Angela and Matea, by feature |
 | **`platform`** | Reusable CI workflows, canonical lint configs, dev Compose | Nothing at runtime; other repos call its workflows | Filip |
 | **`infra`** (private) | The Ansible playbook, roles and inventories for every machine, and the deploy workflows on self-hosted runners ([ADR 0006](adr/0006-staging-and-infra-as-code.md)) | Nothing; it sets up the machines and deploys releases to them | Filip |
 
@@ -157,7 +157,7 @@ The sandbox type depends on whether the VM supports nested virtualization (**OPE
 
 ## 4. Services and their entry points
 
-### 4.1 `api` — ASP.NET Core (.NET 10) · Person 2, Person 3 + Filip
+### 4.1 `api` — ASP.NET Core (.NET 10) · Angela, Matea + Filip
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/api-dark.svg">
@@ -183,7 +183,7 @@ Every `ServerMessage` also carries its time and an `actor` (learner, helper, sce
 
 Health: `MapHealthChecks("/healthz")`, not a controller.
 
-**Internal services** (`KubernetesLearning.Api`, Person 2 and Person 3):
+**Internal services** (`KubernetesLearning.Api`, Angela and Matea):
 
 | Area | Classes | Role |
 |---|---|---|
@@ -305,7 +305,7 @@ Runs on the workstation, the sandbox VM itself, as its own user, never on a node
 | `TopologyModel` → `TopologyPublisher` | Normalized graph. Sends a snapshot on connect and on every `SnapshotRequest`, then revisioned diffs. |
 | `ClusterBootstrap` | Waits until `cp`, `w1` and `w2` are Ready, then reports `ClusterStatus` `READY`, or `FAILED` after a timeout |
 
-### 4.4 `web` — Next.js (App Router) · Person 2 and Person 3
+### 4.4 `web` — Next.js (App Router) · Angela and Matea
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/web-dark.svg">
@@ -493,7 +493,7 @@ sandbox/
 ```
 api/
 ├── src/
-│   ├── KubernetesLearning.Api/                    # Person 2
+│   ├── KubernetesLearning.Api/                    # Angela
 │   │   ├── Program.cs
 │   │   ├── Controllers/
 │   │   │   ├── AuthController.cs
@@ -618,7 +618,7 @@ infra/
 | Person | Runs locally |
 |---|---|
 | Filip | No VMs on the Mac. OrbStack runs the dev Compose, and `envmgr` with the process provider runs the harness as a plain process, for quick runs. Real sandboxes run on staging: `home-sbx`, a nested Ubuntu VM with KVM on a small home Proxmox server, gets every `sandbox` release and runs the `SysboxProvider` now and the QEMU path later ([ADR 0006](adr/0006-staging-and-infra-as-code.md), sandbox#11). |
-| Person 2 and Person 3 | Windows. `platform/dev` Compose runs Postgres and Caddy. `api` (`dotnet run`, port 5149) and `web` (`next dev`, port 3000) run on the host behind Caddy on `localhost:8080`, with the same routes as production. `api` runs with `Sandbox__Mode=Fake`: `FakeSandboxSession` plays a scripted cluster, picked with `Sandbox__FakeScript`, so no broker or sandbox is needed. |
+| Angela and Matea | Windows. `platform/dev` Compose runs Postgres and Caddy. `api` (`dotnet run`, port 5149) and `web` (`next dev`, port 3000) run on the host behind Caddy on `localhost:8080`, with the same routes as production. `api` runs with `Sandbox__Mode=Fake`: `FakeSandboxSession` plays a scripted cluster, picked with `Sandbox__FakeScript`, so no broker or sandbox is needed. |
 
 ---
 
@@ -626,7 +626,7 @@ infra/
 
 Milestones are named Milestone 1, Milestone 2 and so on, and each one is planned and created on GitHub when its turn comes (DECIDED 2026-11-19). Milestone 1 is planned in [plans/milestone-1.md](plans/milestone-1.md). The later rows are the draft each plan starts from.
 
-| | Filip | Person 2 and Person 3, by feature |
+| | Filip | Angela and Matea, by feature |
 |---|---|---|
 | **Milestone 1** (planned) | `SandboxClient` and the fake first; `envmgr`, the harness and exec, on the process provider and then a real sandbox with Sysbox node machines on the staging sandbox host, through the `SysboxProvider`; re-adoption after restart; releases in CI; the dev Compose (tests move to Milestone 2 or 3) | Sign-in and sessions; the live lab on the fake sandbox: the session socket, the event log with `Resync`, the topology canvas |
 | **Milestone 2** (draft) Scenarios | Join the halves: `api` on the real sandbox. The `QemuProvider` and template if the course VM has KVM. Harness PTY, checks and reset; `ScenarioRunner`; the first scenario; RabbitMQ + `jobs.proto`; the `envmgr` consumers and warm pool; the course VM set up, first deploy of the stack | Scenario and progress endpoints, queue integration, `queued` state, PTY plumbing, batched terminal writes, idle reaper; home screen with scenarios, scenario panel (goal, checks, hints, reset), xterm.js terminal, queued state |

@@ -158,8 +158,8 @@ GitHub has no nested repositories, so the organization groups them and this repo
 | **[docs](https://github.com/kubernetes-learning-platform/docs)** | This documentation hub | Filip (everyone contributes) | Current |
 | **[contracts](https://github.com/kubernetes-learning-platform/contracts)** | Protobuf schema for the whole system → NuGet + npm packages | Filip | Documentation only |
 | **[sandbox](https://github.com/kubernetes-learning-platform/sandbox)** | `envmgr` (daemon on the VM), `harness` (agent in each sandbox), SandboxClient library, sandbox template, scenario images | Filip | Documentation only |
-| **[api](https://github.com/kubernetes-learning-platform/api)** | ASP.NET Core backend + the Scenarios and Agent libraries | Person 2 (Scenarios + Agent: Filip) | Documentation only |
-| **[web](https://github.com/kubernetes-learning-platform/web)** | Next.js frontend: canvas, scenarios, terminal, helper chat, inspector, replay | Person 3 | Documentation only |
+| **[api](https://github.com/kubernetes-learning-platform/api)** | ASP.NET Core backend + the Scenarios and Agent libraries | Angela (Scenarios + Agent: Filip) | Documentation only |
+| **[web](https://github.com/kubernetes-learning-platform/web)** | Next.js frontend: canvas, scenarios, terminal, helper chat, inspector, replay | Matea | Documentation only |
 | **[platform](https://github.com/kubernetes-learning-platform/platform)** | Shared CI workflows, lint configs, dev Compose | Filip | Documentation only |
 | **[infra](https://github.com/kubernetes-learning-platform/infra)** (private) | The Ansible playbook that sets up every machine, and the deploy workflows ([ADR 0006](adr/0006-staging-and-infra-as-code.md)) | Filip | Current |
 
@@ -281,7 +281,7 @@ More in [platform → Conventions](https://github.com/kubernetes-learning-platfo
 | | Owns |
 |---|---|
 | **Filip** | Infra for every repo (CI, lint, releases, deploy), the VM and the tailnet, `contracts`, `sandbox`, the Scenarios and Agent libraries, curated scenarios |
-| **Person 2 and Person 3** | `api` and `web`, split by feature: each takes whole features through both repos, such as sign-in and sessions, or the live lab with its socket, event log and canvas |
+| **Angela and Matea** | `api` and `web`, split by feature: each takes whole features through both repos, such as sign-in and sessions, or the live lab with its socket, event log and canvas |
 
 ## Roadmap
 

@@ -207,6 +207,6 @@ Filip allowed this change to the home server (2026-11-21). Everything else there
 ## 10. Still open
 
 - When the freeze before the demo starts, after which the course VM gets only prod versions (OPEN).
-- Which tailnet `hetzner` and `home-sbx` join, and how Person 2 and Person 3 reach staging. Decided in Milestone 2 (OPEN).
+- Which tailnet `hetzner` and `home-sbx` join, and how Angela and Matea reach staging. Decided in Milestone 2 (OPEN).
 - Whether staging runs the tests once they exist. Decided with the tests in Milestone 2 or 3 (OPEN).
 - Where the qcow2 sandbox template is built (sandbox#18). ADR 0003 §6 puts the build on a self-hosted runner with KVM, started from the private repo. GitHub-hosted Linux runners reportedly support nested virtualization now. If Packer's QEMU builder gets KVM there, `sandbox` can build the template in its own release like every other artifact. One catch: a release file can be at most 2 GiB, so the template may need compressing or storing in GHCR. Checked when sandbox#18 starts (OPEN).

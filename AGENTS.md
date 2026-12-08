@@ -47,7 +47,7 @@ There is nothing to build. Before saying a change is done:
 - **ADRs.** A new decision gets a new ADR, or a dated revision of an existing one with its status line updated. A superseded ADR keeps its text; only its status line changes to say what replaced it.
 - **Consistency.** Repo names, package names (`KubernetesLearning.*`, `@kubernetes-learning-platform/contracts`), the proto package (`kubernetes_learning.v1`), controller and message names match across `README.md`, `ARCHITECTURE.md`, `FEATURES.md` and the ADRs.
 - **Diagrams.** Edit the sheet's definition in `generate.py`, never an SVG. Keep sheets small, about ten boxes, and put detail in tables and folder trees. When a sheet changes, update the `alt` text where it is embedded.
-- **People.** Teammates are Filip, Person 2 and Person 3.
+- **People.** Teammates are Filip, Angela and Matea.
 - **Naming.** "kubernetes-learning" is a placeholder name.
 - **Hosting.** Call the machine "the course-provided VM" or "the course VM", without naming the institution.
 - **Scale.** The 30-sandbox target is a neutral design target with no backstory. Users are "learners".

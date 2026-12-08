@@ -15,7 +15,7 @@ The plan for the first implementation milestone: what it builds in each repo, ho
 | Half | Who | Ends with |
 |---|---|---|
 | **The real sandbox** | Filip | `sbx` creates a real sandbox on the staging sandbox host through the Sysbox provider, its three nodes come up, and commands run on the workstation and on each node through the harness. |
-| **The lab on the fake** | Person 2 and Person 3 | In the browser you sign in with a name, start a blank cluster, and watch the fake cluster on the canvas update live. |
+| **The lab on the fake** | Angela and Matea | In the browser you sign in with a name, start a blank cluster, and watch the fake cluster on the canvas update live. |
 
 - The two halves meet at `ISandboxSession`. `api` builds against `FakeSandboxSession` in Milestone 1 and switches to the real `SandboxSession` in Milestone 2.
 - **No date.** The milestone is sized by its work, at about 10 hours a week per person. Filip's half is the biggest, and Filip takes on the extra hours (DECIDED).
@@ -35,11 +35,11 @@ The plan for the first implementation milestone: what it builds in each repo, ho
 **DECIDED** by Filip on 2026-11-19.
 
 - **Filip:** `sandbox` and `platform`, as before.
-- **Person 2 and Person 3** share `api` and `web`, split **by feature across both repos**, so one person owns each feature and its contract end to end. This replaces the split of [ARCHITECTURE §1](../ARCHITECTURE.md#1-team--ownership) (Person 2 on `api`, Person 3 on `web`).
+- **Angela and Matea** share `api` and `web`, split **by feature across both repos**, so one person owns each feature and its contract end to end. This replaces the split of [ARCHITECTURE §1](../ARCHITECTURE.md#1-team--ownership) (Angela on `api`, Matea on `web`).
 - Milestone 1 has two such features, assigned when the issues are written:
   - **Sign-in and sessions:** the smaller one, which starts first.
   - **Live lab:** the bigger one, which builds on sessions.
-- Person 2 and Person 3 work on Windows and run only against the fake sandbox, so nothing they run needs Linux or KVM. They're briefed from this plan and the issues.
+- Angela and Matea work on Windows and run only against the fake sandbox, so nothing they run needs Linux or KVM. They're briefed from this plan and the issues.
 
 ## 3. Decisions made for this milestone
 
@@ -163,7 +163,7 @@ Message types are the contracts' types. `api` creates sessions through a small f
 - It's for the team's testing only. Its sandboxes share its kernel, so nothing else of value runs on it, and only SSH from the home LAN reaches it.
 - The node image is the first thing tested there (sandbox#12), because everything after it depends on Sysbox running systemd, sshd and k3s.
 
-## 5. `api` (Person 2 and Person 3, by feature)
+## 5. `api` (Angela and Matea, by feature)
 
 ```
 src/KubernetesLearning.Api/
@@ -188,10 +188,10 @@ tests/Api.Tests/                      Milestone 2 or 3: unit tests, and WebAppli
 
 ### Sign-in and sessions
 
-- **Sign-in:** `LoginRequest{display_name}` finds or creates the user and sets a cookie through ASP.NET Core cookie authentication. The cookie is `Secure` outside local dev, which runs on plain HTTP (CALL). `GET /api/auth/me` returns `User`, or 401. Name rules, the upsert, the cookie flags and the Data Protection keys are in [ARCHITECTURE §4.1](../ARCHITECTURE.md#41-api--aspnet-core-net-10--person-2-person-3--filip) under **Sign-in**.
+- **Sign-in:** `LoginRequest{display_name}` finds or creates the user and sets a cookie through ASP.NET Core cookie authentication. The cookie is `Secure` outside local dev, which runs on plain HTTP (CALL). `GET /api/auth/me` returns `User`, or 401. Name rules, the upsert, the cookie flags and the Data Protection keys are in [ARCHITECTURE §4.1](../ARCHITECTURE.md#41-api--aspnet-core-net-10--angela-matea--filip) under **Sign-in**.
 - **Sessions:** `POST /api/sessions` with no `scenario_id` starts a blank cluster. A user has at most one active session, enforced by a partial unique index on `sessions`: a second start returns 409 with `Error{CONFLICT}` (CALL). `DELETE` ends it with `SessionEndReason` `LEARNER`.
 - **`FakeProvisioner`:** marks a new session `STARTING`, then `LIVE` about two seconds later, so the UI shows both (CALL). It asks `SessionRegistry` for a `LiveSession` holding a `FakeSandboxSession`.
-- **Tables:** `users`, `sessions` and `data_protection_keys`, as in [ARCHITECTURE §4.1](../ARCHITECTURE.md#41-api--aspnet-core-net-10--person-2-person-3--filip). This feature lands the first migration.
+- **Tables:** `users`, `sessions` and `data_protection_keys`, as in [ARCHITECTURE §4.1](../ARCHITECTURE.md#41-api--aspnet-core-net-10--angela-matea--filip). This feature lands the first migration.
 - **Errors:** REST errors return `Error` as the body.
 
 ### Live lab
@@ -211,7 +211,7 @@ tests/Api.Tests/                      Milestone 2 or 3: unit tests, and WebAppli
 
 `ConnectionStrings__Db`, `Sandbox__Mode=Fake`, `Sandbox__FakeScript`, plus the existing `launchSettings.json` port 5149.
 
-## 6. `web` (Person 2 and Person 3, by feature)
+## 6. `web` (Angela and Matea, by feature)
 
 ```
 src/
