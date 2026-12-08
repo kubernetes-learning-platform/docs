@@ -26,7 +26,7 @@
 - Config files get at most one short comment. Explanations go in `README.md` or `AGENTS.md`.
 - Third-party actions are pinned to commit SHAs, as in `platform`, for example `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`. `platform`'s reusable workflows are called at `@main`.
 - On the home server, the only allowed change is creating, starting and snapshotting `home-sbx`. Everything else there is read-only.
-- In `docs`: Person 2 and Person 3 (no names), the DECIDED / DEFAULT / OPEN / CALL labels, and plain wording.
+- In `docs`: teammates by name (Filip, Angela and Matea), the DECIDED / DEFAULT / OPEN / CALL labels, and plain wording.
 
 ## Review focus
 

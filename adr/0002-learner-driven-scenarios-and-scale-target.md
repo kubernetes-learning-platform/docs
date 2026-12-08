@@ -150,7 +150,7 @@ Details (all CALL):
 
 The helper moves later, because the product must work without it.
 
-| | Filip | Person 2 | Person 3 |
+| | Filip | Angela | Matea |
 |---|---|---|---|
 | **M1 Sandbox** | As planned, plus measuring real sandbox RAM | As planned | As planned |
 | **M2 Scenarios** | Harness PTY, checks and reset, `ScenarioRunner`, first scenario, RabbitMQ + `jobs.proto`, `envmgr` consumer, first deploy | Scenario and progress endpoints, queue integration, `queued` state, PTY plumbing, batched terminal writes, idle reaper | Home screen, scenario panel (goal, checks, hints, reset), terminal, queued state |

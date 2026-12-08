@@ -94,6 +94,6 @@ Every VM we can reach over SSH gets its setup from one Ansible playbook: the sta
 ## Still OPEN
 
 - When the freeze before the demo starts.
-- Which tailnet the staging hosts join, and how Person 2 and Person 3 reach staging (Milestone 2).
+- Which tailnet the staging hosts join, and how Angela and Matea reach staging (Milestone 2).
 - Whether staging runs the tests once they exist (Milestone 2 or 3).
 - Where the qcow2 sandbox template is built (sandbox#18): on a self-hosted runner with KVM, or on GitHub-hosted runners if they give Packer KVM.
