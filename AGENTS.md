@@ -61,6 +61,7 @@ There is nothing to build. Before saying a change is done:
 - **Where changes land:** this repo is only documentation, so changes go straight to `main`, without a PR. In the code repos, doc updates go in the PR of the feature they describe.
 - **PRs:** the title follows the commit format, at most 72 characters; it becomes the squash commit on `main`. The description is one or two plain sentences, plus `Closes <repo>#<number>` when there is an issue. Merging needs one approval from someone other than the author, and the branch must be up to date with `main`. Filip is requested as reviewer on every PR (`.github/CODEOWNERS`), and the author is assigned automatically. Only Filip merges.
 - **Public repo:** everything committed is public at once. Never commit secrets, real `.env` files or personal data; push protection only catches known token formats.
+- **Dependabot** checks the workflows' third-party actions weekly (`.github/dependabot.yml`, platform#22). The workflows only call `platform`'s reusable ones at `@main`, so it usually finds nothing.
 
 ## Keep docs in sync
 
