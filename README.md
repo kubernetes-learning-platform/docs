@@ -162,8 +162,9 @@ GitHub has no nested repositories, so the organization groups them and this repo
 | **[web](https://github.com/kubernetes-learning-platform/web)** | Next.js frontend: canvas, scenarios, terminal, helper chat, inspector, replay | Matea | Documentation only |
 | **[platform](https://github.com/kubernetes-learning-platform/platform)** | Shared CI workflows, lint configs, dev Compose | Filip | Documentation only |
 | **[infra](https://github.com/kubernetes-learning-platform/infra)** (private) | The Ansible playbook that sets up every machine, and the deploy workflows ([ADR 0006](adr/0006-staging-and-infra-as-code.md)) | Filip | Current |
+| **[.github](https://github.com/kubernetes-learning-platform/.github)** | Default issue templates (Task and Bug) for every repo; it has to be public for GitHub to use them | Filip | Current |
 
-An eighth repository, `scenarios`, will be created once the end-to-end flow works. Until then, the first scenario is kept in `api`.
+A `scenarios` repository will be created once the end-to-end flow works. Until then, the first scenario is kept in `api`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/repos-dark.svg">
@@ -212,8 +213,10 @@ kubernetes-learning/                          # local workspace
 ├── platform/
 │   ├── .github/workflows/                    # reusable: dotnet-ci, node-ci, proto-ci, contracts-bump, lint-sync, container-publish, release-version, sandbox-release, sandbox-template, pr-title, copilot-review
 │   ├── lint/                                 # canonical .editorconfig, analyzers, biome.json, sync.sh
+│   ├── scripts/                              # labels.json and sync-labels.sh: every repo's labels
 │   └── dev/                                  # local dev Compose: Postgres + Caddy, one origin on localhost:8080
-└── infra/                                    # private: the Ansible playbook, roles, inventories, deploy workflows
+├── infra/                                    # private: the Ansible playbook, roles, inventories, deploy workflows
+└── .github/                                  # default issue templates for every repo
 ```
 
 ---
