@@ -2,7 +2,7 @@
 
 - **Status:** Proposed · 2026-11-20 · **DECIDED** by Filip: Helm on single-node k3s, k3s's bundled Traefik as the ingress, cert-manager for TLS, Postgres and RabbitMQ as StatefulSets with a nightly `pg_dump` to S3, and every detail below, reviewed the same day. Accepted once the three checks in §8 pass on the test machines.
 - **Changes:** [ADR 0003](0003-course-vm-hosting.md) §5, which left the deploy format OPEN, and the parts of ADR 0003 that assumed Caddy in front of the stack: §2 (Caddy serves the domain), §6 (the deploy smoke-tests `/healthz` and restores the previous version) and §8 (Grafana served through Caddy). ADR 0003's one course VM, Tailscale-only access, DNS-01 certificate and private deploy repo still hold.
-- **Refined by:** [ADR 0006](0006-staging-and-infra-as-code.md), 2026-11-21. The private deploy repo is `infra`, and §8's check 3 runs on the staging sandbox host, `home-sbx`, with k3s installed only for the check. Check 1 stays on Hetzner.
+- **Refined by:** [ADR 0006](0006-staging-and-infra-as-code.md), 2026-11-21. The private deploy repo is `infra`, and §8's check 3 runs on the staging sandbox host, with k3s installed only for the check. Check 1 stays on Hetzner. Since ADR 0006 §6 (2026-12-08), that host is `oracle`, and check 2 runs on `home-sbx` once the QEMU path starts.
 - **Builds on:** [ADR 0004](0004-node-machines-in-the-sandbox.md) (`envmgr` drives libvirt or Docker with Sysbox on the host), the secrets plan in platform#28, and the dev Compose from platform#5.
 
 Labels: **DECIDED** by Filip · **OPEN** not decided.

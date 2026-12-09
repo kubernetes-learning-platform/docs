@@ -583,7 +583,7 @@ infra/
 │   ├── ci.yml                 # PRs: ansible-lint, syntax check on both inventories, gitleaks
 │   └── deploy-sandbox.yml     # each sandbox release → the staging sandbox host (infra#3)
 ├── inventories/
-│   ├── staging/               # SSH aliases only: hetzner (the stack), home-sbx (the sandboxes)
+│   ├── staging/               # SSH aliases only: hetzner (the stack), oracle (the sandboxes)
 │   └── prod/                  # the course VM, once it arrives
 ├── roles/                     # base, docker, sysbox, runner; later envmgr, tailscale, k3s, libvirt
 ├── site.yml                   # the one playbook, run by Filip from the Mac
@@ -617,7 +617,7 @@ infra/
 
 | Person | Runs locally |
 |---|---|
-| Filip | No VMs on the Mac. OrbStack runs the dev Compose, and `envmgr` with the process provider runs the harness as a plain process, for quick runs. Real sandboxes run on staging: `home-sbx`, a nested Ubuntu VM with KVM on a small home Proxmox server, gets every `sandbox` release and runs the `SysboxProvider` now and the QEMU path later ([ADR 0006](adr/0006-staging-and-infra-as-code.md), sandbox#11). |
+| Filip | No VMs on the Mac. OrbStack runs the dev Compose, and `envmgr` with the process provider runs the harness as a plain process, for quick runs. Real sandboxes run on staging: `oracle`, an arm64 Oracle Cloud VM, gets every `sandbox` release and runs the `SysboxProvider`. The QEMU path is tested later on `home-sbx`, a nested Ubuntu VM with KVM on a small home Proxmox server ([ADR 0006 §6](adr/0006-staging-and-infra-as-code.md#6-the-sysbox-sandboxes-move-to-oracle-decided-2026-12-08), sandbox#11). |
 | Angela and Matea | Windows. `platform/dev` Compose runs Postgres and Caddy. `api` (`dotnet run`, port 5149) and `web` (`next dev`, port 3000) run on the host behind Caddy on `localhost:8080`, with the same routes as production. `api` runs with `Sandbox__Mode=Fake`: `FakeSandboxSession` plays a scripted cluster, picked with `Sandbox__FakeScript`, so no broker or sandbox is needed. |
 
 ---
@@ -647,11 +647,11 @@ The core works and can be demonstrated before any LLM work, because the product 
 3. **envmgr restarts break the `Connect` stream.** Flow 10 (reconnect, `SnapshotRequest`, fresh snapshot) has to work from Milestone 1, not as polish. Test it by restarting envmgr in the middle of a scenario.
 4. **Demo day depends on the course VM and on Tailscale.** Test from the venue beforehand and keep a phone hotspot as a backup.
 5. **envmgr runs on the VM host and is the only thing a sandbox can reach.** Users get a real bash in the sandbox, so a bug in the harness endpoint is a host bug, on the same machine as the stack. Keep that endpoint tiny (token check, then frames).
-6. **Nested virtualization is unknown, twice.** Without `/dev/kvm` on the course VM (platform#6), sandboxes fall back to Sysbox node containers and a workstation container on the course VM, sharing its kernel with the stack ([ADR 0004 §4](adr/0004-node-machines-in-the-sandbox.md#4-without-kvm-decided-as-the-fallback)). Until then, both paths are tested on the staging sandbox host, a nested VM with KVM on a small home Proxmox server, one sandbox at a time. Nested VMs boot slower than on bare metal.
+6. **Nested virtualization is unknown, twice.** Without `/dev/kvm` on the course VM (platform#6), sandboxes fall back to Sysbox node containers and a workstation container on the course VM, sharing its kernel with the stack ([ADR 0004 §4](adr/0004-node-machines-in-the-sandbox.md#4-without-kvm-decided-as-the-fallback)). Until then, the Sysbox path is tested on the staging sandbox host, `oracle`, and the QEMU path on `home-sbx`, a nested VM with KVM on a small home Proxmox server, one sandbox at a time. Nested VMs boot slower than on bare metal.
 7. **Tailscale start order.** Caddy listens only on the VM's Tailscale address, so whatever runs it must start after Tailscale, or the port binding fails at boot.
 8. **GitHub Packages needs a token to install, even for public packages.** Each person gives the GitHub CLI `read:packages` once and exports `GITHUB_PACKAGES_TOKEN`, which the committed `nuget.config` and `.npmrc` read ([README → The contracts packages](README.md#the-contracts-packages)). CI passes `GITHUB_TOKEN` with `packages: read`, and each consuming repo is granted read access on both packages under **Manage Actions access**; a new consumer needs the same grant, or its restore fails with 403.
 9. **The repos are public.** Everything committed is public at once. Push protection blocks known token formats, but real `.env` files, keys and personal data must never be committed. Commits use Filip's noreply address and are signed.
-10. **Memory on the staging sandbox host.** Its RAM caps how many sandboxes it holds. Measure one sandbox there (sandbox#15) before trusting the 3–4 GB estimate.
+10. **Memory and CPU on the staging sandbox host.** `oracle`'s 12 GB and 2 cores cap how many sandboxes it holds, and CPU likely runs out first. Measure one sandbox there (sandbox#15) before trusting the 3–4 GB estimate.
 11. **RabbitMQ is one more service, and it can be down.** A message published while disconnected is lost, so `api` uses publisher confirms and returns "try again" when the broker can't be reached. Consumers must handle redeliveries. It also shares the VM with the stack and the sandboxes, so measure its memory.
 12. **Checks run real commands in every sandbox.** They run every few seconds, so each one must stay cheap.
 13. **Scenario reset only covers the scenario's namespaces.** Scenarios must keep their resources inside them. Anything else needs **Start over**.

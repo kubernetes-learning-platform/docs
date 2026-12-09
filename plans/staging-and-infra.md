@@ -2,7 +2,7 @@
 
 The plan for the team's staging environment and for setting up every machine with Ansible from a new private `infra` repo. It covers which host runs what, how changes reach staging and prod, the playbook and its roles, the repo, the first setup of both hosts, and what it changes in Milestone 1. The issues come from this plan in a separate step. Once they exist, they are the source of truth and this plan is history.
 
-**Status:** brainstormed with Filip on 2026-11-21, not yet approved. Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**.
+**Status:** brainstormed with Filip on 2026-11-21, then approved and carried out (ADR 0006). **Revised 2026-12-08:** the Sysbox sandboxes moved from `home-sbx` to `oracle`, an arm64 Oracle Cloud VM, and `home-sbx` keeps only the QEMU path. This plan is history and still says `home-sbx` for both; [ADR 0006 §6](../adr/0006-staging-and-infra-as-code.md#6-the-sysbox-sandboxes-move-to-oracle-decided-2026-12-08) and the issues are the source of truth. Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**.
 
 **Inputs:** [ADR 0003](../adr/0003-course-vm-hosting.md) §6 and §7, [ADR 0004](../adr/0004-node-machines-in-the-sandbox.md) §4 and §5, [ADR 0005](../adr/0005-stack-on-k3s-with-helm.md), the [Milestone 1 plan](milestone-1.md), platform#8 to #10, #14 to #16, #19, #20 and #46, sandbox#11 to #16, the Sysbox install guide, and the state of both machines on 2026-11-21.
 
