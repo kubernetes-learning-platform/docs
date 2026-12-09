@@ -613,6 +613,26 @@ infra/
 - **Config** is env vars only (DECIDED). For example, api uses `ConnectionStrings__Db`, `RabbitMq__Url`, `Llm__Provider`, `Llm__ApiKey`, `Session__IdleMinutes`, `Agent__TokenBudget`, `Agent__MaxConcurrentTurns`, `Sandbox__Mode=Real|Fake`, `Sandbox__FakeScript`. envmgr uses `Provider=Qemu|Sysbox|Process`, `Grpc__Listen`, `Harness__Listen`, `RabbitMq__Url`, `Libvirt__Uri`, `Qemu__TemplateImage`, `Qemu__StoragePool`, `Sandbox__Subnet`, `Sandbox__MaxConcurrent`, `WarmPool__Size`, `StateDir`, `Sandbox__MaxLifetime`. The harness uses `Harness__Url`, `Harness__SandboxId`, `Harness__Token`.
 - **Tests** (DECIDED 2026-11-19): xUnit v3 for .NET, with `api`'s database tests on a real Postgres through Testcontainers, and Vitest for `web`. `dotnet-ci` and `node-ci` run them on every PR (platform#42). `sandbox`'s integration tests run `envmgr`, the harness and `SandboxClient` together on the process provider; real sandboxes are tested on the staging sandbox host. The tests start in Milestone 2 or 3, not Milestone 1 (DECIDED 2026-11-20; which of the two is OPEN until Milestone 2 is planned).
 
+### Secrets
+
+**DECIDED** 2026-11-19 (platform#28): CI-only secrets stay in GitHub, and every secret a VM needs lives in **AWS Systems Manager Parameter Store**, as `SecureString` parameters on the standard tier, encrypted with the AWS-managed `aws/ssm` key (DECIDED 2026-12-09, platform#43). It's free, controlled by IAM and logged in CloudTrail; Secrets Manager would add rotation we don't need at $0.40 per secret a month.
+
+| Secret | Used by | Lives in |
+|---|---|---|
+| Update bot App key | the update bot | GitHub org secret |
+| Deployment App key (infra#9) | the deploy workflows | GitHub secret in `infra` |
+| Cloudflare DNS token | the certificate's DNS-01 challenge | Parameter Store |
+| Tailscale auth key | Ansible, joining a machine | Parameter Store |
+| Postgres password, RabbitMQ credentials (one set for `api`, one for `envmgr`) | `api`, `envmgr`, Postgres, RabbitMQ | Parameter Store |
+| Backup upload key, `PutObject` under the backup prefix only ([ADR 0005 §5](adr/0005-stack-on-k3s-with-helm.md#5-postgres-and-rabbitmq-decided)) | the nightly `pg_dump` | Parameter Store |
+| LLM API key, Grafana admin password, GHCR pull token if needed | `api`, Grafana, the VM | Parameter Store |
+| AWS credentials | Filip's Mac | macOS Keychain through `aws-vault`; CI uses GitHub OIDC |
+
+- Everything lives in `eu-north-1`, the account's only region, under `/kubernetes-learning/test/` (the staging hosts) and `/kubernetes-learning/prod/` (the course VM).
+- The VMs hold no AWS credentials except the backup upload key. The deploy workflows read parameters through GitHub OIDC (platform#45) and hand them to the stack, as Kubernetes Secrets under ADR 0005; Ansible writes the host services' env files, mode `0600` (infra#10).
+- Nothing is committed in plain text. Break-glass copies of what can't be regenerated stay in Filip's Keychain.
+- How the AWS account is set up (Builder ID with a passkey and no root user, `aws-vault` with Touch ID and MFA, the budget) is in `platform`'s README.
+
 ### Local development
 
 | Person | Runs locally |
