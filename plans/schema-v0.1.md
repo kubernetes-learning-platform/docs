@@ -31,7 +31,7 @@ Made on 2026-11-19.
 - **Package:** `kubernetes_learning.v1`, one file per boundary as in [ARCHITECTURE §5](../ARCHITECTURE.md#5-contracts). No `csharp_namespace` or other file options in `v0.1` (CALL), so C# gets `KubernetesLearning.V1` and the pre-1.0 rename touches only the package line.
 - **Style:** `buf lint` STANDARD. Enums start with `<ENUM>_UNSPECIFIED = 0` and every value carries the enum's prefix, so `HelperPhase` has `HELPER_PHASE_IDLE`. Fields are snake_case.
 - **Time:** `google.protobuf.Timestamp` and `google.protobuf.Duration` (CALL). Both protobuf-es and C# map them to native types.
-- **IDs:** strings. Sessions, sandboxes, requests, questions and faults use UUIDs. A topology entity's ID is its Kubernetes UID. An edge's ID is `<type>:<from_id>:<to_id>`.
+- **IDs:** strings. Sessions, sandboxes, requests, questions and faults use UUIDs. A topology entity's ID is its Kubernetes UID. An edge's ID is `<type>:<from_id>:<to_id>`, where `<type>` is the `EdgeType` name in lowercase without its prefix: `owns`, `runs_on`, `routes_to`, `selects`, `mounts` or `uses` (CALL, 2026-12-09: `SandboxClient`'s fake uses these, and the harness's topology must match).
 - **Requests and replies** carry a `request_id` chosen by the sender, so replies can be matched without ordering assumptions.
 - **Growth:** `ClientMessage`, `ServerMessage` and `HarnessFrame` grow through their `oneof`. Optional fields use proto3 `optional` where "not set" differs from zero.
 - **REST bodies** use the proto3 JSON mapping (CALL, unchanged).
