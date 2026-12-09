@@ -521,6 +521,7 @@ api/
 │   └── broken-ingress/                            # scenario.yaml, manifests/ (format: ADR 0002 §4)
 ├── tests/{Api.Tests,Scenarios.Tests,Agent.Tests}/  # xUnit v3; Api.Tests on Postgres through Testcontainers
 ├── Dockerfile
+├── compose.yaml                                   # local dev only: includes platform's dev Compose
 ├── .github/CODEOWNERS                             # * → Filip, review requested on every PR
 └── .github/workflows/ci.yml
 ```
@@ -546,6 +547,7 @@ web/
 │   ├── lib/{api,socket}.ts
 │   └── state/{sessionStore,scenarioStore,topologyReducer,viewReducer}.ts
 ├── Dockerfile                                     # output: standalone
+├── compose.yaml                                   # local dev only: includes platform's dev Compose
 └── .github/workflows/ci.yml
 ```
 
