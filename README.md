@@ -262,7 +262,7 @@ docker build --secret id=github-packages-token,env=GITHUB_PACKAGES_TOKEN --tag a
 
 - **Without the GitHub CLI,** a classic personal access token with `read:packages` works as `GITHUB_PACKAGES_TOKEN`. Fine-grained tokens don't work with GitHub Packages.
 - **If a restore fails with 401 or 403,** check that `gh auth status` lists `read:packages` and that the variable is set in that shell. If both are fine, your account has no read access to the packages yet; ask Filip.
-- **New versions** arrive on `main` as `build(deps): bump contracts to X.Y.Z` commits from the update bot. Pull, and restore again.
+- **New versions** arrive on `main` as `build: bump contracts to X.Y.Z` commits from the update bot. Pull, and restore again.
 
 ---
 
