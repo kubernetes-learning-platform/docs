@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="ui sheet" style="min-height: 1800px">
+
+<div style="display: flex; align-items: flex-end; gap: 32px">
+<h1 class="t1">Components</h1>
+<span class="grow"></span>
+<p class="note" style="max-width: 58ch">A shape and a written label carry every state. Colour repeats what they already say. Blue belongs to the helper and to nothing else.</p>
+</div>
+
+<div style="display: flex; gap: 56px; align-items: flex-start">
+
+<section class="spec" style="flex: 1 1 auto">
+<h2 class="t3">Node</h2>
+<div class="spec-row">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; width: 232px; height: 144px">
+<div class="node" style="position: absolute; left: 8px; top: 8px; width: 216px; height: 128px"></div>
+<div class="card" style="position: absolute; left: 24px; top: 60px; width: 184px; height: 56px"><i class="g g-dot c-ok"></i><span><b>web-7c9f-abc</b><br>Running</span></div>
+<div class="nlabel" style="position: absolute; left: 22px; top: 20px"><b>w1</b>worker</div>
+<div class="nstat c-ok" style="position: absolute; left: 146px; top: 20px; width: 64px"><i class="g g-dot"></i>Ready</div>
+</div>
+<span class="note">Ready</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; width: 232px; height: 144px">
+<div class="node node-down" style="position: absolute; left: 8px; top: 8px; width: 216px; height: 128px"></div>
+<div class="nlabel" style="position: absolute; left: 22px; top: 20px"><b>w2</b>worker</div>
+<div class="nstat c-err" style="position: absolute; left: 122px; top: 20px; width: 88px"><i class="g g-x"></i>NotReady</div>
+</div>
+<span class="note">NotReady: heavier outline, tinted fill, cross.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; width: 232px; height: 144px">
+<div class="node node-down" style="position: absolute; left: 8px; top: 8px; width: 216px; height: 128px"></div>
+<div class="nlabel" style="position: absolute; left: 22px; top: 20px"><b>w2</b>worker</div>
+<div class="nstat c-err" style="position: absolute; left: 122px; top: 20px; width: 88px"><i class="g g-x"></i>NotReady</div>
+<div class="nnote" style="position: absolute; left: 22px; top: 60px; width: 188px">kubelet stopped by the scenario</div>
+<div class="fault" style="position: absolute; left: 22px; top: 96px"><i class="g g-tri"></i>Fault injected</div>
+</div>
+<span class="note">Deliberately broken: NotReady plus the fault badge.</span>
+</div>
+
+</div>
+</section>
+
+<section class="spec" style="flex: 0 0 420px">
+<h2 class="t3">Fault badge and status change</h2>
+<div style="display: flex; align-items: flex-start; gap: 16px"><span class="fault"><i class="g g-tri"></i>Fault injected</span><span class="note">Marks a fault the scenario put there on purpose. White, never red, so it does not read as a second failure.</span></div>
+<div style="display: flex; align-items: flex-start; gap: 16px"><span class="chg">8s ago</span><span class="note">When a status changes the chip draws one ring, once. This tag then sits on its corner for ten seconds. Nothing blinks.</span></div>
+<span class="toast" style="align-self: flex-start"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"></circle><path d="M8 5v3l2 1.5"></path></svg><b class="mono">web-7c9f-d2k</b><span>Running → <b>CrashLoopBackOff</b></span><span class="c-3">8s ago</span></span>
+<span class="note">The same change is written out in the corner of the canvas, so it can be read after the tag is gone.</span>
+</section>
+
+</div>
+
+<section class="spec">
+<h2 class="t3">Pod chip</h2>
+<div class="spec-row">
+<div style="display: flex; flex-direction: column; gap: 8px"><div class="card" style="width: 184px; height: 56px"><i class="g g-dot c-ok"></i><span><b>web-7c9f-abc</b><br>Running</span></div><span class="note">Solid outline, dot</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div class="card pod-pend" style="width: 184px; height: 56px"><i class="g g-ring c-warn"></i><span><b>web-7c9f-q8x</b><br><span class="c-warn">Pending</span></span></div><span class="note">Dashed outline, ring</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div class="card pod-crash" style="width: 184px; height: 56px"><i class="g g-x c-err"></i><span><b>web-7c9f-d2k</b><br><span class="c-err">CrashLoopBackOff</span></span></div><span class="note">Heavier outline, cross</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div class="card pod-pull" style="width: 184px; height: 56px"><i class="g g-pull c-err"></i><span><b>web-7c9f-m4t</b><br><span class="c-err">ImagePullBackOff</span></span></div><span class="note">Heavier outline, blocked arrow</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div class="card pod-term" style="width: 184px; height: 56px"><i class="g g-minus c-3"></i><span><b>web-7c9f-z1n</b><br>Terminating</span></div><span class="note">Dotted outline, name struck through</span></div>
+</div>
+</section>
+
+<div style="display: flex; gap: 56px; align-items: flex-start">
+
+<section class="spec" style="flex: 1 1 auto">
+<h2 class="t3">Ingress, Service, Deployment</h2>
+<div class="spec-row">
+<div class="card" style="width: 184px; height: 56px"><span>Ingress · path /<br><b>shop</b></span></div>
+<div class="card" style="width: 184px; height: 56px"><span>Service · ClusterIP :80<br><b>web</b></span></div>
+<div class="card" style="width: 184px; height: 56px"><span>Deployment · 1 of 2 ready<br><b>web</b></span></div>
+<div class="card sel" style="width: 184px; height: 56px"><span>Service · ClusterIP :80<br><b>web</b></span></div>
+</div>
+<span class="note">The kind sits above the name. The last one is selected: a white outline. It is the resource open in the inspector.</span>
+</section>
+
+<section class="spec" style="flex: 0 0 420px">
+<h2 class="t3">Edge</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px">
+<div style="display: flex; flex-direction: column; gap: 6px"><svg width="180" height="16" viewBox="0 0 180 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" role="img" aria-label="Solid arrow" style="color: var(--edge)"><path d="M2 8h166"></path><path d="M168 4.5l8 3.5-8 3.5z" fill="currentColor" stroke="none"></path></svg><span class="note">Routes to: solid</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><svg width="180" height="16" viewBox="0 0 180 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" role="img" aria-label="Dashed arrow" style="color: var(--edge)"><path d="M2 8h166" stroke-dasharray="4 5"></path><path d="M168 4.5l8 3.5-8 3.5z" fill="currentColor" stroke="none"></path></svg><span class="note">Manages: dashed</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><svg width="180" height="16" viewBox="0 0 180 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" role="img" aria-label="Arrow ending in a cross" style="color: var(--edge)"><path d="M2 8h136"></path><path d="M144 3l10 10M154 3l-10 10" style="stroke: var(--err); stroke-width: 2"></path><rect x="160" y="2" width="18" height="12" rx="3" stroke-dasharray="3 3"></rect></svg><span class="note">Target missing: ends in a cross at an empty outline</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><svg width="180" height="16" viewBox="0 0 180 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" role="img" aria-label="Arrow with a helper trace beside it" style="color: var(--edge)"><path d="M2 11h166"></path><path d="M168 7.5l8 3.5-8 3.5z" fill="currentColor" stroke="none"></path><path d="M2 4h174" style="stroke: var(--accent); stroke-width: 2.5"></path></svg><span class="note">Helper trace: runs beside the edge, never over it</span></div>
+</div>
+</section>
+
+</div>
+
+<div style="display: flex; gap: 56px; align-items: flex-start">
+
+<section class="spec" style="flex: 1 1 auto">
+<h2 class="t3">Annotation (helper overlay)</h2>
+<div style="position: relative; width: 456px; height: 184px">
+<div class="card pod-crash" style="position: absolute; left: 24px; top: 28px; width: 184px; height: 56px"><i class="g g-x c-err"></i><span><b>web-7c9f-d2k</b><br><span class="c-err">CrashLoopBackOff</span></span></div>
+<div class="ov ov-tl" style="left: 16px; top: 20px"></div>
+<div class="ov ov-tr" style="left: 200px; top: 20px"></div>
+<div class="ov ov-bl" style="left: 16px; top: 76px"></div>
+<div class="ov ov-br" style="left: 200px; top: 76px"></div>
+<svg width="32" height="8" viewBox="0 0 32 8" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 52px; width: 32px; height: 8px; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round"><path d="M 0 4 L 32 4"></path></svg>
+<div class="ov-note" style="position: absolute; left: 248px; top: 20px; width: 192px"><b>Helper</b><br>Not ready, so Service web sends it no traffic.</div>
+<div class="ov-crop" style="left: 16px; top: 120px; width: 200px; height: 48px"></div>
+<div class="small c-accent" style="position: absolute; left: 30px; top: 135px; font-weight: 500">Zoom-to frame</div>
+<span class="pill pill-helper" style="position: absolute; left: 248px; top: 132px">Helper markup · 1 note</span>
+</div>
+<span class="note">Blue only, and never a fill on the drawing. Corner brackets instead of a box, a thin leader, a tinted note. It all sits on one layer that the canvas counts and one button hides.</span>
+</section>
+
+<section class="spec" style="flex: 0 0 300px">
+<h2 class="t3">Check row</h2>
+<div>
+<div class="check check-pass"><span class="check-ico"><i class="g g-check" aria-hidden="true"></i></span><span>Service <span class="mono" style="font-size: 14px">web</span> exists in namespace <span class="mono" style="font-size: 14px">shop</span></span><span class="check-st">Passed</span></div>
+<div class="check"><span class="check-ico"></span><span>GET / returns 200</span><span class="check-st">Pending</span></div>
+</div>
+<span class="note">Pending is an empty ring. Passed fills it, ticks it and says so.</span>
+</section>
+
+<section class="spec" style="flex: 0 0 380px">
+<h2 class="t3">Question card</h2>
+<div class="q" role="group" aria-labelledby="cs-q-title">
+<div class="q-title" id="cs-q-title">Should I continue?</div>
+<button class="q-opt" type="button"><span class="q-key">1</span>Yes</button>
+<button class="q-opt" type="button"><span class="q-key">2</span>Wait, I have a question</button>
+<button class="q-opt" type="button"><span class="q-key">3</span>No, do it again</button>
+<button class="q-opt" type="button"><span class="q-key">4</span>No, I want to continue myself</button>
+<button class="q-opt" type="button"><span class="q-key">5</span>No, reset it so I can try this part myself</button>
+<label class="sr" for="cs-q-own">Your own answer</label>
+<div class="field" style="margin-top: 6px"><input class="input" id="cs-q-own" type="text" placeholder="Or type your own answer"><button class="btn" type="button">Send</button></div>
+</div>
+<span class="note">Two to five options from the helper, numbered for the keyboard, then free text. The blue outline marks it as the helper's.</span>
+</section>
+
+</div>
+
+<section class="spec">
+<h2 class="t3">Topology details</h2>
+<div class="spec-row" style="align-items: center; gap: 20px 40px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; gap: 8px"><div class="probe" style="width: 104px; height: 32px"><span>GET /</span><b class="c-err">503</b></div><div class="probe" style="width: 104px; height: 32px"><span>GET /</span><b class="c-ok">200</b></div></div><span class="note">The request the checks send, drawn where it enters the cluster.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; gap: 16px; height: 32px"><i class="g g-dot c-ok"></i><i class="g g-x c-err"></i><i class="g g-ring c-3"></i><span class="elabel">app=web</span></div><span class="note">On each line from a Service: endpoint ready, pod not ready, or not matched by the selector. The selector is written beside them.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; gap: 24px; height: 32px"><span class="nfoot">10.0.0.11</span><span class="nfoot">1 pod</span></div><span class="note">Node footer: address and pod count. Everything else about a resource opens in the inspector.</span></div>
+</div>
+</section>
+
+<section class="spec">
+<h2 class="t3">Buttons</h2>
+<div class="spec-row" style="align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-primary" type="button">Apply</button><span class="note">Primary</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn" type="button">Reset step</button><span class="note">Default</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-quiet" type="button">Start over</button><span class="note">Quiet</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-helper" type="button"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"></rect></svg>Stop</button><span class="note">Stop the helper</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-danger" type="button">End session</button><span class="note">Cannot be undone</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-primary" type="button" disabled="disabled">Next</button><span class="note">Disabled</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn is-focus" type="button">Send</button><span class="note">Keyboard focus</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-primary btn-lg" type="button">Sign in</button><span class="note">Large, 48px</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-sm" type="button">Hide</button><span class="note">Small, 28px</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="ibtn is-on" type="button" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M8 4v8"></path></svg></button><span class="note">Icon</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><div class="seg"><button class="is-on" type="button">Inspector</button><button type="button">Helper</button></div><span class="note">Segmented</span></div>
+</div>
+</section>
+
+<div style="display: flex; gap: 56px; align-items: flex-start">
+
+<section class="spec" style="flex: 1 1 auto">
+<h2 class="t3">Banner: who is driving</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.6-2.4 2.5-3.8 5-3.8s4.4 1.4 5 3.8"></path></svg>You are driving</span><span class="note">Quiet when the learner has the keyboard, and when the helper is off.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl ctl-drive"><i class="beat" aria-hidden="true"></i>The helper is driving<button class="ctl-stop" type="button"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"></rect></svg>Stop<span class="kbd">Esc</span></button></span><span class="note">The only solid blue on the screen. Stop travels with it.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl ctl-wait">The helper is waiting for your answer</span><span class="note">Tinted, not solid: the learner can type again.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span style="display: inline-flex; align-items: center; gap: 6px"><span class="toast"><i class="g g-tri c-warn" aria-hidden="true"></i><b>Reconnecting</b>Showing the last state received at 14:02:11</span><button class="btn btn-sm" type="button">Retry now</button></span><span class="note">Connection trouble floats over the canvas it affects.</span></div>
+</div>
+</section>
+
+<section class="spec" style="flex: 0 0 420px">
+<h2 class="t3">Session status</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 24px">
+<span class="status c-warn"><i class="g g-ring"></i>Queued</span>
+<span class="status c-warn"><i class="g g-half"></i>Starting</span>
+<span class="status c-ok"><i class="g g-dot"></i>Live</span>
+<span class="status c-warn"><i class="g g-tri"></i>Reconnecting</span>
+<span class="status c-2"><i class="g g-sq"></i>Ended</span>
+<span class="status c-err"><i class="g g-x"></i>Failed</span>
+</div>
+<span class="note">A glyph and the word, in the toolbar beside the scenario name.</span>
+</section>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

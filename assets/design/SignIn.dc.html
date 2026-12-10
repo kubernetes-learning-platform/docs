@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="ui page">
+<header class="tbar"><span class="brand">Kubernetes Lab</span></header>
+<main style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 24px 24px 96px">
+<div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px">
+<h1 class="t-display" style="font-size: 34px; line-height: 40px">A real Kubernetes cluster, in your browser</h1>
+<p class="lead c-2">Three nodes, a terminal and a live diagram of everything you change. It is yours for one session, then it is deleted.</p>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 16px">
+<label class="small c-2" for="signin-name" style="font-weight: 500">Name</label>
+<input class="input input-lg" id="signin-name" type="text" autocomplete="name" style="flex: none">
+<a class="btn btn-primary btn-lg" href="Home.dc.html" style="margin-top: 6px">Sign in</a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

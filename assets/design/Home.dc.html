@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="ui page">
+
+<header class="tbar">
+<div class="tbar-l"><a class="brand" href="Home.dc.html">Kubernetes Lab</a></div>
+<div class="tbar-r" style="gap: 8px"><span class="small c-2">learner</span><a class="btn btn-quiet btn-sm" href="SignIn.dc.html">Sign out</a></div>
+</header>
+
+<main class="wrap">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 16px 0 4px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px">
+<h1 class="t1">Scenarios</h1>
+<p class="c-2" style="max-width: 60ch">Each one starts a real three-node cluster with something to fix. They run from simple to complex.</p>
+</div>
+<span class="small c-2 num">1 of 8 completed</span>
+</div>
+
+<section class="group" aria-label="Running session">
+<div class="row" style="padding: 20px">
+<div class="row-main">
+<div class="t3">Fix a broken ingress</div>
+<div class="small c-2" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px"><span class="status c-ok"><i class="g g-dot" aria-hidden="true"></i>Live</span><span class="num">Running for 12:48</span><span>1 of 2 checks passed</span></div>
+</div>
+<a class="btn btn-quiet" href="LabEnded.dc.html">End session</a>
+<a class="btn btn-primary" href="Main.dc.html">Resume</a>
+</div>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 class="group-h">Beginner</h2>
+<section class="group" aria-label="Beginner scenarios">
+<a class="row" href="LabPull.dc.html">
+<div class="row-main"><div class="t3">A pod that cannot pull its image</div><p class="small c-2">A deployment is stuck in ImagePullBackOff. Get it running.</p></div>
+<div class="row-col c-ok"><i class="g g-check" aria-hidden="true"></i>Completed</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="Main.dc.html">
+<div class="row-main"><div class="t3">Fix a broken ingress</div><p class="small c-2">The site returns 503. Find out why and fix it.</p></div>
+<div class="row-col" style="color: var(--text)"><i class="g g-half" aria-hidden="true"></i>1 of 2 checks</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="LabQueued.dc.html">
+<div class="row-main"><div class="t3">Expose a deployment</div><p class="small c-2">The pods run but nothing can reach them. Put a Service in front.</p></div>
+<div class="row-col c-3"><i class="g g-ring" aria-hidden="true"></i>Not started</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 class="group-h">Intermediate</h2>
+<section class="group" aria-label="Intermediate scenarios">
+<a class="row" href="LabQueued.dc.html">
+<div class="row-main"><div class="t3">Stop a crash loop</div><p class="small c-2">A pod keeps restarting. Read its logs and correct its config.</p></div>
+<div class="row-col c-3"><i class="g g-ring" aria-hidden="true"></i>Not started</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="LabQueued.dc.html">
+<div class="row-main"><div class="t3">A rollout that never finishes</div><p class="small c-2">A new version is stuck half deployed. Find out why, then fix it or roll back.</p></div>
+<div class="row-col c-3"><i class="g g-ring" aria-hidden="true"></i>Not started</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="LabQueued.dc.html">
+<div class="row-main"><div class="t3">A pod that stays Pending</div><p class="small c-2">The scheduler cannot place a pod. Make room or relax what it asks for.</p></div>
+<div class="row-col c-3"><i class="g g-ring" aria-hidden="true"></i>Not started</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 class="group-h">Advanced</h2>
+<section class="group" aria-label="Advanced scenarios">
+<a class="row" href="LabNode.dc.html">
+<div class="row-main"><div class="t3">Bring a worker node back</div><p class="small c-2">Node w2 is NotReady. Find the fault and return it to service.</p></div>
+<div class="row-col c-3"><i class="g g-ring" aria-hidden="true"></i>Not started</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="LabQueued.dc.html">
+<div class="row-main"><div class="t3">Names that do not resolve</div><p class="small c-2">Pods cannot look up Services by name. Repair cluster DNS.</p></div>
+<div class="row-col c-3"><i class="g g-ring" aria-hidden="true"></i>Not started</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+</section>
+</div>
+
+<a class="group row" href="LabStarting.dc.html">
+<div class="row-main"><div class="t3">Start a blank cluster</div><p class="small c-2">Three nodes and a terminal. No scenario, no checks.</p></div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

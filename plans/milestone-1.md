@@ -237,7 +237,8 @@ src/
 - **Data:** every page that talks to `api` is a client component, and the Next server never calls `api` (DECIDED). So sign-in is checked in the browser: `GET /api/auth/me`, and a 401 sends you to `/login`.
 - **MUI:** `AppRouterCacheProvider` from `@mui/material-nextjs` and a `ThemeProvider` in the root layout, as MUI's Next.js guide shows. The first web issue confirms it works with `cacheComponents` and standalone output.
 - **State:** Zustand stores and pure reducers, so the same reducers serve replay later (CALL, as in ARCHITECTURE).
-- **The canvas** follows the lab design: nodes as lanes holding pod chips, and Deployments, ReplicaSets and Services as boxes, with `OWNS`, `RUNS_ON` and `SELECTS` edges, laid out by elkjs. It draws only from snapshots and diffs.
+- **Every screen** follows [DESIGN.md](../DESIGN.md), and `web`'s folders follow the structure in its `AGENTS.md`.
+- **The canvas** follows the lab design ([DESIGN.md §7](../DESIGN.md#7-the-diagram)): nodes as lanes holding pod chips, and Deployments, ReplicaSets and Services as boxes, with `OWNS`, `RUNS_ON` and `SELECTS` edges, laid out by elkjs. It draws only from snapshots and diffs.
 - **Tests:** none in Milestone 1. When they start, in Milestone 2 or 3, Vitest covers the reducers and `lib/`, on small fixture messages. The Live lab can still start with the reducer on fixture messages while the `api` socket is being built.
 - **Order between the features:** the `web` setup (MUI, the theme, the layout and `lib/api.ts`) comes first, side by side with the `api` setup, and both features build on it.
 

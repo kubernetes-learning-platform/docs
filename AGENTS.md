@@ -11,6 +11,7 @@ The documentation hub of kubernetes-learning-platform, a live Kubernetes lab wit
 | `README.md` | Project hub: overview, architecture, repo map, workspace layout, conventions, team, roadmap |
 | `ARCHITECTURE.md` | The main reference: repos, services, contracts, flows, folder trees, CI/CD, milestones, risks |
 | `FEATURES.md` | Every feature twice: what the user sees, then how it works |
+| `DESIGN.md` | How `web` looks and speaks, taken from the Kubernetes lab interface design; `assets/design/` has the design's own files |
 | `PROJECT-BRIEF.md` | The original brief. Kept for history, with notes where later decisions replace it |
 | `adr/` | Architecture decision records, one per decision |
 | `plans/` | Plans for upcoming work, such as the v0.1 schema. History once the work lands |
@@ -27,10 +28,12 @@ docs/
 ├── README.md
 ├── ARCHITECTURE.md
 ├── FEATURES.md
+├── DESIGN.md
 ├── PROJECT-BRIEF.md
 ├── adr/                    # 0001 harness transport, 0002 learner-driven scenarios, 0003 course VM hosting, 0004 node machines, 0005 stack on k3s, 0006 staging and infra
 ├── plans/                  # plans for upcoming work, e.g. milestone-1.md, staging-and-infra.md
 ├── assets/diagrams/        # generate.py + <sheet>-{light,dark}.svg
+├── assets/design/          # copies of the design's screens and stylesheet, never edited here
 └── .github/                # copilot-instructions.md, PR template, workflows
 ```
 
@@ -47,6 +50,7 @@ There is nothing to build. Before saying a change is done:
 - **ADRs.** A new decision gets a new ADR, or a dated revision of an existing one with its status line updated. A superseded ADR keeps its text; only its status line changes to say what replaced it.
 - **Consistency.** Repo names, package names (`KubernetesLearning.*`, `@kubernetes-learning-platform/contracts`), the proto package (`kubernetes_learning.v1`), controller and message names match across `README.md`, `ARCHITECTURE.md`, `FEATURES.md` and the ADRs.
 - **Diagrams.** Edit the sheet's definition in `generate.py`, never an SVG. Keep sheets small, about ten boxes, and put detail in tables and folder trees. When a sheet changes, update the `alt` text where it is embedded.
+- **Design.** `DESIGN.md` describes the design, so it changes only when the design does. `web`'s `AGENTS.md` repeats its main rules; keep them in line.
 - **People.** Teammates are Filip, Angela and Matea.
 - **Naming.** "kubernetes-learning" is a placeholder name.
 - **Hosting.** Call the machine "the course-provided VM" or "the course VM", without naming the institution.

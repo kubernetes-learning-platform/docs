@@ -312,19 +312,19 @@ Runs on the workstation, the sandbox VM itself, as its own user, never on a node
   <img src="assets/diagrams/web-light.svg" width="100%" alt="The lab screen: socket.ts feeds a topology store and a view store, which together draw the canvas, next to the terminal, scenario panel, helper chat and config inspector.">
 </picture>
 
-No controllers or API routes. It's a pure client of `api` through the proxy: pages that talk to `api` are client components, and the Next server never calls `api` (DECIDED 2026-11-19). Components and theming use **MUI** (DECIDED 2026-11-19), set up with `@mui/material-nextjs`.
+No controllers or API routes. It's a pure client of `api` through the proxy: pages that talk to `api` are client components, and the Next server never calls `api` (DECIDED 2026-11-19). Components and theming use **MUI** (DECIDED 2026-11-19), set up with `@mui/material-nextjs`. Every screen follows [DESIGN.md](DESIGN.md) (DECIDED 2026-12-10): one dark theme, white for actions, blue only for the helper. Pages never import each other (DECIDED 2026-12-10): a page's own code stays in its folder under `app/`, and shared code goes in `components/`, `state/` or `lib/`. Biome checks it in CI.
 
 | Route | Screen |
 |---|---|
-| `/login` | Auth (form depends on the OPEN auth choice) |
+| `/login` | Sign in with a name |
 | `/` | Scenario list with your progress, blank cluster start, resume active session |
 | `/session/[id]` | The lab: topology canvas · terminal · scenario panel · helper chat · config inspector |
 | `/session/[id]/replay` | The same lab, fed from `GET …/events` instead of the socket |
 
 | Module | Role |
 |---|---|
-| `lib/socket.ts` | WebSocket client: protobuf-es encode/decode, reconnect + `Resync` |
-| `lib/api.ts` | REST client |
+| `lib/socket/` | WebSocket client: protobuf-es encode/decode, reconnect + `Resync` |
+| `lib/api/` | REST client |
 | `state/` (Zustand, CALL) | `topologyReducer` (applies snapshot/diff by revision), `viewReducer` (intents → camera), scenario, chat, helper state |
 | `components/` | `TopologyCanvas` (React Flow + elkjs auto-layout, CALL), `ScenarioPanel` (goal, checks, hints, Next, reset, Start over), `ChatPanel`, `QuestionCard` (the helper's options + free text), `Terminal` (xterm.js), `ConfigInspector` (Monaco), `Timeline`, `QueuedScreen` |
 
@@ -530,22 +530,25 @@ api/
 ```
 web/
 ├── src/
-│   ├── app/
-│   │   ├── layout.tsx                             # MUI providers, header
-│   │   ├── page.tsx                               # scenarios + progress, blank cluster, resume
-│   │   ├── login/page.tsx
+│   ├── app/                                       # one folder per page, with what only that page uses
+│   │   ├── layout.tsx                             # MUI providers, the theme, the font
+│   │   ├── (home)/                                # scenarios + progress, blank cluster, resume
+│   │   ├── login/
 │   │   └── session/[id]/{page.tsx,replay/page.tsx}
-│   ├── components/
+│   ├── components/                                # what more than one page uses
+│   │   ├── {account,header,icon,notice,page,status}/
 │   │   ├── topology/{TopologyCanvas,NodeCard,PodChip,ServiceEdge}.tsx
 │   │   ├── topology/layout.ts                     # elkjs
 │   │   ├── chat/{ChatPanel,QuestionCard}.tsx
 │   │   ├── terminal/Terminal.tsx                  # xterm.js
 │   │   ├── inspector/ConfigInspector.tsx          # Monaco
 │   │   ├── timeline/Timeline.tsx
-│   │   └── session/{ScenarioPanel,QueuedScreen,StatusBanner}.tsx
-│   ├── theme.ts                                   # MUI theme
-│   ├── lib/{api,socket}.ts
-│   └── state/{sessionStore,scenarioStore,topologyReducer,viewReducer}.ts
+│   │   └── scenario/ScenarioPanel.tsx
+│   ├── lib/{api,session,socket}/
+│   ├── state/{account,topology,session,scenario,view}/
+│   ├── theme/                                     # design tokens and the MUI theme
+│   └── biome.json                                 # this repo's own lint rules: the structure above
+├── lint/                                          # Biome plugins for those rules
 ├── Dockerfile                                     # output: standalone
 ├── compose.yaml                                   # local dev only: includes platform's dev Compose
 └── .github/workflows/ci.yml

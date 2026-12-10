@@ -139,6 +139,7 @@ See [ARCHITECTURE §6.1](ARCHITECTURE.md#61-who-drives-decided-adr-0002) and [FE
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The main reference. Repos, services, controllers, contracts, key flows, per-repo folder trees, CI/CD, milestones, risks |
 | [FEATURES.md](FEATURES.md) | Every feature, explained twice: what the user sees and how it works technically |
+| [DESIGN.md](DESIGN.md) | How the app looks and speaks: colors, type, components, status shapes, the diagram and every screen |
 | [PROJECT-BRIEF.md](PROJECT-BRIEF.md) | The original brief: product intent, sandbox design, agent tools, rejected alternatives |
 | [adr/](adr/) | Architecture decision records, one per decision. [0001](adr/0001-hosting-and-harness-transport.md): the WebSocket-only harness; its hosting plan is superseded by 0003. [0002](adr/0002-learner-driven-scenarios-and-scale-target.md): learner-driven scenarios, the optional helper, RabbitMQ, the 30-sandbox design target. [0003](adr/0003-course-vm-hosting.md): one course-provided VM runs the stack and the sandboxes, reached over Tailscale. [0004](adr/0004-node-machines-in-the-sandbox.md): cluster nodes are Sysbox machines inside the sandbox VM, which is the workstation. [0005](adr/0005-stack-on-k3s-with-helm.md): the stack runs as a Helm chart on single-node k3s (Proposed). [0006](adr/0006-staging-and-infra-as-code.md): staging on two hosts, every machine set up with Ansible from the private `infra` repo |
 | [plans/](plans/) | Plans for upcoming work. [schema-v0.1](plans/schema-v0.1.md): every message of contracts v0.1, file by file. [milestone-1](plans/milestone-1.md): what Milestone 1 builds in each repo, and in what order. [staging-and-infra](plans/staging-and-infra.md): the staging hosts, the pipelines and the Ansible playbook, with its [implementation plan](plans/staging-and-infra-implementation.md) |
@@ -206,10 +207,11 @@ kubernetes-learning/                          # local workspace
 │   └── tests/
 ├── web/
 │   └── src/
-│       ├── app/                              # routes
-│       ├── components/                       # topology, scenario panel, chat, terminal, inspector, timeline
+│       ├── app/                              # one folder per page, with what only that page uses
+│       ├── components/                       # shared: topology, scenario panel, chat, terminal, inspector, timeline
 │       ├── lib/                              # REST + WebSocket (protobuf) clients
-│       └── state/                            # topology / view / scenario / session state
+│       ├── state/                            # topology / view / scenario / session state
+│       └── theme/                            # the design's tokens and the MUI theme
 ├── platform/
 │   ├── .github/workflows/                    # reusable: dotnet-ci, node-ci, proto-ci, contracts-bump, lint-sync, container-publish, release-version, sandbox-release, sandbox-template, pr-title, copilot-review
 │   ├── lint/                                 # canonical .editorconfig, analyzers, biome.json, sync.sh

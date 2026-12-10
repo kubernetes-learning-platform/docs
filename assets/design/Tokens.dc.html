@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tokens</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="ui sheet" style="min-height: 1280px">
+
+<div style="display: flex; align-items: flex-end; gap: 32px">
+<h1 class="t1">Tokens</h1>
+<span class="grow"></span>
+<p class="note" style="max-width: 58ch">One dark theme. Every value is a CSS custom property in <span class="mono">app.css</span>. Ratios are text contrast against the panel colour, the surface most text sits on.</p>
+</div>
+
+<section class="spec">
+<h2 class="t3">Colour</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px">
+<div class="sw"><i style="background: var(--bg)"></i><span><b>--bg</b> #0A0A0B<br><span class="c-2">window</span></span></div>
+<div class="sw"><i style="background: var(--surface)"></i><span><b>--surface</b> #151517<br><span class="c-2">panels</span></span></div>
+<div class="sw"><i style="background: var(--raised)"></i><span><b>--raised</b> #1F1F22<br><span class="c-2">controls, cards</span></span></div>
+<div class="sw"><i style="background: var(--hover)"></i><span><b>--hover</b> #2A2A2E<br><span class="c-2">hover, selected segment</span></span></div>
+<div class="sw"><i style="background: var(--well)"></i><span><b>--well</b> #0D0D0E<br><span class="c-2">terminal, editor, fields</span></span></div>
+<div class="sw"><i style="background: var(--text)"></i><span><b>--text</b> #F2F2F4<br><span class="c-2">16.3:1 · also primary buttons</span></span></div>
+<div class="sw"><i style="background: var(--text-2)"></i><span><b>--text-2</b> #A6A6AD<br><span class="c-2">7.5:1 · secondary text</span></span></div>
+<div class="sw"><i style="background: var(--text-3)"></i><span><b>--text-3</b> #8C8C94<br><span class="c-2">5.5:1 · hints, prompts</span></span></div>
+<div class="sw"><i style="background: var(--accent)"></i><span><b>--accent</b> #5AA7FF<br><span class="c-2">7.3:1 · the helper only</span></span></div>
+<div class="sw"><i style="background: var(--ok)"></i><span><b>--ok</b> #3DD68C<br><span class="c-2">9.7:1 · running, ready, passed</span></span></div>
+<div class="sw"><i style="background: var(--warn)"></i><span><b>--warn</b> #F5B83D<br><span class="c-2">10.3:1 · pending, reconnecting</span></span></div>
+<div class="sw"><i style="background: var(--err)"></i><span><b>--err</b> #FF6B63<br><span class="c-2">6.5:1 · failing</span></span></div>
+</div>
+<span class="note" style="max-width: 96ch">Five greys step from the window up to a hovered control, so depth comes from tone and needs no borders or shadows. White is the action colour. Blue is reserved: if something is blue, the helper did it, is doing it, or is asking about it.</span>
+</section>
+
+<div style="display: flex; gap: 56px; align-items: flex-start">
+
+<section class="spec" style="flex: 1 1 auto">
+<h2 class="t3">Type</h2>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Display · 40/44 · 600</span><span class="t-display">A real cluster</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Title 1 · 28/34 · 600</span><span class="t1">Scenarios</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Title 2 · 22/28 · 600</span><span class="t2">Fix a broken ingress</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Title 3 · 17/24 · 600</span><span class="t3">Should I continue?</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Lead · 17/26</span><span class="lead">The site returns 503. Find out why and fix it.</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Body · 15/22</span><span>Which Service does the Ingress point at? Does it exist?</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Small · 13/18</span><span class="small">1 of 2 passed</span></div>
+<div style="display: flex; align-items: baseline; gap: 24px"><span class="small c-2 num" style="flex: 0 0 150px">Code · 14/22 · mono</span><span class="mono" style="font-size: 14px">web-7c9f-d2k  0/1  CrashLoopBackOff</span></div>
+</div>
+<span class="note" style="max-width: 70ch">The system sans (San Francisco on a Mac, Inter elsewhere) for everything people read. Monospace only for what is typed or returned by the cluster: commands, names, YAML. 12px is the smallest size, used inside diagram cards.</span>
+</section>
+
+<section class="spec" style="flex: 0 0 420px">
+<h2 class="t3">Spacing and radius</h2>
+<div style="display: flex; align-items: flex-end; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 4px; height: 4px; background: var(--text)"></i><span class="small c-2 num">4</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 8px; height: 8px; background: var(--text)"></i><span class="small c-2 num">8</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 12px; height: 12px; background: var(--text)"></i><span class="small c-2 num">12</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 16px; height: 16px; background: var(--text)"></i><span class="small c-2 num">16</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 24px; height: 24px; background: var(--text)"></i><span class="small c-2 num">24</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 32px; height: 32px; background: var(--text)"></i><span class="small c-2 num">32</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 48px; height: 48px; background: var(--text)"></i><span class="small c-2 num">48</span></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><i style="display: block; width: 64px; height: 64px; background: var(--text)"></i><span class="small c-2 num">64</span></div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 20px; margin-top: 8px">
+<div style="display: flex; flex-direction: column; gap: 8px"><i style="display: block; width: 72px; height: 48px; border-radius: 14px; background: var(--surface)"></i><span class="small c-2">Panel · 14</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><i style="display: block; width: 72px; height: 48px; border-radius: 10px; background: var(--raised)"></i><span class="small c-2">Card · 10</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><i style="display: block; width: 72px; height: 36px; border-radius: 8px; background: var(--raised)"></i><span class="small c-2">Control · 8</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><i style="display: block; width: 72px; height: 24px; border-radius: 999px; background: var(--raised)"></i><span class="small c-2">Pill</span></div>
+</div>
+<span class="note">Panels sit 10px apart on the window colour. Side panels are fluid: the scenario is 264 to 340px wide, the inspector and helper 328 to 420px, and both slide shut in 240ms. Motion uses one ease-out curve, cubic-bezier(.23, 1, .32, 1), stays under 250ms, and anything pressed scales to 0.97.</span>
+</section>
+
+</div>
+
+<div style="display: flex; gap: 56px; align-items: flex-start">
+
+<section class="spec" style="flex: 1 1 auto">
+<h2 class="t3">Terminal and editor</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div class="term" style="flex: none; padding: 12px 16px; border-radius: 10px; background: var(--well)">
+<div class="ln"><span class="t-p">learner@cp:~$</span> kubectl get pods</div>
+<div class="ln"><span class="t-ag">agent$</span> <span class="t-agc">kubectl get endpoints web</span></div>
+</div>
+<span class="note">Both are third-party, so this is their whole theme: well background, text, a grey prompt, mono 14/22. A helper command is reverse video on <span class="mono">agent$</span> with the command in bold blue, both plain ANSI attributes.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="padding: 12px 16px; border-radius: 10px; background: var(--well); font-family: var(--font-mono); font-size: 13px; line-height: 20px">
+<div><span class="y-k">kind:</span> <span class="y-v">Ingress</span></div>
+<div><span class="y-k">metadata:</span></div>
+<div><span class="y-k i1">name:</span> <span class="y-v">shop</span></div>
+</div>
+<span class="note">Editor: keys in secondary text, values in primary at weight 500, mono 13/20. Read-only is shown by the blue outline of the panel around it.</span>
+</div>
+</div>
+</section>
+
+<section class="spec" style="flex: 0 0 420px">
+<h2 class="t3">Status glyphs</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; font-size: 13px; line-height: 18px">
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-dot c-ok"></i>running, ready, live</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-ring c-warn"></i>pending, queued</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-half c-warn"></i>in progress</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-tri c-warn"></i>needs attention</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-x c-err"></i>failing</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-pull c-err"></i>image pull blocked</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-minus c-3"></i>terminating, off</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-sq c-2"></i>ended</span>
+<span style="display: flex; align-items: center; gap: 8px"><i class="g g-check c-ok"></i>passed, done</span>
+</div>
+<span class="note">Icons are drawn for this project: 16px, 1.5px stroke, round caps.</span>
+</section>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
