@@ -414,6 +414,9 @@ The terminal and the editable config inspector belong to the learner by default.
 
 Each repo keeps its scripts in `scripts/` (DECIDED 2026-11-19). Tool configs, `.github/`, the Dockerfile, and `platform`'s `deploy/`, `lint/` and `dev/` stay where they are.
 
+- **Inside a .NET project** (DECIDED by Filip, 2026-12-12): interfaces go in `Abstractions/`, data types (records, enums, event args, results and EF entities) in `Models/`, exceptions in `Exceptions/` and extension-method classes in `Extensions/`, all at the project's root. Everything else lives in a feature folder. One type per file, named after the type. A type's namespace is the project plus its feature; the four kind folders never appear in a namespace. Documented in each repo's `AGENTS.md`, not enforced in CI.
+- **Inside a `web` folder** (DECIDED by Filip, 2026-12-12): components, or a store with its reducer and selectors, sit at the folder's root with `types.ts`, `constants.ts` and `utils.ts`, and hooks live in a `hooks/` subfolder. Biome enforces it.
+
 ### `docs` (parent)
 ```
 docs/
@@ -447,9 +450,9 @@ sandbox/
 ├── src/
 │   ├── KubernetesLearning.EnvManager/
 │   │   ├── Program.cs
+│   │   ├── Abstractions/ISandboxProvider.cs
 │   │   ├── Grpc/EnvironmentManagerService.cs      # the only "controller"
 │   │   ├── Relay/{HarnessRelay,HarnessWebSocketEndpoint}.cs
-│   │   ├── Providers/ISandboxProvider.cs
 │   │   ├── Providers/Qemu/{QemuProvider,Virsh,DomainXml,CloudInitWriter}.cs
 │   │   ├── Providers/Sysbox/SysboxProvider.cs     # the staging sandbox host now; the course VM's fallback without KVM
 │   │   ├── Providers/Process/ProcessProvider.cs   # tests and quick local runs: the harness as a plain process
@@ -457,9 +460,13 @@ sandbox/
 │   │   └── Queue/{ProvisionConsumer,TeardownConsumer}.cs
 │   ├── KubernetesLearning.Harness/                # PublishAot=true
 │   │   ├── Program.cs
-│   │   ├── Transport/{IHarnessTransport,WebSocketTransport}.cs
-│   │   ├── FrameRouter.cs
+│   │   ├── Abstractions/IHarnessTransport.cs
+│   │   ├── Models/HarnessSettings.cs
+│   │   ├── Exceptions/HarnessSettingsException.cs
+│   │   ├── Hosting/{HarnessHost,FrameRouter}.cs
+│   │   ├── Transport/{WebSocketTransport,HarnessConnection,Backoff}.cs
 │   │   ├── Handlers/{Exec,Pty,File,Fault,Check}Handler.cs
+│   │   ├── Diagnostics/{Log,HarnessVersion}.cs
 │   │   ├── Faults/{FaultLedger,StopNode,StopService,DeletePod,BadImage}.cs
 │   │   ├── Watch/{KubeWatcher,DockerWatcher}.cs
 │   │   ├── Topology/{TopologyModel,TopologyPublisher}.cs
@@ -467,10 +474,11 @@ sandbox/
 │   │   ├── Cluster/ClusterBootstrap.cs
 │   │   └── Native/Pty.cs                          # P/Invoke via LibraryImport
 │   ├── KubernetesLearning.SandboxClient/          # NuGet, consumed by api
-│   │   ├── ISandboxSession.cs, ISandboxSessionFactory.cs
-│   │   ├── EnvironmentManagerClient.cs
-│   │   ├── SandboxSession.cs                      # request/response correlation, redials, the state stream
-│   │   └── Fakes/                                 # FakeSandboxSession and its scripts: a scripted cluster for api and web
+│   │   ├── Abstractions/{ISandboxSession,ISandboxSessionFactory,IFakeScript}.cs
+│   │   ├── Models/{ExecResult,SandboxLink,LinkChangedEventArgs,FakeStep}.cs
+│   │   ├── Extensions/SandboxClientServiceCollectionExtensions.cs
+│   │   ├── Session/{EnvironmentManagerClient,SandboxSession}.cs   # sandbox#10: correlation, redials, the state stream
+│   │   └── Fakes/                                 # FakeSandboxSession and Scripts/: a scripted cluster for api and web
 │   └── KubernetesLearning.Sbx/                    # dev CLI: sbx create | list | exec | watch | destroy
 ├── tests/
 │   ├── SandboxClient.Tests/
@@ -495,25 +503,27 @@ api/
 ├── src/
 │   ├── KubernetesLearning.Api/                    # Angela
 │   │   ├── Program.cs
+│   │   ├── Abstractions/{IAuthProvider,ISandboxProvisioner}.cs
+│   │   ├── Models/                                # EF entities (User, Session, SessionEvent, ScenarioProgress), their enums, records
+│   │   ├── Extensions/ClaimsPrincipalExtensions.cs
 │   │   ├── Controllers/
 │   │   │   ├── AuthController.cs
 │   │   │   ├── SessionsController.cs
 │   │   │   ├── ScenariosController.cs
 │   │   │   └── EventsController.cs
-│   │   ├── Realtime/{SessionSocketEndpoint,EventFanout,TopologyCache}.cs
-│   │   ├── Sessions/{SessionService,SessionRegistry,LiveSession,IdleReaper}.cs
-│   │   ├── Provisioning/{ISandboxProvisioner,RabbitMqProvisioner,FakeProvisioner}.cs
-│   │   ├── Auth/{IAuthProvider,NameOnlyAuthProvider}.cs   # name only for now
+│   │   ├── Realtime/{SessionSocketEndpoint,SocketConnection,EventFanout,TopologyCache}.cs
+│   │   ├── Sessions/{SessionService,SessionRegistry,LiveSession,SessionStatuses,IdleReaper}.cs
+│   │   ├── Provisioning/{RabbitMqProvisioner,FakeProvisioner}.cs
+│   │   ├── Auth/NameOnlyAuthProvider.cs           # name only for now
 │   │   ├── Persistence/{AppDbContext,EventStore}.cs
-│   │   ├── Persistence/Entities/{User,Session,SessionEvent,ScenarioProgress}.cs
 │   │   ├── Persistence/Migrations/
-│   │   └── Formatting/ProtoJsonFormatter.cs
+│   │   └── Formatting/{ApiErrors,ProtoJson,ProtoJsonInputFormatter,ProtoJsonOutputFormatter}.cs
 │   ├── KubernetesLearning.Scenarios/              # Filip; no LLM dependency
 │   │   └── {ScenarioCatalog,ScenarioDefinition,ScenarioRunner}.cs
 │   └── KubernetesLearning.Agent/                  # Filip
 │       ├── AgentRunner.cs
-│       ├── IAgentEventSink.cs
-│       ├── Llm/ILlmClient.cs                      # + provider implementation (OPEN)
+│       ├── Abstractions/{IAgentEventSink,ILlmClient}.cs
+│       ├── Llm/                                   # the provider implementation (OPEN)
 │       ├── Tools/{ToolRegistry,ExecuteTools,ObserveTools,ViewTools,FaultTools,InteractionTools}.cs
 │       ├── Budget/TokenBudget.cs
 │       └── Prompts/system.md
@@ -530,7 +540,7 @@ api/
 ```
 web/
 ├── src/
-│   ├── app/                                       # one folder per page, with what only that page uses
+│   ├── app/                                       # one folder per page, with what only that page uses; hooks in hooks/
 │   │   ├── layout.tsx                             # MUI providers, the theme, the font
 │   │   ├── (home)/                                # scenarios + progress, blank cluster, resume
 │   │   ├── login/
