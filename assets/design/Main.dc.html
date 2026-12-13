@@ -60,6 +60,25 @@ body{margin:0}
 <div class="small c-2" style="display: flex; align-items: center; gap: 8px"><span class="{{sc.dots}}" aria-hidden="true"><i></i><i></i><i></i></span>{{sc.meta}}</div>
 </div>
 <p class="lead">{{sc.goal}}</p>
+<sc-if value="{{predOn}}" hint-placeholder-val="{{ false }}">
+<div class="pred rise" role="group" aria-labelledby="pred-q">
+<div class="sec-h">Before you start<span>Not graded</span></div>
+<p class="pred-q" id="pred-q">Service web selects app=web-frontend. How many endpoints will it have?</p>
+<sc-for list="{{pr.opts}}" as="o" hint-placeholder-count="3">
+<button class="{{o.cls}}" type="button" disabled="{{pr.answered}}" onClick="{{o.pick}}"><span class="q-key">{{o.key}}</span><span class="grow">{{o.t}}</span><sc-if value="{{o.mark}}" hint-placeholder-val="{{ false }}"><span class="{{o.markCls}}"><i class="{{o.glyph}}" aria-hidden="true"></i>{{o.word}}</span></sc-if></button>
+</sc-for>
+<sc-if value="{{pr.answered}}" hint-placeholder-val="{{ false }}">
+<div class="pred-why rise">
+<p>A Service sends traffic only to pods whose labels match its selector. Both pods are labelled app=web, so app=web-frontend matches nothing.</p>
+<p class="small c-2">The cluster agrees: <span class="mono">kubectl -n shop get endpoints web</span> shows none.</p>
+<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{pr.reset}}">Answer again</button>
+</div>
+</sc-if>
+<sc-if value="{{pr.open}}" hint-placeholder-val="{{ true }}">
+<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{pr.skip}}">Skip the question</button>
+</sc-if>
+</div>
+</sc-if>
 <div class="sec">
 <div class="sec-h">Checks<span>{{checksLabel}}</span></div>
 <div>
@@ -68,6 +87,7 @@ body{margin:0}
 </sc-for>
 </div>
 </div>
+<sc-if value="{{hintsOn}}" hint-placeholder-val="{{ true }}">
 <div class="sec">
 <div class="sec-h">Hints<span>{{hintsLabel}}</span></div>
 <div>
@@ -79,6 +99,46 @@ body{margin:0}
 <button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{showHint}}">Show next hint</button>
 </sc-if>
 </div>
+</sc-if>
+<sc-if value="{{recapOn}}" hint-placeholder-val="{{ false }}">
+<div class="stack rise">
+<div class="sec">
+<div class="sec-h">Recap<span>{{sc.step}}</span></div>
+<p>A Service finds its pods by their labels. When its selector matches no pod, it has no endpoints, and the Ingress in front of it answers 503.</p>
+</div>
+<div class="sec">
+<div class="sec-h">Commands you ran<span>4</span></div>
+<div class="cmds">
+<div class="cmd"><span class="clip">kubectl -n shop get pods</span></div>
+<div class="cmd"><span class="clip">curl -sI localhost | head -1</span></div>
+<div class="cmd"><span class="clip">kubectl -n shop get endpoints web</span></div>
+<div class="cmd"><span class="clip">kubectl -n shop set selector svc web app=web</span></div>
+</div>
+</div>
+<div class="sec">
+<div class="sec-h">Worth remembering<span>On your cheat sheet</span></div>
+<div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl get endpoints SERVICE</div><div class="small c-2">Which pods a Service sends traffic to</div></div></div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl get pods --show-labels</div><div class="small c-2">Pod labels, to compare with a selector</div></div></div>
+</div>
+</div>
+<div class="sec">
+<div class="sec-h">Explain why<span>Not graded</span></div>
+<p>After your fix, Service web has one endpoint, not two. Why?</p>
+<div class="you">The second pod keeps crashing, so it never becomes ready.</div>
+<div class="ov-note rise"><b>Helper</b><br>Right. Both pods match app=web now, but a Service only sends traffic to ready pods, and web-7c9f-d2k is in CrashLoopBackOff.</div>
+<sc-if value="{{rc.model}}" hint-placeholder-val="{{ false }}">
+<div class="hint rise"><span class="small c-2">Model answer, shown when the helper is off</span><br>Both pods match the selector, but web-7c9f-d2k never passes its readiness check, so the Service lists only the ready pod as an endpoint.</div>
+</sc-if>
+<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{rc.toggleModel}}">{{rc.modelLabel}}</button>
+</div>
+<div class="chal">
+<div class="sec-h" style="color: var(--text)">Optional challenge<span>No hints</span></div>
+<p class="small c-2">The second pod still crashes: its logs say port 80 is already in use. Get both endpoints ready.</p>
+<button class="btn btn-sm" type="button" style="align-self: flex-start">Try the challenge</button>
+</div>
+</div>
+</sc-if>
 </div>
 </sc-if>
 
@@ -185,6 +245,9 @@ body{margin:0}
 <sc-if value="{{hasChange}}" hint-placeholder-val="{{ true }}">
 <div class="float fl-bl"><span class="toast"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Last change"><circle cx="8" cy="8" r="5.5"></circle><path d="M8 5v3l2 1.5"></path></svg><b class="mono">{{chg.who}}</b><span>{{chg.from}} → <b>{{chg.to}}</b></span><span class="c-3">{{chg.ago}}</span></span></div>
 </sc-if>
+<sc-if value="{{cmdPopOn}}" hint-placeholder-val="{{ false }}">
+<div class="float fl-bl"><div class="cmdpop rise" role="group" aria-label="Commands for the selected pod"><div class="small c-2" style="padding: 0 4px">Commands for <b class="mono" style="color: var(--text)">{{cmdPop.name}}</b></div><sc-for list="{{cmdPop.items}}" as="ci" hint-placeholder-count="3"><button class="cs" type="button" onClick="{{ci.put}}"><span class="mono cs-cmd clip grow">{{ci.cmd}}</span><span class="small c-3">Put in terminal</span></button></sc-for></div></div>
+</sc-if>
 <sc-if value="{{legend}}" hint-placeholder-val="{{ false }}">
 <div class="pop" role="note">
 <span><svg width="26" height="8" viewBox="0 0 26 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h19"></path><path d="M20 1l5 3-5 3z" fill="currentColor" stroke="none"></path></svg>routes traffic to</span>
@@ -198,20 +261,32 @@ body{margin:0}
 </section>
 
 <section class="{{termPane}}" aria-label="Terminal">
-<div class="term-h"><b>Terminal</b><span class="mono c-3" style="font-size: 12px">learner@cp</span><span class="grow"></span>
+<div class="term-h"><sc-if value="{{tabsOff}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 10px"><b>Terminal</b><span class="mono c-3" style="font-size: 12px">learner@cp</span></span></sc-if><sc-if value="{{tabsOn}}" hint-placeholder-val="{{ false }}"><div class="seg" role="tablist" aria-label="Terminals"><sc-for list="{{tTabs}}" as="tt" hint-placeholder-count="4"><button class="{{tt.cls}}" type="button" role="tab" onClick="{{tt.pick}}"><i class="{{tt.glyph}}" aria-hidden="true"></i>{{tt.label}}</button></sc-for></div></sc-if><span class="grow"></span>
+<sc-if value="{{hasPlaced}}" hint-placeholder-val="{{ false }}"><span class="pill">Not run yet: press Enter</span></sc-if>
 <sc-if value="{{acting}}" hint-placeholder-val="{{ false }}"><span class="pill pill-helper"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"></path></svg>Read-only while the helper types</span></sc-if>
 <sc-if value="{{isReconn}}" hint-placeholder-val="{{ false }}"><span class="pill"><i class="g g-tri c-warn" aria-hidden="true"></i>Paused</span></sc-if>
 <sc-if value="{{replay}}" hint-placeholder-val="{{ false }}"><span class="pill">Recorded</span></sc-if>
 </div>
 <div class="term">
+<sc-if value="{{tabsOff}}" hint-placeholder-val="{{ true }}">
+<div style="display: contents">
 <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
 <div class="ln"><span class="{{l.pc}}">{{l.p}}</span><span class="{{l.tc}}">{{l.t}}</span></div>
 </sc-for>
+</div>
+</sc-if>
+<sc-if value="{{tabsOn}}" hint-placeholder-val="{{ false }}">
+<div style="display: contents">
+<sc-for list="{{tLines}}" as="l" hint-placeholder-count="6">
+<div class="ln"><span class="{{l.pc}}">{{l.p}}</span><sc-for list="{{l.segs}}" as="sg" hint-placeholder-count="2"><sc-if value="{{sg.link}}" hint-placeholder-val="{{ false }}"><button class="{{sg.cls}}" type="button" onClick="{{sg.pick}}">{{sg.t}}</button></sc-if><sc-if value="{{sg.plain}}" hint-placeholder-val="{{ true }}"><span class="{{sg.cls}}">{{sg.t}}</span></sc-if></sc-for></div>
+</sc-for>
+</div>
+</sc-if>
 <sc-if value="{{acting}}" hint-placeholder-val="{{ false }}">
 <div class="ln"><span class="t-cur t-cur-ag"></span></div>
 </sc-if>
 <sc-if value="{{tPrompt}}" hint-placeholder-val="{{ true }}">
-<div class="ln ln-in"><span class="t-p">learner@cp:~$</span><span class="t-cur"></span><input class="t-in" type="text" aria-label="Terminal input" onKeyDown="{{termKey}}"></div>
+<div class="ln ln-in"><span class="t-p">{{promptLabel}}</span><sc-if value="{{hasPlaced}}" hint-placeholder-val="{{ false }}"><span>{{placed}}</span></sc-if><span class="t-cur"></span><input class="t-in" type="text" aria-label="Terminal input" onKeyDown="{{termKey}}"></div>
 </sc-if>
 </div>
 </section>
@@ -260,7 +335,7 @@ body{margin:0}
 <div class="{{sideR}}">
 <section class="{{rpClass}}" aria-label="Inspector and helper">
 <div class="rp-h">
-<div class="seg" role="tablist"><button class="{{tabInspBtn}}" type="button" role="tab" onClick="{{showInsp}}">Inspector</button><button class="{{tabHelpBtn}}" type="button" role="tab" onClick="{{showHelp}}">Helper</button></div>
+<div class="seg" role="tablist"><button class="{{tabInspBtn}}" type="button" role="tab" onClick="{{showInsp}}">Inspector</button><button class="{{tabHelpBtn}}" type="button" role="tab" onClick="{{showHelp}}">Helper</button><sc-if value="{{cheatOn}}" hint-placeholder-val="{{ false }}"><button class="{{tabCheatBtn}}" type="button" role="tab" onClick="{{showCheat}}">Cheat sheet</button></sc-if></div>
 <span class="grow"></span>
 <button class="ibtn" type="button" aria-label="Close this panel" onClick="{{closeRight}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path></svg></button>
 </div>
@@ -272,11 +347,26 @@ body{margin:0}
 <div class="fact"><span>{{f.k}}</span><span>{{f.v}}</span></div>
 </sc-for>
 </div>
+<sc-if value="{{yamlOn}}" hint-placeholder-val="{{ true }}">
 <div class="code">
 <sc-for list="{{insp.yaml}}" as="y" hint-placeholder-count="12">
 <div class="yl"><span class="{{y.kc}}">{{y.k}}</span> <sc-if value="{{y.plain}}" hint-placeholder-val="{{ true }}"><span class="y-v">{{y.v}}</span></sc-if><sc-if value="{{y.fixable}}" hint-placeholder-val="{{ false }}"><button class="y-fix" type="button" aria-label="Edit this value" onClick="{{y.fix}}">{{y.v}}</button></sc-if></div>
 </sc-for>
 </div>
+</sc-if>
+<sc-if value="{{diffOn}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; flex: none; padding: 0 16px 10px">
+<div class="seg" role="tablist" aria-label="What the diff compares"><button class="{{df.mineBtn}}" type="button" role="tab" onClick="{{df.showMine}}">Your change</button><button class="{{df.afterBtn}}" type="button" role="tab" onClick="{{df.showAfter}}">After Apply</button></div>
+<span class="small c-3">{{df.note}}</span>
+</div>
+</sc-if>
+<sc-if value="{{diffOn}}" hint-placeholder-val="{{ false }}">
+<div class="code">
+<sc-for list="{{df.lines}}" as="d" hint-placeholder-count="12">
+<div class="{{d.cls}}"><span class="d-sign">{{d.s}}</span>{{d.t}}</div>
+</sc-for>
+</div>
+</sc-if>
 <div class="insp-foot">
 <span>{{inspFootMsg}}</span>
 <span class="grow"></span>
@@ -363,6 +453,29 @@ body{margin:0}
 </sc-if>
 
 </div>
+
+<div class="tab tab-cheat">
+<div class="hs">
+<div class="hs-scroll" style="gap: 20px">
+<label class="sr" for="cheat-q">Search the cheat sheet</label>
+<input class="input" id="cheat-q" type="text" placeholder="Search commands" style="flex: none">
+<sc-for list="{{cheat}}" as="cg" hint-placeholder-count="3">
+<div class="sec">
+<div class="{{cg.hCls}}">{{cg.title}}<span>{{cg.src}}</span></div>
+<div>
+<sc-for list="{{cg.items}}" as="it" hint-placeholder-count="2">
+<div class="{{it.cls}}"><div class="grow"><div class="mono cs-cmd clip">{{it.cmd}}</div><div class="small c-2">{{it.what}}</div></div><button class="ibtn" type="button" aria-label="Put this command in the terminal" onClick="{{it.put}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4.5 7 8l-3.5 3.5"></path><path d="M8.5 11.5h4"></path></svg></button></div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<div class="hs-foot">
+<button class="btn btn-helper btn-block" type="button">Ask the helper for commands for this step</button>
+<div class="budget"><span class="{{budgetDots}}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>{{budgetText}}</div>
+</div>
+</div>
+</div>
 </section>
 </div>
 
@@ -405,7 +518,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["lab","replay"],"default":"lab","section":"Screen"},"scenario":{"editor":"enum","options":["ingress","pull","node"],"default":"ingress","section":"Screen"},"sidebar":{"editor":"enum","options":["open","closed"],"default":"open","section":"Screen"},"panel":{"editor":"enum","options":["auto","none","inspector","helper"],"default":"auto","section":"Screen"},"session":{"editor":"enum","options":["queued","starting","live","reconnecting","ended","failed"],"default":"live","section":"State"},"helper":{"editor":"enum","options":["idle","acting","waiting","off"],"default":"idle","section":"State"},"solved":{"editor":"enum","options":["no","yes"],"default":"no","section":"State"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["lab","replay"],"default":"lab","section":"Screen"},"scenario":{"editor":"enum","options":["ingress","pull","node"],"default":"ingress","section":"Screen"},"sidebar":{"editor":"enum","options":["open","closed"],"default":"open","section":"Screen"},"panel":{"editor":"enum","options":["auto","none","inspector","helper"],"default":"auto","section":"Screen"},"session":{"editor":"enum","options":["queued","starting","live","reconnecting","ended","failed"],"default":"live","section":"State"},"helper":{"editor":"enum","options":["idle","acting","waiting","off"],"default":"idle","section":"State"},"solved":{"editor":"enum","options":["no","yes"],"default":"no","section":"State"},"idea":{"editor":"enum","options":["none","predict","recap","cheatsheet","diff","terminal"],"default":"none","section":"Ideas, not planned"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
 componentWillUnmount() {
 this.stopTimers();
@@ -428,13 +541,14 @@ return { p: '', pc: '', t: text, tc: '' };
 const outs = (arr) => arr.map((o) => L('out', o));
 
 const replay = pick(p.view, 'lab') === 'replay';
+const idea = replay ? 'none' : pick(p.idea, 'none');
 const session = replay ? 'live' : pick(p.session, 'live');
 const isLive = session === 'live';
 const isReconn = session === 'reconnecting';
 const showCluster = isLive || isReconn;
 const scId = replay ? 'ingress' : pick(p.scenario, 'ingress');
 const fixed = replay ? false : pick(s.fixed, pick(p.solved, 'no') === 'yes');
-const edited = !fixed && !!s.edited;
+const edited = !fixed && !!pick(s.edited, idea === 'diff');
 const done = fixed && !!s.done;
 const pct = Math.max(0, Math.min(100, pick(s.pct, 86.2)));
 const playing = !!s.playing;
@@ -556,12 +670,12 @@ const ask = pick(s.ask, sc.ask);
 const fixResDefault = sc.fixRes || 'svc';
 const panelMap = { none: 'none', inspector: 'insp', helper: 'help' };
 const autoRight = (canHelp && helperProp !== 'idle') ? 'help' : 'none';
-const rightDefault = showCluster ? pick(panelMap[p.panel], autoRight) : 'none';
+const rightDefault = showCluster ? (idea === 'cheatsheet' ? 'cheat' : pick(panelMap[p.panel], autoRight)) : 'none';
 const right = pick(s.right, rightDefault);
 const tab = right !== 'none' ? right : pick(s.lastTab, 'insp');
 const rightOpen = right !== 'none';
 const scen = pick(s.scen, pick(p.sidebar, 'open') !== 'closed');
-const sel = pick(s.sel, p.panel === 'inspector' ? fixResDefault : '');
+const sel = pick(s.sel, p.panel === 'inspector' ? fixResDefault : (idea === 'terminal' ? 'p2' : ''));
 
 const canEdit = isLive && !acting && !replay && !fixed;
 const toggleEdit = () => set({ edited: !edited });
@@ -604,6 +718,94 @@ const hasInsp = insp !== null && showCluster;
 const dirty = edited && sel === sc.fixRes;
 
 const tlog = pick(s.log, []);
+const placed = pick(s.placed, '');
+const put = (cmd) => () => set({ placed: cmd });
+
+const predOn = idea === 'predict' && isLive;
+const predSel = pick(s.pred, 1);
+const predRight = 2;
+const answered = predSel >= 0;
+const PRED = ['Two, one for each web pod', 'One, only the pod that is ready', 'None, because no pod has that label'];
+const pr = {
+answered: answered, open: !answered,
+opts: PRED.map((t, i) => {
+const right = answered && i === predRight;
+const mine = answered && i === predSel;
+return {
+key: '' + (i + 1), t: t,
+cls: 'q-opt' + (right ? ' is-right' : '') + (mine && !right ? ' is-mine' : ''),
+mark: right || mine,
+markCls: right ? 'pred-mark c-ok' : 'pred-mark c-2',
+glyph: right ? 'g g-check' : '',
+word: right ? (mine ? 'Right, your answer' : 'Right answer') : 'Your answer',
+pick: () => set({ pred: i })
+};
+}),
+skip: () => set({ pred: 9 }),
+reset: () => set({ pred: -1 })
+};
+
+const recapOn = idea === 'recap' && isLive && fixed && !done;
+const modelShown = !!s.model;
+const rc = { model: modelShown, modelLabel: modelShown ? 'Hide the model answer' : 'Show the model answer', toggleModel: () => set({ model: !modelShown }) };
+
+const cheatOn = idea === 'cheatsheet' && showCluster;
+const CS = (cmd, what, byHelper) => ({ cmd: cmd, what: what, cls: 'cs' + (byHelper ? ' cs-helper' : ''), put: put(cmd) });
+const cheat = [
+{ title: 'For this scenario', src: 'Checked by its author', hCls: 'sec-h', items: [CS('kubectl -n shop get endpoints web', 'Which pods a Service sends traffic to'), CS('kubectl -n shop get pods --show-labels', 'Pod labels, to compare with a selector'), CS('kubectl -n shop describe ingress shop', 'Which Service and port the Ingress uses')] },
+{ title: 'You ran', src: 'This session', hCls: 'sec-h', items: [CS('kubectl -n shop get pods', 'The pods and their status'), CS('curl -sI localhost | head -1', 'The status line the site returns')] },
+{ title: 'Added by the helper', src: 'For this step', hCls: 'sec-h c-accent', items: [CS("kubectl -n shop get svc web -o jsonpath='{.spec.selector}'", 'Only the selector of Service web', true), CS('kubectl -n shop edit svc web', 'Change the Service in an editor', true)] }
+];
+
+const diffOn = idea === 'diff' && hasInsp && sel === 'svc' && (edited || fixed);
+const dv = pick(s.dv, fixed ? 'after' : 'mine');
+const D = (sign, t, kind) => ({ s: sign, t: t, cls: 'dl' + (kind ? ' d-' + kind : '') });
+const selLines = (edited || fixed) ? [D('-', '    app: web-frontend', 'del'), D('+', '    app: web', 'add')] : [D(' ', '    app: web-frontend')];
+const mineLines = [D(' ', 'apiVersion: v1'), D(' ', 'kind: Service'), D(' ', 'metadata:'), D(' ', '  name: web'), D(' ', '  namespace: shop'), D(' ', 'spec:'), D(' ', '  type: ClusterIP'), D(' ', '  selector:')].concat(selLines, [D(' ', '  ports:'), D(' ', '  - port: 80'), D(' ', '    targetPort: 80')]);
+const afterLines = fixed ? [D(' ', 'spec:'), D('+', '  clusterIP: 10.43.18.211', 'add'), D('+', '  internalTrafficPolicy: Cluster', 'add'), D('+', '  ipFamilies: [IPv4]', 'add'), D('+', '  sessionAffinity: None', 'add'), D(' ', '  type: ClusterIP'), D(' ', '  selector:'), D(' ', '    app: web'), D(' ', '  ports:'), D(' ', '  - port: 80'), D('+', '    protocol: TCP', 'add'), D(' ', '    targetPort: 80'), D('+', 'status:', 'add'), D('+', '  loadBalancer: {}', 'add')] : [D(' ', 'Apply first. This view shows what the cluster fills in.')];
+const df = {
+mineBtn: dv === 'mine' ? 'is-on' : '', afterBtn: dv === 'after' ? 'is-on' : '',
+showMine: () => set({ dv: 'mine' }), showAfter: () => set({ dv: 'after' }),
+note: dv === 'mine' ? (fixed ? 'Applied' : '1 line changed') : (fixed ? 'The cluster filled in 7 lines' : 'Not applied yet'),
+lines: dv === 'mine' ? mineLines : afterLines
+};
+
+const tabsOn = idea === 'terminal' && isLive;
+const tTab = pick(s.tt, 'ws');
+const TT = [['ws', 'Workstation', 'g g-dot c-ok'], ['cp', 'cp', 'g g-dot c-ok'], ['w1', 'w1', 'g g-dot c-ok'], ['w2', 'w2', sc.n2down ? 'g g-x c-err' : 'g g-dot c-ok']];
+const tTabs = TT.map((t) => ({ label: t[1], glyph: t[2], cls: tTab === t[0] ? 'is-on' : '', pick: () => set({ tt: t[0] }) }));
+const wsP = 'learner@workstation:~$';
+const nodeP = (n) => 'root@' + n + ':~#';
+const promptLabel = tabsOn ? (tTab === 'ws' ? wsP : nodeP(tTab)) : 'learner@cp:~$';
+const lk = (t, id) => ({ t: t, link: true, plain: false, cls: 'tlink' + (sel === id ? ' is-sel' : ''), pick: () => set({ sel: id }) });
+const tx = (t, c) => ({ t: t, link: false, plain: true, cls: c || '', pick: null });
+const SL = (pr1, pc1, segs) => ({ p: pr1, pc: pc1, segs: segs });
+const podRest = (pv) => pad('', 15 - pv.name.length) + pad(pv.ready, 8) + pad(pv.st, 19) + pad(pv.restarts, 11) + '6m12s';
+let tBase;
+if (tTab === 'ws') {
+tBase = [
+SL(wsP, 't-p', [tx(' kubectl -n shop get pods')]),
+SL('', '', [tx(podHead)]),
+SL('', '', [lk(p1.name, 'p1'), tx(podRest(p1))]),
+SL('', '', [lk(p2.name, 'p2'), tx(podRest(p2))]),
+SL(wsP, 't-p', [tx(' kubectl -n shop get svc')]),
+SL('', '', [tx('NAME   TYPE        CLUSTER-IP     PORT(S)   AGE')]),
+SL('', '', [lk(sc.app, 'svc'), tx(pad('', 7 - sc.app.length) + 'ClusterIP   10.43.18.211   ' + pad(sc.port + '/TCP', 10) + '6m40s')])
+];
+} else {
+const agent = tTab === 'cp' ? 'k3s' : 'k3s-agent';
+tBase = [
+SL(wsP, 't-p', [tx(' ssh ' + tTab)]),
+SL(nodeP(tTab), 't-p', [tx(' systemctl is-active ' + agent)]),
+SL('', '', [tx(tTab === 'w2' && sc.n2down ? 'inactive' : 'active')]),
+SL(nodeP(tTab), 't-p', [tx(' crictl pods --namespace shop -q | wc -l')]),
+SL('', '', [tx(tTab === 'cp' ? '0' : '1')])
+];
+}
+const tLines = tBase.concat(tlog.map((l) => SL(l.pc === 't-p' ? promptLabel : l.p, l.pc, [tx(l.t, l.tc)])));
+const popPod = tabsOn && (sel === 'p1' || sel === 'p2') ? (sel === 'p1' ? p1 : p2) : null;
+const cmdPop = popPod ? { name: popPod.name, items: ['kubectl -n shop describe pod ' + popPod.name, 'kubectl -n shop logs ' + popPod.name + ' --previous', 'kubectl -n shop get pod ' + popPod.name + ' -o yaml'].map((c) => ({ cmd: c, put: put(c) })) } : { name: '', items: [] };
+
 let propLines = [];
 if (canHelp && helperProp === 'acting') { propLines = [L('ag', sc.hCmd)]; }
 if (canHelp && helperProp === 'waiting') { propLines = [L('ag', sc.hCmd)].concat(outs(sc.hOut)); }
@@ -625,13 +827,13 @@ return { lines: ['This prototype answers a handful of commands. Type help to lis
 const termKey = (e) => {
 if (e.key !== 'Enter') { return; }
 const el = e.target;
-const cmd = String(el.value || '').trim();
+const cmd = String(el.value || '').trim() || placed;
 el.value = '';
 if (!cmd) { return; }
-if (cmd === 'clear') { set({ log: [], cleared: true }); return; }
+if (cmd === 'clear') { set({ log: [], cleared: true, placed: '' }); return; }
 const r = respond(cmd);
 const next = tlog.concat([L('cmd', cmd)], outs(r.lines));
-if (r.fix) { set({ log: next, fixed: true, edited: false }); } else { set({ log: next }); }
+if (r.fix) { set({ log: next, fixed: true, edited: false, placed: '' }); } else { set({ log: next, placed: '' }); }
 };
 
 const startLook = (text) => {
@@ -723,9 +925,17 @@ sideR: 'side side-r' + (rightOpen ? '' : ' is-shut'),
 midClass: 'mid' + (showCluster ? '' : ' is-stage'),
 cvClass: 'cv' + (isReconn ? ' cv-stale' : ''),
 termPane: 'panel p-term' + (replay ? ' p-term-replay' : '') + (acting ? ' ro' : ''),
-rpClass: 'panel ' + (tab === 'help' ? 'is-help' : 'is-insp') + (acting && tab === 'insp' ? ' ro' : ''),
+rpClass: 'panel ' + (tab === 'help' ? 'is-help' : (tab === 'cheat' ? 'is-cheat' : 'is-insp')) + (acting && tab === 'insp' ? ' ro' : ''),
 tabInspBtn: tab === 'insp' ? 'is-on' : '',
 tabHelpBtn: tab === 'help' ? 'is-on' : '',
+tabCheatBtn: tab === 'cheat' ? 'is-on' : '',
+cheatOn: cheatOn, cheat: cheat, showCheat: openRight('cheat'),
+predOn: predOn, pr: pr,
+recapOn: recapOn, hintsOn: !recapOn, rc: rc,
+yamlOn: !diffOn, diffOn: diffOn, df: df,
+tabsOn: tabsOn, tabsOff: !tabsOn, tTabs: tTabs, tLines: tLines, promptLabel: promptLabel,
+cmdPopOn: !!popPod, cmdPop: cmdPop,
+placed: placed, hasPlaced: placed !== '' && isLive && !acting && !replay,
 inspTab: 'tab tab-insp' + (hasInsp ? '' : ' is-empty'),
 insp: hasInsp ? insp : { kind: '', name: '', facts: [], yaml: [] },
 
@@ -742,7 +952,7 @@ nextOff: passed < checks.length,
 
 zoom: zooms[zi], zoomLabel: Math.round(zooms[zi] * 100) + '%',
 legend: legend, legendBtn: 'ibtn' + (legend ? ' is-on' : ''),
-hasChange: !!sc.change,
+hasChange: !!sc.change && !popPod,
 chg: sc.change ? { who: sc.change[0], from: sc.change[1], to: sc.change[2], ago: sc.change[3] } : { who: '', from: '', to: '', ago: '' },
 showOverlay: (acting || waiting) && scId === 'ingress' && !fixed,
 m: {
@@ -776,7 +986,7 @@ inspFootMsg: inspFootMsg,
 inspButtons: isLive && !acting && !replay,
 inspClean: !dirty,
 revertEdit: () => set({ edited: false }),
-applyEdit: () => { if (dirty) { set({ fixed: true, edited: false }); } },
+applyEdit: () => { if (dirty) { set({ fixed: true, edited: false, dv: 'after' }); } },
 
 ask: ask,
 actText: phaseFix ? 'Applying the change now.' : sc.hPlan,

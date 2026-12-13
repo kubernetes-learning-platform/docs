@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea, a lesson in Learn</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="ui app">
+
+<header class="tbar">
+<div class="tbar-l">
+<a class="back" href="IdeaHome.dc.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"></path></svg>Learn</a>
+<span class="title clip">Services</span>
+<span class="small c-3">Lesson · about 6 min</span>
+</div>
+<div class="ldots" role="img" aria-label="{{slideLabel}}"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><i class="{{d.cls}}"></i></sc-for></div>
+<div class="tbar-r">
+<span class="small c-3" style="margin-right: 8px">Practice only, no real cluster</span>
+<button class="{{helpBtn}}" type="button" aria-pressed="{{helpOpen}}" onClick="{{toggleHelp}}">Helper</button>
+<a class="btn btn-quiet btn-sm" style="margin-left: 4px" href="IdeaHome.dc.html">Leave lesson</a>
+</div>
+</header>
+
+<div class="ws">
+
+<div class="side side-l lesson-side">
+<section class="panel" aria-label="Slide">
+<div class="pscroll" style="gap: 20px">
+<div class="sec" style="gap: 6px">
+<span class="small c-2 num">{{slideLabel}}</span>
+<h1 class="t2">{{sl.title}}</h1>
+</div>
+<p class="lead">{{sl.body}}</p>
+
+<sc-if value="{{sl.anatomy}}" hint-placeholder-val="{{ false }}">
+<div class="stack rise" style="gap: 20px">
+<div class="sec">
+<div class="sec-h">The command, part by part</div>
+<div class="anat">
+<sc-for list="{{parts}}" as="pt" hint-placeholder-count="5">
+<div class="anat-p"><span class="anat-t">{{pt.t}}</span><span class="small c-2">{{pt.l}}</span></div>
+</sc-for>
+</div>
+</div>
+<div class="sec">
+<div class="sec-h">What it prints</div>
+<div class="code" style="flex: none; margin: 0">
+<div class="dl">NAME   ENDPOINTS                     AGE</div>
+<div class="dl d-hi">web    10.244.1.7:80,10.244.2.5:80   6m</div>
+</div>
+<p class="small c-2">The highlighted line lists two pod addresses, so both pods are endpoints.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{sl.tryIt}}" hint-placeholder-val="{{ false }}">
+<div class="sec rise">
+<div class="cmd"><span class="clip">kubectl -n shop get endpoints web</span></div>
+<div class="{{tryCls}}"><span class="{{tryIco}}"><sc-if value="{{ran}}" hint-placeholder-val="{{ false }}"><i class="g g-check" aria-hidden="true"></i></sc-if></span><span>Run it in the practice terminal</span><span class="check-st">{{trySt}}</span></div>
+<sc-if value="{{notRan}}" hint-placeholder-val="{{ true }}">
+<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{showMe}}">Type it for me</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{sl.predict}}" hint-placeholder-val="{{ false }}">
+<div class="pred rise" role="group" aria-labelledby="lp-q">
+<div class="sec-h">Predict<span>Not graded</span></div>
+<p class="pred-q" id="lp-q">Someone changes the selector to app=web-frontend. How many endpoints will web have?</p>
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="3">
+<button class="{{o.cls}}" type="button" disabled="{{answered}}" onClick="{{o.pick}}"><span class="q-key">{{o.key}}</span><span class="grow">{{o.t}}</span><sc-if value="{{o.mark}}" hint-placeholder-val="{{ false }}"><span class="{{o.markCls}}"><i class="{{o.glyph}}" aria-hidden="true"></i>{{o.word}}</span></sc-if></button>
+</sc-for>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<div class="pred-why rise">
+<p>None. No pod has the label app=web-frontend, so the selector matches nothing. On the canvas, both lines now end in an empty ring.</p>
+<p class="small c-2">Run the command again in the practice terminal to see the empty list.</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{sl.recap}}" hint-placeholder-val="{{ false }}">
+<div class="stack rise" style="gap: 20px">
+<div class="sec">
+<div class="sec-h">Commands<span>Added to your cheat sheet</span></div>
+<div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl get endpoints SERVICE</div><div class="small c-2">Which pods a Service sends traffic to</div></div></div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">-n NAMESPACE</div><div class="small c-2">Works on any kubectl command: where to look</div></div></div>
+</div>
+</div>
+<div class="sec">
+<div class="sec-h">Use it on a real cluster</div>
+<p class="small c-2">Fix a broken ingress builds on this lesson: a site returns 503 because a Service has no endpoints.</p>
+</div>
+</div>
+</sc-if>
+</div>
+<div class="pfoot">
+<sc-if value="{{notLast}}" hint-placeholder-val="{{ true }}">
+<button class="btn btn-primary btn-block" type="button" disabled="{{nextOff}}" onClick="{{next}}">Next</button>
+</sc-if>
+<sc-if value="{{last}}" hint-placeholder-val="{{ false }}">
+<a class="btn btn-primary btn-block" href="Main.dc.html">Start Fix a broken ingress</a>
+</sc-if>
+<div style="display: flex; justify-content: space-between; gap: 4px; margin: 0 -10px"><button class="btn btn-quiet btn-sm" type="button" disabled="{{firstSlide}}" onClick="{{prev}}">Back</button><a class="btn btn-quiet btn-sm" href="IdeaHome.dc.html">Back to Learn</a></div>
+</div>
+</section>
+</div>
+
+<div class="mid">
+
+<section class="panel p-canvas" aria-label="Scripted cluster">
+<div class="cv">
+<div class="zoomable" style="position: relative; width: 640px; height: 400px; flex: none; transform: scale({{zoom}})">
+<div class="node" style="position: absolute; left: 40px; top: 140px; width: 220px; height: 150px"></div>
+<div class="node" style="position: absolute; left: 380px; top: 140px; width: 220px; height: 150px"></div>
+<svg width="4" height="28" viewBox="0 0 4 28" preserveAspectRatio="none" style="position: absolute; left: 318px; top: 72px; width: 4px; height: 28px; overflow: visible; fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-linecap: round"><path d="M 2 0 L 2 28"></path></svg>
+<svg width="340" height="4" viewBox="0 0 340 4" preserveAspectRatio="none" style="position: absolute; left: 150px; top: 98px; width: 340px; height: 4px; overflow: visible; fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-linecap: round"><path d="M 0 2 L 340 2"></path></svg>
+<svg class="{{eCls}}" width="8" height="88" viewBox="0 0 8 88" preserveAspectRatio="none" style="position: absolute; left: 146px; top: 100px; width: 8px; height: 88px; overflow: visible; fill: none; color: var(--edge); stroke: var(--edge); stroke-width: 1.5; stroke-linecap: round"><defs><marker id="lsn-m1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="currentColor" stroke="none" style="stroke: none; fill: currentColor"></path></marker></defs><path d="M 4 0 L 4 84" marker-end="url(#lsn-m1)"></path></svg>
+<svg class="{{eCls}}" width="8" height="88" viewBox="0 0 8 88" preserveAspectRatio="none" style="position: absolute; left: 486px; top: 100px; width: 8px; height: 88px; overflow: visible; fill: none; color: var(--edge); stroke: var(--edge); stroke-width: 1.5; stroke-linecap: round"><defs><marker id="lsn-m2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="currentColor" stroke="none" style="stroke: none; fill: currentColor"></path></marker></defs><path d="M 4 0 L 4 84" marker-end="url(#lsn-m2)"></path></svg>
+<svg width="4" height="22" viewBox="0 0 4 22" preserveAspectRatio="none" style="position: absolute; left: 318px; top: 310px; width: 4px; height: 22px; overflow: visible; fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 4 5; stroke-linecap: round"><path d="M 2 0 L 2 22"></path></svg>
+<svg width="340" height="4" viewBox="0 0 340 4" preserveAspectRatio="none" style="position: absolute; left: 150px; top: 308px; width: 340px; height: 4px; overflow: visible; fill: none; stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 4 5; stroke-linecap: round"><path d="M 0 2 L 340 2"></path></svg>
+<svg width="8" height="62" viewBox="0 0 8 62" preserveAspectRatio="none" style="position: absolute; left: 146px; top: 248px; width: 8px; height: 62px; overflow: visible; fill: none; color: var(--edge); stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 4 5; stroke-linecap: round"><defs><marker id="lsn-m3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="currentColor" stroke="none" style="stroke: none; fill: currentColor"></path></marker></defs><path d="M 4 62 L 4 4" marker-end="url(#lsn-m3)"></path></svg>
+<svg width="8" height="62" viewBox="0 0 8 62" preserveAspectRatio="none" style="position: absolute; left: 486px; top: 248px; width: 8px; height: 62px; overflow: visible; fill: none; color: var(--edge); stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 4 5; stroke-linecap: round"><defs><marker id="lsn-m4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="currentColor" stroke="none" style="stroke: none; fill: currentColor"></path></marker></defs><path d="M 4 62 L 4 4" marker-end="url(#lsn-m4)"></path></svg>
+<div class="{{svcCls}}" style="position: absolute; left: 236px; top: 16px; width: 168px; height: 56px"><span>{{svcSub}}<br><b>web</b></span></div>
+<div class="{{selCls}}" style="position: absolute; left: 330px; top: 76px">{{selector}}</div>
+<div class="ep" style="left: 141px; top: 111px"><i class="{{epG}}"></i></div>
+<div class="ep" style="left: 481px; top: 111px"><i class="{{epG}}"></i></div>
+<div class="nlabel" style="position: absolute; left: 54px; top: 152px"><b>w1</b>worker</div>
+<div class="nstat c-ok" style="position: absolute; left: 180px; top: 152px; width: 64px"><i class="g g-dot"></i>Ready</div>
+<div class="nlabel" style="position: absolute; left: 394px; top: 152px"><b>w2</b>worker</div>
+<div class="nstat c-ok" style="position: absolute; left: 520px; top: 152px; width: 64px"><i class="g g-dot"></i>Ready</div>
+<div class="{{podCls}}" style="position: absolute; left: 60px; top: 190px; width: 180px; height: 56px"><i class="g g-dot c-ok"></i><span><b>web-7c9f-abc</b><br>Running · app=web</span></div>
+<div class="{{podCls}}" style="position: absolute; left: 400px; top: 190px; width: 180px; height: 56px"><i class="g g-dot c-ok"></i><span><b>web-7c9f-d2k</b><br>Running · app=web</span></div>
+<div class="card" style="position: absolute; left: 236px; top: 330px; width: 168px; height: 56px"><span>Deployment · 2 of 2 ready<br><b>web</b></span></div>
+</div>
+</div>
+<div class="float fl-tl"><span class="pill">Scripted cluster</span></div>
+<div class="float fl-bl"><span class="toast"><b>{{sl.cap}}</b></span></div>
+</section>
+
+<section class="panel p-term" aria-label="Practice terminal">
+<div class="term-h"><b>Practice terminal</b><span class="c-3" style="font-size: 12px">It answers the commands from this lesson</span><span class="grow"></span></div>
+<div class="term">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<div class="ln"><span class="{{l.pc}}">{{l.p}}</span><span class="{{l.tc}}">{{l.t}}</span></div>
+</sc-for>
+<div class="ln ln-in"><span class="t-p">learner@practice:~$</span><span class="t-cur"></span><input class="t-in" type="text" aria-label="Practice terminal input" onKeyDown="{{termKey}}"></div>
+</div>
+</section>
+
+</div>
+
+<div class="{{sideR}}">
+<section class="panel is-help" aria-label="Helper">
+<div class="rp-h">
+<span style="font-size: 15px; font-weight: 600; padding-left: 4px">Helper</span>
+<span class="pill pill-helper">Knows this lesson</span>
+<span class="grow"></span>
+<button class="ibtn" type="button" aria-label="Close the helper" onClick="{{toggleHelp}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path></svg></button>
+</div>
+<div class="tab tab-help">
+<div class="hs">
+<div class="hs-scroll">
+<p class="msg c-2">Ask about anything in this lesson. It runs on a scripted cluster, so I can explain, but I can't run commands for you.</p>
+<sc-for list="{{chat}}" as="m" hint-placeholder-count="2">
+<div class="{{m.cls}}">{{m.t}}</div>
+</sc-for>
+</div>
+<div class="hs-foot">
+<label class="sr" for="ask-lesson">Message to the helper</label>
+<div class="field"><input class="input" id="ask-lesson" type="text" placeholder="Ask about this slide" onChange="{{askChange}}" onKeyDown="{{askKey}}"><button class="btn" type="button" onClick="{{askSend}}">Send</button></div>
+<div class="budget"><span class="{{budgetDots}}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>{{budgetText}}</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const set = (o) => this.setState(o);
+const pick = (a, b) => (a === undefined || a === null ? b : a);
+
+const i = pick(s.i, 2);
+const ran = !!s.ran;
+const pred = pick(s.pred, -1);
+const answered = pred >= 0;
+const broken = i === 4 && answered;
+
+const SL = [
+{ title: 'One address for many pods', body: 'Pods come and go, and each new pod gets a new IP address. A Service gives a group of pods one stable name and address, and passes traffic on to them.', cap: 'Service web sends traffic to two pods' },
+{ title: 'How a Service picks its pods', body: 'A Service has a selector, such as app=web. Every ready pod with that label becomes one of its endpoints: an address it sends traffic to.', cap: 'Selector app=web matches both pods' },
+{ title: 'Read the endpoints', body: 'kubectl is the command-line tool for Kubernetes. This command asks which pods Service web sends traffic to.', anatomy: true, cap: 'Both pods are endpoints' },
+{ title: 'Try it', body: 'Type the command into the practice terminal below, then press Enter. The cluster is scripted, so nothing can break.', tryIt: true, cap: 'Both pods are endpoints' },
+{ title: 'What if the labels don’t match?', body: 'Pick an answer first, then watch the cluster.', predict: true, cap: answered ? 'Selector app=web-frontend matches no pod' : 'Answer to see what happens' },
+{ title: 'Recap', body: 'A Service finds its pods by label, and kubectl get endpoints shows which ones it found. An empty list means the selector matches nothing.', recap: true, cap: 'Selector app=web matches both pods again' }
+];
+const sl = Object.assign({ anatomy: false, tryIt: false, predict: false, recap: false }, SL[i]);
+
+const parts = [['kubectl', 'the Kubernetes tool'], ['-n shop', 'in namespace shop'], ['get', 'read'], ['endpoints', 'what kind of thing'], ['web', 'which one']].map((x) => ({ t: x[0], l: x[1] }));
+
+const P = 'learner@practice:~$';
+const out = (t, c) => ({ p: '', pc: '', t: t, tc: c || '' });
+const cmdLine = (t) => ({ p: P, pc: 't-p', t: ' ' + t, tc: '' });
+const epOut = broken ? [out('NAME   ENDPOINTS   AGE'), out('web    <none>      6m')] : [out('NAME   ENDPOINTS                     AGE'), out('web    10.244.1.7:80,10.244.2.5:80   6m')];
+const log = pick(s.log, []);
+const respond = (c) => {
+const n = c.trim().replace(/\s+/g, ' ');
+const hasNs = n.indexOf('-n shop') >= 0;
+if (/^kubectl( -n shop)? get (endpoints|ep) web( -n shop)?$/.test(n) && hasNs) { return { lines: epOut, ok: true }; }
+if (/^kubectl( -n shop)? get (endpoints|ep) web$/.test(n)) { return { lines: [out('Error from server (NotFound): endpoints "web" not found'), out('Service web is in namespace shop. Add -n shop.', 'c-3')], ok: false }; }
+if (/^kubectl( -n shop)? get pods?( -n shop)?$/.test(n) && hasNs) { return { lines: [out('NAME           READY   STATUS    RESTARTS   AGE'), out('web-7c9f-abc   1/1     Running   0          6m'), out('web-7c9f-d2k   1/1     Running   0          6m')], ok: false }; }
+return { lines: [out('This practice terminal knows two commands: kubectl -n shop get endpoints web, kubectl -n shop get pods', 'c-3')], ok: false };
+};
+const termKey = (e) => {
+if (e.key !== 'Enter') { return; }
+const el = e.target;
+const c = String(el.value || '').trim();
+el.value = '';
+if (!c) { return; }
+const r = respond(c);
+set({ log: log.concat([cmdLine(c)], r.lines), ran: ran || r.ok });
+};
+const lines = [out('Scripted practice terminal. It answers the commands from this lesson.', 'c-3')].concat(log);
+
+const opts = ['Two, as before', 'One', 'None'].map((t, k) => {
+const right = answered && k === 2;
+const mine = answered && k === pred;
+return {
+key: '' + (k + 1), t: t,
+cls: 'q-opt' + (right ? ' is-right' : '') + (mine && !right ? ' is-mine' : ''),
+mark: right || mine,
+markCls: right ? 'pred-mark c-ok' : 'pred-mark c-2',
+glyph: right ? 'g g-check' : '',
+word: right ? (mine ? 'Right, your answer' : 'Right answer') : 'Your answer',
+pick: () => set({ pred: k })
+};
+});
+
+const helpOpen = pick(s.help, true);
+const budget = pick(s.budget, 3);
+const you = (t) => ({ t: t, cls: 'msg msg-you' });
+const hlp = (t) => ({ t: t, cls: 'msg' });
+const chat = pick(s.chat, [
+you('Does -n shop have to come right after kubectl?'),
+hlp('No. Flags like -n can go anywhere after kubectl, so kubectl get endpoints web -n shop does the same thing. This lesson puts it first so every command for the shop namespace starts the same way. Try both orders in the practice terminal.'),
+you('Can you show me what the pod on w2 is doing?'),
+hlp('Not here: a lesson has no real cluster, only a script, so there is nothing for me to look at. On the canvas, w2 runs one pod, web-7c9f-d2k. Fix a broken ingress, after this lesson, gives you a real cluster to explore.')
+]);
+const ask = (text) => {
+const q = String(text || '').trim();
+if (!q || budget <= 0) { return; }
+this._ask = '';
+set({ chat: chat.concat([you(q), hlp('This is a preview, so I only have the prepared answers above. The real helper answers from the whole lesson file and where you are in it.')]), budget: budget - 1 });
+};
+
+return {
+helpOpen: helpOpen,
+helpBtn: 'btn btn-sm' + (helpOpen ? ' btn-helper' : ''),
+toggleHelp: () => set({ help: !helpOpen }),
+sideR: 'side side-r' + (helpOpen ? '' : ' is-shut'),
+zoom: helpOpen ? 0.82 : 1,
+chat: chat,
+askChange: (e) => { this._ask = e.target.value; },
+askKey: (e) => { if (e.key === 'Enter') { ask(e.target.value); e.target.value = ''; } },
+askSend: () => ask(this._ask),
+budgetDots: 'dots dots-' + budget,
+budgetText: 'Helper budget for this lesson: ' + budget + ' of 5 left',
+sl: sl, parts: parts, lines: lines, termKey: termKey, opts: opts, answered: answered,
+slideLabel: 'Slide ' + (i + 1) + ' of ' + SL.length,
+dots: SL.map((x, k) => ({ cls: k === i ? 'is-on' : (k < i ? 'is-done' : '') })),
+ran: ran, notRan: !ran,
+tryCls: ran ? 'check check-pass' : 'check',
+tryIco: ran ? 'check-ico pop-in' : 'check-ico',
+trySt: ran ? 'Done' : 'Waiting',
+showMe: () => set({ log: log.concat([cmdLine('kubectl -n shop get endpoints web')], epOut), ran: true }),
+firstSlide: i === 0, last: i === SL.length - 1, notLast: i < SL.length - 1,
+nextOff: (i === 3 && !ran) || (i === 4 && !answered),
+next: () => set({ i: Math.min(SL.length - 1, i + 1) }),
+prev: () => set({ i: Math.max(0, i - 1) }),
+svcCls: 'card' + (i === 0 ? ' sel' : ''),
+svcSub: broken ? 'Service · 0 endpoints' : 'Service · 2 endpoints',
+podCls: 'card' + (i === 1 ? ' sel' : ''),
+selector: broken ? 'app=web-frontend' : 'app=web',
+selCls: 'elabel' + (i === 1 || broken ? ' lbl-on' : ''),
+epG: broken ? 'g g-ring c-3' : 'g g-dot c-ok',
+eCls: broken ? 'e-off' : ''
+};
+}
+}
+</script>
+</body>
+</html>

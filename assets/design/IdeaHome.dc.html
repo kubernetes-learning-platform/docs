@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea, Home with path and history</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="ui page">
+
+<header class="tbar">
+<div class="tbar-l"><a class="brand" href="Home.dc.html">Kubernetes Lab</a></div>
+<div class="tbar-r" style="gap: 8px"><span class="small c-2">learner</span><a class="btn btn-quiet btn-sm" href="SignIn.dc.html">Sign out</a></div>
+</header>
+
+<main class="wrap">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 16px 0 4px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px">
+<h1 class="t1">Scenarios</h1>
+<p class="c-2" style="max-width: 60ch">Each one starts a real three-node cluster with something to fix. They run from simple to complex.</p>
+</div>
+<span class="small c-2 num">1 of 8 completed</span>
+</div>
+
+<section class="group" aria-label="Running session">
+<div class="row" style="padding: 20px">
+<div class="row-main">
+<div class="t3">Fix a broken ingress</div>
+<div class="small c-2" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px"><span class="status c-ok"><i class="g g-dot" aria-hidden="true"></i>Live</span><span class="num">Running for 12:48</span><span>1 of 2 checks passed</span></div>
+</div>
+<a class="btn btn-quiet" href="LabEnded.dc.html">End session</a>
+<a class="btn btn-primary" href="Main.dc.html">Resume</a>
+</div>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 class="group-h">Learn</h2><span class="small c-2 num" style="padding-top: 8px">2 of 4 lessons done</span></div>
+<section class="group" aria-label="Lessons">
+<a class="row" href="IdeaLesson.dc.html">
+<div class="row-main"><div class="t3">Start here: the terminal and kubectl</div><p class="small c-2">What a command is, how to read its output, and how to ask Kubernetes about anything. About 6 min.</p></div>
+<div class="row-col c-ok"><i class="g g-check" aria-hidden="true"></i>Done</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="IdeaLesson.dc.html">
+<div class="row-main"><div class="t3">Pods</div><p class="small c-2">The smallest thing Kubernetes runs, and how to see why one won't start. About 5 min.</p></div>
+<div class="row-col c-ok"><i class="g g-check" aria-hidden="true"></i>Done</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="IdeaLesson.dc.html">
+<div class="row-main"><div class="t3">Services</div><p class="small c-2">One stable address for many pods, and how a Service finds them. About 6 min.</p></div>
+<div class="row-col" style="color: var(--text)"><i class="g g-half" aria-hidden="true"></i>Slide 3 of 6</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+<a class="row" href="IdeaLesson.dc.html">
+<div class="row-main"><div class="t3">Deployments</div><p class="small c-2">Desired state: say how many pods you want, and Kubernetes keeps it so. About 5 min.</p></div>
+<div class="row-col c-3"><i class="g g-ring" aria-hidden="true"></i>Not started</div>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
+</a>
+</section>
+<p class="small c-3" style="padding: 0 4px">Lessons run on a scripted cluster in your browser: they open at once and need no sandbox.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 class="group-h">Your path</h2>
+<section class="group" aria-label="Your path">
+<div class="stages">
+<div class="stage-c">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span class="t3">Beginner</span><span class="small c-2 num">1 of 3</span></div>
+<div class="bar"><i style="width: 33%"></i></div>
+<span class="small c-2">Pods, inspecting, Services</span>
+</div>
+<div class="stage-c">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span class="t3">Intermediate</span><span class="small c-2 num">0 of 3</span></div>
+<div class="bar"><i style="width: 0%"></i></div>
+<span class="small c-2">Diagnostics, rollouts, scheduling</span>
+</div>
+<div class="stage-c">
+<div style="display: flex; justify-content: space-between; gap: 12px"><span class="t3">Advanced</span><span class="small c-2 num">0 of 2</span></div>
+<div class="bar"><i style="width: 0%"></i></div>
+<span class="small c-2">Nodes, cluster DNS</span>
+</div>
+</div>
+<div class="row" style="border-top: 1px solid var(--line); padding: 20px">
+<div class="row-main">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px"><span class="pill">Suggested next</span><span class="t3">Finish the Services lesson</span></div>
+<p class="small c-2" style="margin-top: 6px">Then Expose a deployment, the first scenario about Services, which builds on it.</p>
+</div>
+<a class="btn" href="IdeaLesson.dc.html">Continue</a>
+</div>
+</section>
+<p class="small c-3" style="padding: 0 4px">Suggestions only: every scenario stays open, whatever you have finished.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 class="group-h">Topics</h2><span class="small c-2 num" style="padding-top: 8px">4 of 12 practised</span></div>
+<section class="group" aria-label="Topics">
+<div class="topics">
+<div class="topic"><span>Pods and containers</span><span class="small c-ok" style="display: flex; align-items: center; gap: 6px"><i class="g g-check" aria-hidden="true"></i>Practised twice</span></div>
+<div class="topic"><span>Inspecting resources</span><span class="small c-ok" style="display: flex; align-items: center; gap: 6px"><i class="g g-check" aria-hidden="true"></i>Practised twice</span></div>
+<div class="topic"><span>Namespaces</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+<div class="topic"><span>Deployments</span><span class="small c-ok" style="display: flex; align-items: center; gap: 6px"><i class="g g-check" aria-hidden="true"></i>Practised once</span></div>
+<div class="topic"><span>Services</span><span class="small c-warn" style="display: flex; align-items: center; gap: 6px"><i class="g g-half" aria-hidden="true"></i>In progress</span></div>
+<div class="topic"><span>Configuration</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+<div class="topic"><span>Application diagnostics</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+<div class="topic"><span>Service discovery</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+<div class="topic"><span>Rolling updates</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+<div class="topic"><span>Storage and StatefulSets</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+<div class="topic"><span>API access and RBAC</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+<div class="topic"><span>Gateway API</span><span class="small c-3" style="display: flex; align-items: center; gap: 6px"><i class="g g-ring" aria-hidden="true"></i>Not yet</span></div>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 class="group-h">Past sessions</h2>
+<section class="group" aria-label="Past sessions">
+<div class="row">
+<div class="row-main"><div class="t3">A pod that cannot pull its image</div><p class="small c-2 num">Yesterday, 18:20 · 9:14 · 2 of 2 checks · helper used once</p></div>
+<div class="row-col c-ok"><i class="g g-check" aria-hidden="true"></i>Completed</div>
+<a class="btn btn-sm" href="Replay.dc.html">Watch the replay</a>
+</div>
+<div class="row">
+<div class="row-main"><div class="t3">Fix a broken ingress</div><p class="small c-2 num">10 Dec, 20:05 · 6:02 · 1 of 2 checks</p></div>
+<div class="row-col c-2"><i class="g g-sq" aria-hidden="true"></i>Ended</div>
+<a class="btn btn-sm" href="Replay.dc.html">Watch the replay</a>
+</div>
+<div class="row">
+<div class="row-main"><div class="t3">Blank cluster</div><p class="small c-2 num">8 Dec, 21:40 · 24:31 · no checks</p></div>
+<div class="row-col c-2"><i class="g g-sq" aria-hidden="true"></i>Ended</div>
+<a class="btn btn-sm" href="Replay.dc.html">Watch the replay</a>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 class="group-h">Your cheat sheet</h2><span class="small c-2 num" style="padding-top: 8px">14 commands</span></div>
+<section class="group" aria-label="Your cheat sheet" style="display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 20px">
+<label class="sr" for="home-cheat-q">Search your cheat sheet</label>
+<input class="input" id="home-cheat-q" type="text" placeholder="Search commands" style="flex: none">
+<div class="sec">
+<div class="sec-h">Services<span>From Fix a broken ingress</span></div>
+<div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl get endpoints SERVICE</div><div class="small c-2">Which pods a Service sends traffic to</div></div></div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl get pods --show-labels</div><div class="small c-2">Pod labels, to compare with a selector</div></div></div>
+</div>
+</div>
+<div class="sec">
+<div class="sec-h">Pods<span>From A pod that cannot pull its image</span></div>
+<div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl describe pod POD</div><div class="small c-2">Events at the bottom say why a pod is stuck</div></div></div>
+<div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl set image deploy/NAME CONTAINER=IMAGE</div><div class="small c-2">Change one image without editing YAML</div></div></div>
+</div>
+</div>
+<div class="sec">
+<div class="sec-h c-accent">Added by the helper<span>When you asked, in Fix a broken ingress</span></div>
+<div>
+<div class="cs cs-helper"><div class="grow"><div class="mono cs-cmd clip">kubectl get svc NAME -o jsonpath='{.spec.selector}'</div><div class="small c-2">Only a Service's selector</div></div></div>
+</div>
+</div>
+</section>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

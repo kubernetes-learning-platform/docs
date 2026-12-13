@@ -126,8 +126,9 @@ Drawn only from cluster state (ARCHITECTURE §4.4). On a dotted background:
 | Other scenarios | | `LabPull`, `LabNode` | The same lab with a blocked image pull, and with a worker node down |
 | Replay | `/session/[id]/replay` | `Replay` | The same lab, read-only, with a timeline |
 | Components, tokens | | `Components`, `Tokens` | The sheets behind sections 2 to 6 |
+| Ideas, not planned | | `IdeaPredict`, `IdeaRecap`, `IdeaCheatSheet`, `IdeaDiff`, `IdeaTerminal`, `IdeaHome`, `IdeaLesson` | Previews of [plans/frontend-ideas.md](plans/frontend-ideas.md), in the canvas's last row. Not planned, so `web` doesn't build them yet |
 
-The `Lab*` and `Replay` files only set a state on `Main`, which has the markup for all of them.
+The `Lab*`, `Replay` and `Idea*` files, except `IdeaHome` and `IdeaLesson`, only set a state on `Main`, which has the markup for all of them. The ideas use `Main`'s `idea` setting, which is `none` everywhere else.
 
 **The lab's toolbar** (52 px): the way back, the session's name, its status and running time on the left; who is driving in the middle; the panel buttons and End session on the right. The app's header isn't shown there.
 

@@ -344,3 +344,57 @@ button.node:hover{border-color:var(--line-strong)}
 @media (prefers-reduced-motion:reduce){
   .ui *{animation:none !important;transition:none !important}
 }
+
+/* ---------- ideas: previews of docs/plans/frontend-ideas.md, not planned ---------- */
+.pred{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--raised)}
+.pred-q{margin-bottom:4px;font-size:15px;line-height:22px;font-weight:600}
+.q-opt.is-right{background:rgba(61,214,140,.12)}
+.q-opt.is-mine{box-shadow:inset 0 0 0 1px var(--line-strong)}
+.q-opt[disabled]{cursor:default}
+.q-opt[disabled]:active{transform:none}
+.pred-mark{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:13px;white-space:nowrap}
+.pred-why{display:flex;flex-direction:column;gap:6px;padding-top:6px;font-size:14px;line-height:20px}
+.cmds{display:flex;flex-direction:column;gap:4px}
+.cmd{display:flex;align-items:center;padding:6px 10px;border-radius:var(--r-ctl);background:var(--well);font-family:var(--font-mono);font-size:12px;line-height:18px;color:var(--text)}
+.cs{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:8px 6px 8px 10px;border:1px solid transparent;border-radius:var(--r-ctl);background:var(--raised);color:var(--text);font:inherit;text-align:left}
+.cs+.cs{margin-top:6px}
+button.cs{appearance:none;cursor:pointer;transition:background var(--dur) var(--ease)}
+button.cs:hover{background:var(--hover)}
+.cs-cmd{font-size:12px;line-height:18px;color:var(--text)}
+.cs-helper{border-color:var(--accent);background:var(--accent-well)}
+.you{align-self:flex-start;max-width:92%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:var(--raised);font-size:14px;line-height:20px}
+.chal{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px dashed var(--line-strong);border-radius:12px}
+.is-cheat>.tab-cheat{display:flex}
+.dl{white-space:pre;padding:0 12px 0 8px}
+.d-sign{display:inline-block;width:2ch;color:var(--text-3)}
+.d-add{background:rgba(61,214,140,.12)}
+.d-del{background:rgba(255,107,99,.12)}
+.d-add .d-sign,.d-del .d-sign{color:var(--text)}
+.tlink{appearance:none;padding:0;border:0;border-radius:3px;background:transparent;color:var(--text);font:inherit;text-decoration:underline dotted var(--text-3);text-underline-offset:4px;cursor:pointer}
+.tlink:hover{text-decoration-color:var(--text)}
+.tlink.is-sel{background:rgba(255,255,255,.16);text-decoration:none}
+.cmdpop{display:flex;flex-direction:column;gap:6px;width:320px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--raised)}
+.cmdpop .cs{background:var(--well)}
+.cmdpop .cs:hover{background:var(--hover)}
+.stages,.topics{display:grid;gap:1px;background:var(--line)}
+.stages{grid-template-columns:repeat(3,minmax(0,1fr))}
+.topics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stage-c,.topic{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px 20px;background:var(--surface)}
+.topic{gap:4px;padding:14px 16px;font-size:14px;line-height:20px}
+.bar{height:4px;border-radius:2px;background:var(--hover);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--text)}
+@media (max-width:900px){
+  .stages{grid-template-columns:minmax(0,1fr)}
+  .topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.lesson-side,.lesson-side>.panel{width:clamp(340px,30vw,440px)}
+.ldots{display:flex;align-items:center;gap:6px;flex:none}
+.ldots i{width:8px;height:8px;border-radius:50%;background:var(--hover)}
+.ldots i.is-done{background:var(--text-3)}
+.ldots i.is-on{background:var(--text)}
+.anat{display:flex;flex-wrap:wrap;gap:12px 8px}
+.anat-p{display:flex;flex-direction:column;gap:4px;min-width:0}
+.anat-t{padding:4px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--well);font-family:var(--font-mono);font-size:14px;line-height:20px;color:var(--text);white-space:nowrap}
+.d-hi{background:rgba(255,255,255,.08)}
+.lbl-on{border-radius:4px;background:var(--hover);color:var(--text)}
+@media (max-width:900px){.lesson-side,.lesson-side>.panel{width:auto}}
