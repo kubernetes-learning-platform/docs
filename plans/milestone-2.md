@@ -43,7 +43,7 @@ Either way, the pieces that unblock Angela and Matea come first: sign-in's prere
 - **Angela and Matea** take two features across `api` and `web`, as in Milestone 1:
   - **Sign-in:** GitHub and Google in `api`, and the login page.
   - **The real sandbox in the browser:** the queue, `api` on the real `SandboxSession`, the terminal, the queued and starting screens, and the idle reaper.
-- **No assignees** (DECIDED): their issues are written without assignees, and they pick.
+- **Assignees** (Filip, 2026-12-17, DECIDED): Angela takes GitHub and Google sign-in, closed by default, migrations, the terminal in `api`, `RabbitMqProvisioner`, `LiveSession` on the real sandbox and the idle reaper. Matea takes the login page, the queue on the fake with the queued and starting screens, and the terminal panel. Everything about infra, the cloud or the VMs is Filip's, the OAuth apps included.
 - **The Scenarios library moves to Angela and Matea** (DECIDED), from Milestone 3: `ScenarioCatalog` and `ScenarioRunner` in `api`. Filip keeps the scenario files (`scenario.yaml`, manifests, solutions), the harness's `CheckHandler` and the faults, and reviews. Its CODEOWNERS line changes in Milestone 3.
 - **Local machines:** Angela and Matea stay on Windows and on the fake. The harness is Linux-only, so they see the real path on staging (§3, "Staging access").
 - **Load** (counted 2026-12-17): Filip has 11 Milestone 1 issues left and 16 in this plan. Angela and Matea have 11. They'll finish first and then pull Milestone 3's work early (scenarios on the fake, Learn, tests), so Milestone 3 is planned before they run out (CALL).
@@ -166,7 +166,7 @@ As the [sign-in plan](sign-in.md) §5 to §8 has it, in two issues:
 - **Separate Google projects for staging and prod**, as Google's OAuth policies require. The prod project comes with the course VM, and may then need Google's brand verification (the domain verified in Search Console through a Cloudflare TXT record) to show the app's name and logo.
 - **The hostname is fixed first,** so both apps are made once: opening the port later only moves the DNS record's address.
 - **Their client IDs and secrets** go into Parameter Store under `/kubernetes-learning/test/` with platform#44, and the deploy turns them into a Secret.
-- **For building sign-in locally** (CALL): whoever builds it makes their own pair pointed at `http://localhost:8080`: a GitHub OAuth App on their own account, and a client in their own Google Cloud project. No secret is shared between people. The default stays name-only (sign-in plan §11).
+- **For building sign-in locally** (Filip, 2026-12-17, DECIDED): Filip also makes a dev pair pointed at `http://localhost:8080`, a second GitHub OAuth App and a second Google client, and gives their values to Angela privately, never through a repo, an issue or a chat log. The default stays name-only (sign-in plan §11).
 
 ### `infra`
 
@@ -206,39 +206,39 @@ As the [sign-in plan](sign-in.md) §5 to §8 has it, in two issues:
 
 ## 11. Issues
 
-Proposed, to be written after this plan is approved. "New" issues get titles when they're written.
+Written on 2026-12-17, each in its repo's **Milestone 2**, on the board as Todo, with GitHub's blocked-by links. The issues are the source of truth from here.
 
-| Repo | Issue | Blocked by | Who |
-|---|---|---|---|
-| `contracts` | New: add `AuthMethods` | | Filip |
-| `contracts` | New: show the cluster's boot stages while starting | | Filip |
-| `sandbox` | New: a terminal and boot stages in the fake | the boot stages | Filip |
-| `sandbox` | New: the terminal in the harness and `SandboxSession`, as `learner` | sandbox#10, sandbox#13, the fake's terminal | Filip |
-| `sandbox` | New: topology watchers, boot stages, snapshots and diffs | sandbox#14, the boot stages | Filip |
-| `sandbox` | New: `envmgr`'s RabbitMQ consumer and lifetime backstop | sandbox#15, RabbitMQ in Compose | Filip |
-| `platform` | New: RabbitMQ in the dev Compose | | Filip |
-| `platform` | New: the Helm chart | platform#19, migrations | Filip |
-| `platform` | New: the staging OAuth apps for GitHub and Google (a setup task) | | Filip |
-| `platform` | platform#44 secrets in Parameter Store | the OAuth apps | Filip |
-| `platform` | platform#45 the deploy reads secrets through OIDC | platform#44 | Filip |
-| `infra` | infra#5, reworded: the `tailscale` role | | Filip |
-| `infra` | platform#12, moved and reworded: the `k3s` role | infra#5 | Filip |
-| `infra` | infra#10 `envmgr`'s env file from Parameter Store | platform#44, infra#3 | Filip |
-| `infra` | New: deploy the stack to staging | the chart, the `k3s` role, platform#45, sign-in's two `api` issues, migrations | Filip |
-| `infra` | New: open staging to the internet, after the gate in §9 | the stack deploy, sign-in's two `api` issues, the login page | Filip |
-| `api` | New: GitHub and Google sign-in with the allow list | `AuthMethods` | |
-| `api` | New: close every endpoint by default | GitHub and Google sign-in | |
-| `api` | New: a queue and boot stages on the fake | the fake's boot stages | |
-| `api` | New: the terminal | the fake's terminal | |
-| `api` | New: `RabbitMqProvisioner` | RabbitMQ in Compose | |
-| `api` | New: `LiveSession` on the real sandbox | sandbox#10, the boot stages | |
-| `api` | New: the idle reaper and the lifetime limit | the terminal in `api` | |
-| `api` | New: apply migrations outside Development | | |
-| `web` | New: GitHub and Google on the login page | `AuthMethods`, the design's Sign in screen | |
-| `web` | New: the terminal panel | the terminal in `api` | |
-| `web` | New: the queued and starting screens | the queue on the fake | |
+| Issue | Blocked by | Who |
+|---|---|---|
+| contracts#16 Add `AuthMethods` | | Filip |
+| contracts#17 Show the cluster's boot stages while a session starts | | Filip |
+| sandbox#28 Add a terminal and boot stages to the fake | contracts#17 | Filip |
+| sandbox#29 Run the learner's terminal in the harness | sandbox#10, sandbox#13, sandbox#28, infra#15, api#25, api#27 | Filip |
+| sandbox#30 Watch the cluster and stream its topology | sandbox#14, contracts#17, infra#15, api#27 | Filip |
+| sandbox#31 Take sandbox requests from RabbitMQ in `envmgr` | sandbox#15, platform#56, infra#15, api#26 | Filip |
+| platform#56 Add RabbitMQ to the dev Compose | | Filip |
+| platform#57 Create the staging OAuth apps for GitHub and Google | | Filip |
+| platform#58 Add the Helm chart for the stack | platform#19, api#21 | Filip |
+| platform#44 Secrets in Parameter Store | platform#57 | Filip |
+| platform#45 The deploy reads secrets through OIDC | platform#44 | Filip |
+| infra#5 Join the hosts to Tailscale | | Filip |
+| infra#17 Set up k3s, Traefik and cert-manager on the staging stack host (was platform#12) | infra#5 | Filip |
+| infra#10 `envmgr`'s env file from Parameter Store | platform#44, infra#3 | Filip |
+| infra#15 Deploy the stack to staging | platform#58, infra#17, platform#45, infra#10, api#22, api#23 | Filip |
+| infra#16 Open staging to the internet once the gate passes | infra#15, api#22, api#23, web#19 | Filip |
+| api#21 Apply migrations outside Development | | Angela |
+| api#22 Sign in with GitHub and Google, limited to listed emails | contracts#16, platform#57 | Angela |
+| api#23 Close every endpoint by default | api#22 | Angela |
+| api#25 Relay the terminal | sandbox#28 | Angela |
+| api#26 Add the RabbitMQ provisioner | platform#56 | Angela |
+| api#27 Run live sessions on the real sandbox | sandbox#10, contracts#17 | Angela |
+| api#28 End idle and expired sessions | api#25 | Angela |
+| api#24 Queue sessions and show boot stages on the fake | sandbox#28 | Matea |
+| web#19 Sign in with GitHub and Google on the login page | contracts#16, api#22 | Matea |
+| web#20 Add the terminal panel | api#25 | Matea |
+| web#21 Show the queued and starting screens | api#24 | Matea |
 
-That's 16 for Filip (11 new and 5 existing) and 11 for Angela and Matea. platform#28 stays open until platform#44, platform#45 and infra#10 close. Filip's three join issues (the terminal, the watchers, `envmgr`'s consumer) each end with their path working on staging through Angela and Matea's Real-mode code (§3).
+That's 16 for Filip (11 new and 5 existing), 7 for Angela and 4 for Matea. platform#28 stays open until platform#44, platform#45 and infra#10 close. Filip's three join issues (sandbox#29, sandbox#30, sandbox#31) each end with their path working on staging through Angela's Real-mode code (§3). The design's Sign in screen comes before web#19.
 
 ## 12. Not in Milestone 2
 
@@ -298,7 +298,7 @@ Done in one pass once this plan is accepted:
 - **README:** the roadmap.
 - **The design:** the Sign in screen's provider buttons and errors, then `DESIGN.md` and `assets/design/`. `LabStarting`, if the boot stages change it.
 - **The staging plan:** the `tailscale` and `k3s` roles' notes, and who reaches staging.
-- **The sign-in plan §11:** separate Google projects for staging and prod, and each developer's own OAuth apps for local work.
+- **The sign-in plan §11:** separate Google projects for staging and prod, and the dev OAuth pair for local work.
 - **In the code repos:** each repo's `AGENTS.md`, `README.md` and Copilot instructions in the PRs that change them, as usual.
 
 ## 17. Still open
@@ -306,4 +306,3 @@ Done in one pass once this plan is accepted:
 - **Cold starts on `oracle`** (sandbox#15): whether the warm pool comes back.
 - **Whether `hetzner`'s 3.7 GB holds the stack.** The fallback is `oracle` joining as a k3s agent and taking Postgres and RabbitMQ (discussed 2026-12-09).
 - **The course VM:** when it arrives, and whether it has KVM.
-- **Who takes which feature:** Angela and Matea pick.
