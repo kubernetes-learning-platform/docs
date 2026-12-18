@@ -58,7 +58,7 @@ If platform#6 finds no `/dev/kvm` on the course VM, only the outer layer changes
 | **The session's boundary** | A QEMU/libvirt VM, a linked clone of the template | Its own Docker network on the course VM |
 | **The workstation** | The VM | A Sysbox system container, the learner's shell plus the harness |
 | **The nodes** | Sysbox containers in the VM's Docker | The same node image, as Sysbox containers in the course VM's Docker |
-| **Identity** | cloud-init writes the token | Env vars on the workstation container |
+| **Identity** | cloud-init writes the token | `envmgr` puts the same `harness.env` file in the workstation container (revised 2026-12-18, sandbox#13; it was env vars, which every `docker exec` would see) |
 | **Provider** | `QemuProvider` | `SysboxProvider` (CALL), which is also the test VM's provider (§5) |
 
 - **The accepted risk:** every session shares the course VM's kernel with the other sessions and the stack, as ADR 0003 §3 already said for the container path. A kernel exploit from a node would reach the course VM.

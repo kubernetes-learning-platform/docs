@@ -129,7 +129,7 @@ The sandbox type depends on whether the VM supports nested virtualization (**OPE
 | **Sandbox** | A small VM per session, run with QEMU/libvirt by the `QemuProvider`. The VM is the workstation: the learner's shell and the harness. | A Sysbox workstation container per session, on its own Docker network, run by the `SysboxProvider` |
 | **Nodes** | `cp`, `w1`, `w2`: Sysbox system containers with systemd, sshd and k3s, in the VM's Docker | The same node image, in the course VM's Docker |
 | **Copies** | Linked clones: qcow2 files backed by one template image | One node image and one workstation image, copied on write |
-| **Identity** | cloud-init (NoCloud) writes the address and the one-time token | Env vars on the workstation container |
+| **Identity** | cloud-init (NoCloud) writes the address and the one-time token | `envmgr` puts the same `harness.env` file in the workstation container |
 
 - The learner has no sudo and no Docker access on the workstation, and root only inside the nodes, through `ssh` and `sudo` there ([ADR 0004 §3](adr/0004-node-machines-in-the-sandbox.md#3-who-can-do-what-inside-the-sandbox-decided)).
 
@@ -260,7 +260,7 @@ No REST controllers. **One gRPC service** on a host address only the stack can r
 
 **Harness endpoint** (where the harness dials in, DECIDED): one WebSocket endpoint, `/harness`, for every provider. Each sandbox gets a one-time token at create time, and the harness's first frame is `Hello{sandboxId, token, version}`.
 - QEMU provider: listens on the host's address on the sandbox network, `10.67.0.1:7071` (CALL). cloud-init writes the token into the VM.
-- Sysbox fallback: the same endpoint, reachable from each session's Docker network. The token is an env var on the workstation container.
+- Sysbox fallback: the same endpoint, reachable from each session's Docker network. The token is in the same `harness.env` file, never an env var on the workstation container, which every `docker exec` would see.
 - Process provider (tests and quick local runs): the harness is a child process with its settings in env vars.
 
 **Work queue** (DECIDED, details CALL, [ADR 0002 §6](adr/0002-learner-driven-scenarios-and-scale-target.md#6-rabbitmq-for-sandbox-start-and-teardown-only-decided)):
@@ -295,7 +295,7 @@ Runs on the workstation, the sandbox VM itself, as its own user, never on a node
 
 | Component | Role |
 |---|---|
-| `Program` / `HarnessHost` | Reads `Harness__Url`, `Harness__SandboxId` and `Harness__Token` (from `/etc/kubernetes-learning/harness.env`, written by cloud-init and readable only by the `harness` user, or from env vars on the fallback's workstation container and in the process provider). Dials with retry and sends `Hello{sandboxId, token, version}`. |
+| `Program` / `HarnessHost` | Reads `Harness__Url`, `Harness__SandboxId` and `Harness__Token` (from `/etc/kubernetes-learning/harness.env`, written by cloud-init, or by `envmgr` on the fallback, and readable only by the `harness` user, or from env vars in the process provider). Dials with retry and sends `Hello{sandboxId, token, version}`. |
 | `IHarnessTransport` → `WebSocketTransport` | One `HarnessFrame` per binary WebSocket message. The interface stays so tests can use an in-memory transport. |
 | `FrameRouter` | Dispatches by `oneof body` |
 | `ExecHandler` · `PtyHandler` · `FileHandler` · `FaultHandler` · `CheckHandler` | The five request handlers. `ExecHandler` runs a command on the workstation, or on a node through `ssh <node>` as the harness's own user. `CheckHandler` runs a scenario's `resource`, `http` and `command` checks inside the sandbox, so they test real behaviour without an LLM. |
