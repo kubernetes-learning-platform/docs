@@ -263,7 +263,7 @@ No REST controllers. **One gRPC service** on a host address only the stack can r
 - Sysbox fallback: the same endpoint, reachable from each session's Docker network. The token is in the same `harness.env` file, never an env var on the workstation container, which every `docker exec` would see.
 - Process provider (tests and quick local runs): the harness is a child process with its settings in env vars.
 
-**Work queue** (DECIDED, details CALL, [ADR 0002 §6](adr/0002-learner-driven-scenarios-and-scale-target.md#6-rabbitmq-for-sandbox-start-and-teardown-only-decided)):
+**Work queue** (DECIDED, details CALL, [ADR 0002 §6](adr/0002-learner-driven-scenarios-and-scale-target.md#6-rabbitmq-for-sandbox-start-and-teardown-only-decided); the queue names and settings are in [plans/work-queue.md](plans/work-queue.md)):
 - `envmgr` consumes `ProvisionRequest` and `TeardownRequest` with manual acks. It takes a warm sandbox or clones one, and pauses its consumer when no warm sandbox is free and it's at `Sandbox__MaxConcurrent`.
 - Redeliveries happen, so it records `requestId` with the sandbox and handles repeats idempotently.
 - It publishes `ProvisionResult{requestId, sandboxId, host}`, then acks. `host` is its own gRPC address.
