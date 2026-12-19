@@ -130,14 +130,14 @@ Nothing happens until you answer.
 **How it works:**
 - Every message the server sends gets a **sequence number**. It's written to Postgres in an **append-only event log** *before* it's sent to the browser. Terminal output is batched first, so typing doesn't mean one database row per chunk.
 - Replay reads those same messages back and feeds them into the same frontend code. To the UI, replay is just a different source.
-- The same log handles reconnects: a dropped browser sends `Resync{afterSeq}` and catches up.
+- The same log handles reconnects: a browser that comes back opens a new socket, which replays the latest snapshot and everything after it.
 - The log lives in Postgres, so replay works even when no sandbox can start.
 
 ## 13. Accounts, sessions & progress
 **What you see:** a login, a home screen showing what you've finished and what's next, and one active lab per person that cleans itself up when you walk away.
 
 **How it works:**
-- For now you sign in with a name, and the name is your account. It sits behind an `IAuthProvider` interface, so a sturdier mechanism can replace it later (OPEN). A light one is enough, because the app is only reachable over Tailscale.
+- You sign in with GitHub or Google, and only listed email addresses get in ([plan](plans/sign-in.md)). In local development you sign in with a name instead, and the name is your account.
 - `scenario_progress` stores each account's status per scenario step. A step the helper demonstrated still counts, and a flag records that it did.
 - An idle reaper in api ends sessions after ~30 minutes, and envmgr has its own hard time limit as a backstop.
 

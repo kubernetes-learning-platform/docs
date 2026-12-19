@@ -316,14 +316,14 @@ No controllers or API routes. It's a pure client of `api` through the proxy: pag
 
 | Route | Screen |
 |---|---|
-| `/login` | Sign in with a name |
+| `/login` | Sign in with GitHub or Google, or with a name in local development |
 | `/` | Scenario list with your progress, blank cluster start, resume active session |
 | `/session/[id]` | The lab: topology canvas · terminal · scenario panel · helper chat · config inspector |
 | `/session/[id]/replay` | The same lab, fed from `GET …/events` instead of the socket |
 
 | Module | Role |
 |---|---|
-| `lib/socket/` | WebSocket client: protobuf-es encode/decode, reconnect + `Resync` |
+| `lib/socket/` | WebSocket client: protobuf-es encode/decode, reconnect with backoff. A new socket replays from the latest snapshot, so `web` never sends `Resync`. |
 | `lib/api/` | REST client |
 | `state/` (Zustand, CALL) | `topologyReducer` (applies snapshot/diff by revision), `viewReducer` (intents → camera), scenario, chat, helper state |
 | `components/` | `TopologyCanvas` (React Flow + elkjs auto-layout, CALL), `ScenarioPanel` (goal, checks, hints, Next, reset, Start over), `ChatPanel`, `QuestionCard` (the helper's options + free text), `Terminal` (xterm.js), `ConfigInspector` (Monaco), `Timeline`, `QueuedScreen` |
@@ -547,8 +547,8 @@ web/
 │   │   └── session/[id]/{page.tsx,replay/page.tsx}
 │   ├── components/                                # what more than one page uses
 │   │   ├── {account,header,icon,notice,page,status}/
-│   │   ├── topology/{TopologyCanvas,NodeCard,PodChip,ServiceEdge}.tsx
-│   │   ├── topology/layout.ts                     # elkjs
+│   │   ├── topology/{TopologyCanvas,LaneNode,PodNode,BoxNode,MissingNode,TopologyEdge}.tsx
+│   │   ├── topology/utils.ts                      # the elkjs layout, and the nodes and edges React Flow draws
 │   │   ├── chat/{ChatPanel,QuestionCard}.tsx
 │   │   ├── terminal/Terminal.tsx                  # xterm.js
 │   │   ├── inspector/ConfigInspector.tsx          # Monaco

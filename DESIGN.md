@@ -149,6 +149,6 @@ The `SignIn*` files only set a state on `SignIn`. The `Lab*`, `Replay` and `Idea
 | Where | Difference | Until |
 |---|---|---|
 | Home | Titled "Your cluster", with only the running session or "Start a blank cluster" | Scenarios exist |
-| Lab | The toolbar and one message per state; no canvas, terminal or panels | web#8 and web#9 |
+| Lab | The toolbar, one message per state and the canvas; no terminal or panels | web#20 for the terminal, later milestones for the panels |
 | Lab toolbar | The way back says "Home" instead of "Scenarios" | Scenarios exist |
 | Sign in, name only | One more line under the field, which says that the name is the account | For good: it's only for local development |
