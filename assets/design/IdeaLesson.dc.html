@@ -24,7 +24,7 @@ body{margin:0}
 </div>
 <div class="ldots" role="img" aria-label="{{slideLabel}}"><sc-for list="{{dots}}" as="d" hint-placeholder-count="6"><i class="{{d.cls}}"></i></sc-for></div>
 <div class="tbar-r">
-<span class="small c-3" style="margin-right: 8px">Practice only, no real cluster</span>
+<span class="small c-3" style="margin-right: 8px">Practice cluster, scripted</span>
 <button class="{{helpBtn}}" type="button" aria-pressed="{{helpOpen}}" onClick="{{toggleHelp}}">Helper</button>
 <a class="btn btn-quiet btn-sm" style="margin-left: 4px" href="IdeaHome.dc.html">Leave lesson</a>
 </div>
@@ -164,14 +164,14 @@ body{margin:0}
 <section class="panel is-help" aria-label="Helper">
 <div class="rp-h">
 <span style="font-size: 15px; font-weight: 600; padding-left: 4px">Helper</span>
-<span class="pill pill-helper">Knows this lesson</span>
+<span class="pill pill-helper">Scoped to this lesson</span>
 <span class="grow"></span>
 <button class="ibtn" type="button" aria-label="Close the helper" onClick="{{toggleHelp}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"></path></svg></button>
 </div>
 <div class="tab tab-help">
 <div class="hs">
 <div class="hs-scroll">
-<p class="msg c-2">Ask about anything in this lesson. It runs on a scripted cluster, so I can explain, but I can't run commands for you.</p>
+<p class="msg c-2">Ask about anything in this lesson. This cluster is scripted, so I can explain things but can’t run commands.</p>
 <sc-for list="{{chat}}" as="m" hint-placeholder-count="2">
 <div class="{{m.cls}}">{{m.t}}</div>
 </sc-for>
@@ -206,7 +206,7 @@ const SL = [
 { title: 'One address for many pods', body: 'Pods come and go, and each new pod gets a new IP address. A Service gives a group of pods one stable name and address, and passes traffic on to them.', cap: 'Service web sends traffic to two pods' },
 { title: 'How a Service picks its pods', body: 'A Service has a selector, such as app=web. Every ready pod with that label becomes one of its endpoints: an address it sends traffic to.', cap: 'Selector app=web matches both pods' },
 { title: 'Read the endpoints', body: 'kubectl is the command-line tool for Kubernetes. This command asks which pods Service web sends traffic to.', anatomy: true, cap: 'Both pods are endpoints' },
-{ title: 'Try it', body: 'Type the command into the practice terminal below, then press Enter. The cluster is scripted, so nothing can break.', tryIt: true, cap: 'Both pods are endpoints' },
+{ title: 'Try it', body: 'Type the command into the practice terminal below, then press Enter. The cluster is scripted, so nothing you type can break it.', tryIt: true, cap: 'Both pods are endpoints' },
 { title: 'What if the labels don’t match?', body: 'Pick an answer first, then watch the cluster.', predict: true, cap: answered ? 'Selector app=web-frontend matches no pod' : 'Answer to see what happens' },
 { title: 'Recap', body: 'A Service finds its pods by label, and kubectl get endpoints shows which ones it found. An empty list means the selector matches nothing.', recap: true, cap: 'Selector app=web matches both pods again' }
 ];
@@ -247,7 +247,7 @@ cls: 'q-opt' + (right ? ' is-right' : '') + (mine && !right ? ' is-mine' : ''),
 mark: right || mine,
 markCls: right ? 'pred-mark c-ok' : 'pred-mark c-2',
 glyph: right ? 'g g-check' : '',
-word: right ? (mine ? 'Right, your answer' : 'Right answer') : 'Your answer',
+word: right ? (mine ? 'Correct, your answer' : 'Correct answer') : 'Your answer',
 pick: () => set({ pred: k })
 };
 });
@@ -260,13 +260,13 @@ const chat = pick(s.chat, [
 you('Does -n shop have to come right after kubectl?'),
 hlp('No. Flags like -n can go anywhere after kubectl, so kubectl get endpoints web -n shop does the same thing. This lesson puts it first so every command for the shop namespace starts the same way. Try both orders in the practice terminal.'),
 you('Can you show me what the pod on w2 is doing?'),
-hlp('Not here: a lesson has no real cluster, only a script, so there is nothing for me to look at. On the canvas, w2 runs one pod, web-7c9f-d2k. Fix a broken ingress, after this lesson, gives you a real cluster to explore.')
+hlp('Not in a lesson. This cluster is scripted, so there’s no real pod for me to inspect. On the canvas, w2 runs one pod, web-7c9f-d2k. Fix a broken ingress, after this lesson, gives you a real cluster to explore.')
 ]);
 const ask = (text) => {
 const q = String(text || '').trim();
 if (!q || budget <= 0) { return; }
 this._ask = '';
-set({ chat: chat.concat([you(q), hlp('This is a preview, so I only have the prepared answers above. The real helper answers from the whole lesson file and where you are in it.')]), budget: budget - 1 });
+set({ chat: chat.concat([you(q), hlp('This preview only has the prepared answers above. The real helper answers from the full lesson and your current slide.')]), budget: budget - 1 });
 };
 
 return {

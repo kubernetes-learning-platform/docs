@@ -17,7 +17,7 @@ body{margin:0}
 <div class="ui page">
 
 <header class="tbar">
-<div class="tbar-l"><a class="brand" href="Home.dc.html">Kubernetes Lab</a></div>
+<div class="tbar-l"><a class="brand" href="Home.dc.html" style="display: inline-flex; align-items: center"><svg width="101.41" height="20" viewBox="0 -1530 7910 1560" role="img" aria-label="kubelab"><rect x="138" y="-1490" width="260" height="1490" fill="#F2F2F4"/><path d="M268 -370 L1040 -900 M654 -635 L1067 -195" stroke="#F2F2F4" stroke-width="140" stroke-linecap="round" fill="none"/><rect x="872" y="-390" width="390" height="390" rx="90" fill="#F2F2F4"/><circle cx="1040" cy="-900" r="222" fill="#F2F2F4"/><path d="M1848 14C2010 14 2127 -64 2194 -224L2196 0H2443V-1118H2182V-463C2182 -301 2082 -207 1944 -207C1808 -207 1725 -297 1725 -447V-1118H1465V-407C1465 -138 1618 14 1848 14Z M3279 20C3544 20 3741 -190 3741 -557C3741 -929 3538 -1132 3280 -1132C3081 -1132 2999 -1012 2960 -933H2949V-1490H2689V0H2943V-177H2960C3000 -96 3087 20 3279 20ZM3209 -194C3039 -194 2944 -340 2944 -558C2944 -776 3037 -918 3209 -918C3385 -918 3474 -766 3474 -558C3474 -348 3383 -194 3209 -194Z M4431 23C4680 23 4854 -96 4908 -277L4669 -326C4634 -231 4548 -181 4434 -181C4267 -181 4154 -287 4147 -486H4925V-568C4925 -960 4687 -1132 4414 -1132C4094 -1132 3888 -896 3888 -552C3888 -202 4094 23 4431 23ZM4148 -663C4160 -812 4256 -928 4415 -928C4570 -928 4657 -823 4672 -663Z M5378 -1490H5118V0H5378Z M5936 23C6110 23 6216 -58 6265 -154H6275V0H6524V-747C6524 -1045 6278 -1132 6068 -1132C5844 -1132 5660 -1037 5594 -840L5835 -791C5862 -865 5939 -932 6069 -932C6196 -932 6264 -868 6264 -759V-754C6264 -677 6182 -674 5988 -653C5772 -630 5562 -566 5562 -314C5562 -94 5723 23 5936 23ZM6003 -170C5893 -170 5814 -220 5814 -317C5814 -419 5902 -462 6019 -478C6086 -487 6231 -505 6266 -533V-401C6266 -277 6163 -170 6003 -170Z M7360 20C7625 20 7822 -190 7822 -557C7822 -929 7619 -1132 7361 -1132C7162 -1132 7080 -1012 7041 -933H7030V-1490H6770V0H7024V-177H7041C7081 -96 7168 20 7360 20ZM7290 -194C7120 -194 7025 -340 7025 -558C7025 -776 7118 -918 7290 -918C7466 -918 7555 -766 7555 -558C7555 -348 7464 -194 7290 -194Z" fill="#F2F2F4"/></svg></a></div>
 <div class="tbar-r" style="gap: 8px"><span class="small c-2">learner</span><a class="btn btn-quiet btn-sm" href="SignIn.dc.html">Sign out</a></div>
 </header>
 
@@ -26,7 +26,7 @@ body{margin:0}
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 16px 0 4px">
 <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px">
 <h1 class="t1">Scenarios</h1>
-<p class="c-2" style="max-width: 60ch">Each one starts a real three-node cluster with something to fix. They run from simple to complex.</p>
+<p class="c-2" style="max-width: 60ch">Each scenario starts a dedicated three-node cluster with one fault to fix. They’re ordered from beginner to advanced.</p>
 </div>
 <span class="small c-2 num">1 of 8 completed</span>
 </div>
@@ -51,7 +51,7 @@ body{margin:0}
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
 </a>
 <a class="row" href="IdeaLesson.dc.html">
-<div class="row-main"><div class="t3">Pods</div><p class="small c-2">The smallest thing Kubernetes runs, and how to see why one won't start. About 5 min.</p></div>
+<div class="row-main"><div class="t3">Pods</div><p class="small c-2">The smallest unit Kubernetes runs, and how to find out why one won’t start. About 5 min.</p></div>
 <div class="row-col c-ok"><i class="g g-check" aria-hidden="true"></i>Done</div>
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
 </a>
@@ -66,7 +66,7 @@ body{margin:0}
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-3)"><path d="M6 3.5 10.5 8 6 12.5"></path></svg>
 </a>
 </section>
-<p class="small c-3" style="padding: 0 4px">Lessons run on a scripted cluster in your browser: they open at once and need no sandbox.</p>
+<p class="small c-3" style="padding: 0 4px">Lessons run on a scripted cluster in the browser, so they open instantly and don’t use a sandbox.</p>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 8px">
@@ -92,12 +92,12 @@ body{margin:0}
 <div class="row" style="border-top: 1px solid var(--line); padding: 20px">
 <div class="row-main">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px"><span class="pill">Suggested next</span><span class="t3">Finish the Services lesson</span></div>
-<p class="small c-2" style="margin-top: 6px">Then Expose a deployment, the first scenario about Services, which builds on it.</p>
+<p class="small c-2" style="margin-top: 6px">Then try Expose a deployment, the first Services scenario. It builds on this lesson.</p>
 </div>
 <a class="btn" href="IdeaLesson.dc.html">Continue</a>
 </div>
 </section>
-<p class="small c-3" style="padding: 0 4px">Suggestions only: every scenario stays open, whatever you have finished.</p>
+<p class="small c-3" style="padding: 0 4px">These are suggestions. Every scenario stays available, whatever you’ve completed.</p>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 8px">
@@ -163,7 +163,7 @@ body{margin:0}
 <div class="sec">
 <div class="sec-h c-accent">Added by the helper<span>When you asked, in Fix a broken ingress</span></div>
 <div>
-<div class="cs cs-helper"><div class="grow"><div class="mono cs-cmd clip">kubectl get svc NAME -o jsonpath='{.spec.selector}'</div><div class="small c-2">Only a Service's selector</div></div></div>
+<div class="cs cs-helper"><div class="grow"><div class="mono cs-cmd clip">kubectl get svc NAME -o jsonpath='{.spec.selector}'</div><div class="small c-2">Only a Service’s selector</div></div></div>
 </div>
 </div>
 </section>

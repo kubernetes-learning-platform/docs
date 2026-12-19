@@ -110,7 +110,7 @@ body{margin:0}
 <div style="display: flex; gap: 56px; align-items: flex-start">
 
 <section class="spec" style="flex: 1 1 auto">
-<h2 class="t3">Annotation (helper overlay)</h2>
+<h2 class="t3">Helper annotation</h2>
 <div style="position: relative; width: 456px; height: 184px">
 <div class="card pod-crash" style="position: absolute; left: 24px; top: 28px; width: 184px; height: 56px"><i class="g g-x c-err"></i><span><b>web-7c9f-d2k</b><br><span class="c-err">CrashLoopBackOff</span></span></div>
 <div class="ov ov-tl" style="left: 16px; top: 20px"></div>
@@ -121,7 +121,7 @@ body{margin:0}
 <div class="ov-note" style="position: absolute; left: 248px; top: 20px; width: 192px"><b>Helper</b><br>Not ready, so Service web sends it no traffic.</div>
 <div class="ov-crop" style="left: 16px; top: 120px; width: 200px; height: 48px"></div>
 <div class="small c-accent" style="position: absolute; left: 30px; top: 135px; font-weight: 500">Zoom-to frame</div>
-<span class="pill pill-helper" style="position: absolute; left: 248px; top: 132px">Helper markup · 1 note</span>
+<span class="pill pill-helper" style="position: absolute; left: 248px; top: 132px">Helper annotations · 1</span>
 </div>
 <span class="note">Blue only, and never a fill on the drawing. Corner brackets instead of a box, a thin leader, a tinted note. It all sits on one layer that the canvas counts and one button hides.</span>
 </section>
@@ -140,14 +140,14 @@ body{margin:0}
 <div class="q" role="group" aria-labelledby="cs-q-title">
 <div class="q-title" id="cs-q-title">Should I continue?</div>
 <button class="q-opt" type="button"><span class="q-key">1</span>Yes</button>
-<button class="q-opt" type="button"><span class="q-key">2</span>Wait, I have a question</button>
-<button class="q-opt" type="button"><span class="q-key">3</span>No, do it again</button>
-<button class="q-opt" type="button"><span class="q-key">4</span>No, I want to continue myself</button>
-<button class="q-opt" type="button"><span class="q-key">5</span>No, reset it so I can try this part myself</button>
+<button class="q-opt" type="button"><span class="q-key">2</span>I have a question first</button>
+<button class="q-opt" type="button"><span class="q-key">3</span>Redo that step</button>
+<button class="q-opt" type="button"><span class="q-key">4</span>I’ll take it from here</button>
+<button class="q-opt" type="button"><span class="q-key">5</span>Undo it so I can try this step</button>
 <label class="sr" for="cs-q-own">Your own answer</label>
 <div class="field" style="margin-top: 6px"><input class="input" id="cs-q-own" type="text" placeholder="Or type your own answer"><button class="btn" type="button">Send</button></div>
 </div>
-<span class="note">Two to five options from the helper, numbered for the keyboard, then free text. The blue outline marks it as the helper's.</span>
+<span class="note">Two to five options from the helper, numbered for the keyboard, then free text. The blue outline marks it as the helper’s.</span>
 </section>
 
 </div>
@@ -166,7 +166,7 @@ body{margin:0}
 <div class="spec-row" style="align-items: flex-end">
 <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-primary" type="button">Apply</button><span class="note">Primary</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn" type="button">Reset step</button><span class="note">Default</span></div>
-<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-quiet" type="button">Start over</button><span class="note">Quiet</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-quiet" type="button">Restart scenario</button><span class="note">Quiet</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-helper" type="button"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"></rect></svg>Stop</button><span class="note">Stop the helper</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-danger" type="button">End session</button><span class="note">Cannot be undone</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><button class="btn btn-primary" type="button" disabled="disabled">Next</button><span class="note">Disabled</span></div>
@@ -183,10 +183,10 @@ body{margin:0}
 <section class="spec" style="flex: 1 1 auto">
 <h2 class="t3">Banner: who is driving</h2>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px">
-<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.6-2.4 2.5-3.8 5-3.8s4.4 1.4 5 3.8"></path></svg>You are driving</span><span class="note">Quiet when the learner has the keyboard, and when the helper is off.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.6-2.4 2.5-3.8 5-3.8s4.4 1.4 5 3.8"></path></svg>You’re driving</span><span class="note">Quiet when the learner has the keyboard, and when the helper is off.</span></div>
 <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl ctl-drive"><i class="beat" aria-hidden="true"></i>The helper is driving<button class="ctl-stop" type="button"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"></rect></svg>Stop<span class="kbd">Esc</span></button></span><span class="note">The only solid blue on the screen. Stop travels with it.</span></div>
-<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl ctl-wait">The helper is waiting for your answer</span><span class="note">Tinted, not solid: the learner can type again.</span></div>
-<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span style="display: inline-flex; align-items: center; gap: 6px"><span class="toast"><i class="g g-tri c-warn" aria-hidden="true"></i><b>Reconnecting</b>Showing the last state received at 14:02:11</span><button class="btn btn-sm" type="button">Retry now</button></span><span class="note">Connection trouble floats over the canvas it affects.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="ctl ctl-wait">The helper needs your answer</span><span class="note">Tinted, not solid: the learner can type again.</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span style="display: inline-flex; align-items: center; gap: 6px"><span class="toast"><i class="g g-tri c-warn" aria-hidden="true"></i><b>Connection lost. Reconnecting…</b>Showing the cluster as of 14:02:11</span><button class="btn btn-sm" type="button">Retry now</button></span><span class="note">Connection trouble floats over the canvas it affects.</span></div>
 </div>
 </section>
 

@@ -26,21 +26,21 @@ body{margin:0}
 </div>
 
 <sc-if value="{{ctlYou}}" hint-placeholder-val="{{ true }}">
-<span class="ctl" role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.6-2.4 2.5-3.8 5-3.8s4.4 1.4 5 3.8"></path></svg>You are driving</span>
+<span class="ctl" role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3 13.5c.6-2.4 2.5-3.8 5-3.8s4.4 1.4 5 3.8"></path></svg>You’re driving</span>
 </sc-if>
 <sc-if value="{{acting}}" hint-placeholder-val="{{ false }}">
 <span class="ctl ctl-drive pop-in" role="status"><i class="beat" aria-hidden="true"></i>The helper is driving<button class="ctl-stop" type="button" onClick="{{stopHelper}}"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"></rect></svg>Stop<span class="kbd">Esc</span></button></span>
 </sc-if>
 <sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}">
-<span class="ctl ctl-wait" role="status">The helper is waiting for your answer</span>
+<span class="ctl ctl-wait" role="status">The helper needs your answer</span>
 </sc-if>
 <sc-if value="{{replay}}" hint-placeholder-val="{{ false }}">
-<span class="ctl" role="status">Recorded session</span>
+<span class="ctl" role="status">Replay · read-only</span>
 </sc-if>
 
 <div class="tbar-r">
-<button class="{{leftBtn}}" type="button" aria-label="Show or hide the scenario" aria-pressed="{{scen}}" onClick="{{toggleScen}}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5"></rect><path d="M6.5 3v10"></path></svg></button>
-<button class="{{rightBtn}}" type="button" aria-label="Show or hide the inspector and helper" aria-pressed="{{rightOpen}}" onClick="{{toggleRight}}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5"></rect><path d="M9.5 3v10"></path></svg></button>
+<button class="{{leftBtn}}" type="button" aria-label="Show or hide the scenario panel" aria-pressed="{{scen}}" onClick="{{toggleScen}}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5"></rect><path d="M6.5 3v10"></path></svg></button>
+<button class="{{rightBtn}}" type="button" aria-label="Show or hide the inspector and helper panel" aria-pressed="{{rightOpen}}" onClick="{{toggleRight}}"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5"></rect><path d="M9.5 3v10"></path></svg></button>
 <sc-if value="{{showExit}}" hint-placeholder-val="{{ true }}">
 <a class="btn btn-quiet btn-sm" style="margin-left: 8px" href="{{exitHref}}">{{exitLabel}}</a>
 </sc-if>
@@ -71,11 +71,11 @@ body{margin:0}
 <div class="pred-why rise">
 <p>A Service sends traffic only to pods whose labels match its selector. Both pods are labelled app=web, so app=web-frontend matches nothing.</p>
 <p class="small c-2">The cluster agrees: <span class="mono">kubectl -n shop get endpoints web</span> shows none.</p>
-<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{pr.reset}}">Answer again</button>
+<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{pr.reset}}">Change answer</button>
 </div>
 </sc-if>
 <sc-if value="{{pr.open}}" hint-placeholder-val="{{ true }}">
-<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{pr.skip}}">Skip the question</button>
+<button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{pr.skip}}">Skip</button>
 </sc-if>
 </div>
 </sc-if>
@@ -116,7 +116,7 @@ body{margin:0}
 </div>
 </div>
 <div class="sec">
-<div class="sec-h">Worth remembering<span>On your cheat sheet</span></div>
+<div class="sec-h">Commands to keep<span>Added to your cheat sheet</span></div>
 <div>
 <div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl get endpoints SERVICE</div><div class="small c-2">Which pods a Service sends traffic to</div></div></div>
 <div class="cs"><div class="grow"><div class="mono cs-cmd clip">kubectl get pods --show-labels</div><div class="small c-2">Pod labels, to compare with a selector</div></div></div>
@@ -128,14 +128,14 @@ body{margin:0}
 <div class="you">The second pod keeps crashing, so it never becomes ready.</div>
 <div class="ov-note rise"><b>Helper</b><br>Right. Both pods match app=web now, but a Service only sends traffic to ready pods, and web-7c9f-d2k is in CrashLoopBackOff.</div>
 <sc-if value="{{rc.model}}" hint-placeholder-val="{{ false }}">
-<div class="hint rise"><span class="small c-2">Model answer, shown when the helper is off</span><br>Both pods match the selector, but web-7c9f-d2k never passes its readiness check, so the Service lists only the ready pod as an endpoint.</div>
+<div class="hint rise"><span class="small c-2">Model answer (shown when the helper is off)</span><br>Both pods match the selector, but web-7c9f-d2k never passes its readiness check, so the Service lists only the ready pod as an endpoint.</div>
 </sc-if>
 <button class="btn btn-quiet btn-sm" type="button" style="align-self: flex-start; margin-left: -10px" onClick="{{rc.toggleModel}}">{{rc.modelLabel}}</button>
 </div>
 <div class="chal">
 <div class="sec-h" style="color: var(--text)">Optional challenge<span>No hints</span></div>
 <p class="small c-2">The second pod still crashes: its logs say port 80 is already in use. Get both endpoints ready.</p>
-<button class="btn btn-sm" type="button" style="align-self: flex-start">Try the challenge</button>
+<button class="btn btn-sm" type="button" style="align-self: flex-start">Start the challenge</button>
 </div>
 </div>
 </sc-if>
@@ -151,13 +151,13 @@ body{margin:0}
 <div>
 <div class="done-row"><span class="c-2">Checks passed</span><span class="num">{{doneChecks}}</span></div>
 <div class="done-row"><span class="c-2">Hints used</span><span class="num">{{hintsLabel}}</span></div>
-<div class="done-row"><span class="c-2">Helper runs</span><span class="num">{{helperRuns}}</span></div>
+<div class="done-row"><span class="c-2">Helper actions</span><span class="num">{{helperRuns}}</span></div>
 <div class="done-row" style="border-bottom: 1px solid var(--line)"><span class="c-2">Time</span><span class="num">12:48</span></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <a class="btn btn-primary btn-block" href="{{sc.nextHref}}">{{sc.nextLabel}}</a>
 <a class="btn btn-block" href="Replay.dc.html">Watch the replay</a>
-<button class="btn btn-quiet btn-block" type="button" onClick="{{startOver}}">Start over</button>
+<button class="btn btn-quiet btn-block" type="button" onClick="{{startOver}}">Restart scenario</button>
 </div>
 </div>
 </sc-if>
@@ -166,7 +166,7 @@ body{margin:0}
 <sc-if value="{{showFoot}}" hint-placeholder-val="{{ true }}">
 <div class="pfoot">
 <button class="btn btn-primary btn-block" type="button" disabled="{{nextOff}}" onClick="{{goNext}}">Next</button>
-<div style="display: flex; justify-content: space-between; gap: 4px; margin: 0 -10px"><button class="btn btn-quiet btn-sm" type="button" onClick="{{resetStep}}">Reset step</button><button class="btn btn-quiet btn-sm" type="button" onClick="{{startOver}}">Start over</button></div>
+<div style="display: flex; justify-content: space-between; gap: 4px; margin: 0 -10px"><button class="btn btn-quiet btn-sm" type="button" onClick="{{resetStep}}">Reset step</button><button class="btn btn-quiet btn-sm" type="button" onClick="{{startOver}}">Restart scenario</button></div>
 </div>
 </sc-if>
 </section>
@@ -237,24 +237,24 @@ body{margin:0}
 
 <div class="float fl-tl"><button class="btn btn-sm" type="button">Namespace: shop<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 8 10.5l4-4"></path></svg></button></div>
 <sc-if value="{{showOverlay}}" hint-placeholder-val="{{ false }}">
-<div class="float fl-tr"><span class="pill pill-helper">Helper markup · 1 note</span></div>
+<div class="float fl-tr"><span class="pill pill-helper">Helper annotations · 1</span></div>
 </sc-if>
 <sc-if value="{{isReconn}}" hint-placeholder-val="{{ false }}">
-<div class="float fl-tc"><span class="toast" role="status"><i class="g g-tri c-warn" aria-hidden="true"></i><b>Reconnecting</b>Showing the last state received at 14:02:11</span><button class="btn btn-sm" type="button">Retry now</button></div>
+<div class="float fl-tc"><span class="toast" role="status"><i class="g g-tri c-warn" aria-hidden="true"></i><b>Connection lost. Reconnecting…</b>Showing the cluster as of 14:02:11</span><button class="btn btn-sm" type="button">Retry now</button></div>
 </sc-if>
 <sc-if value="{{hasChange}}" hint-placeholder-val="{{ true }}">
 <div class="float fl-bl"><span class="toast"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Last change"><circle cx="8" cy="8" r="5.5"></circle><path d="M8 5v3l2 1.5"></path></svg><b class="mono">{{chg.who}}</b><span>{{chg.from}} → <b>{{chg.to}}</b></span><span class="c-3">{{chg.ago}}</span></span></div>
 </sc-if>
 <sc-if value="{{cmdPopOn}}" hint-placeholder-val="{{ false }}">
-<div class="float fl-bl"><div class="cmdpop rise" role="group" aria-label="Commands for the selected pod"><div class="small c-2" style="padding: 0 4px">Commands for <b class="mono" style="color: var(--text)">{{cmdPop.name}}</b></div><sc-for list="{{cmdPop.items}}" as="ci" hint-placeholder-count="3"><button class="cs" type="button" onClick="{{ci.put}}"><span class="mono cs-cmd clip grow">{{ci.cmd}}</span><span class="small c-3">Put in terminal</span></button></sc-for></div></div>
+<div class="float fl-bl"><div class="cmdpop rise" role="group" aria-label="Commands for the selected pod"><div class="small c-2" style="padding: 0 4px">Commands for <b class="mono" style="color: var(--text)">{{cmdPop.name}}</b></div><sc-for list="{{cmdPop.items}}" as="ci" hint-placeholder-count="3"><button class="cs" type="button" onClick="{{ci.put}}"><span class="mono cs-cmd clip grow">{{ci.cmd}}</span><span class="small c-3">Paste into terminal</span></button></sc-for></div></div>
 </sc-if>
 <sc-if value="{{legend}}" hint-placeholder-val="{{ false }}">
 <div class="pop" role="note">
-<span><svg width="26" height="8" viewBox="0 0 26 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h19"></path><path d="M20 1l5 3-5 3z" fill="currentColor" stroke="none"></path></svg>routes traffic to</span>
-<span><svg width="26" height="8" viewBox="0 0 26 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h19" stroke-dasharray="4 4"></path><path d="M20 1l5 3-5 3z" fill="currentColor" stroke="none"></path></svg>owns</span>
-<span><i class="g g-dot c-ok" style="margin: 0 8px"></i>endpoint is ready</span>
-<span><i class="g g-x c-err" style="margin: 0 8px"></i>pod is not ready, gets no traffic</span>
-<span><i class="g g-ring c-3" style="margin: 0 8px"></i>selector does not match this pod</span>
+<span><svg width="26" height="8" viewBox="0 0 26 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h19"></path><path d="M20 1l5 3-5 3z" fill="currentColor" stroke="none"></path></svg>Routes traffic to</span>
+<span><svg width="26" height="8" viewBox="0 0 26 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1 4h19" stroke-dasharray="4 4"></path><path d="M20 1l5 3-5 3z" fill="currentColor" stroke="none"></path></svg>Manages</span>
+<span><i class="g g-dot c-ok" style="margin: 0 8px"></i>Endpoint, ready</span>
+<span><i class="g g-x c-err" style="margin: 0 8px"></i>Not ready, receives no traffic</span>
+<span><i class="g g-ring c-3" style="margin: 0 8px"></i>Not matched by the selector</span>
 </div>
 </sc-if>
 <div class="float fl-br"><span class="tray"><button class="ibtn" type="button" aria-label="Zoom out" onClick="{{zoomOut}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"></path></svg></button><span class="small num" style="width: 40px; text-align: center; color: var(--text-2)">{{zoomLabel}}</span><button class="ibtn" type="button" aria-label="Zoom in" onClick="{{zoomIn}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M8 4v8"></path></svg></button><button class="ibtn" type="button" aria-label="Fit the cluster in view" onClick="{{zoomFit}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"></path></svg></button></span><button class="{{legendBtn}}" type="button" aria-label="Show or hide the legend" aria-pressed="{{legend}}" onClick="{{toggleLegend}}" style="background: var(--raised)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2a1.9 1.9 0 1 1 2.7 1.9c-.6.3-.9.8-.9 1.4"></path><path d="M8 11.8v.1"></path></svg></button></div>
@@ -262,8 +262,8 @@ body{margin:0}
 
 <section class="{{termPane}}" aria-label="Terminal">
 <div class="term-h"><sc-if value="{{tabsOff}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 10px"><b>Terminal</b><span class="mono c-3" style="font-size: 12px">learner@cp</span></span></sc-if><sc-if value="{{tabsOn}}" hint-placeholder-val="{{ false }}"><div class="seg" role="tablist" aria-label="Terminals"><sc-for list="{{tTabs}}" as="tt" hint-placeholder-count="4"><button class="{{tt.cls}}" type="button" role="tab" onClick="{{tt.pick}}"><i class="{{tt.glyph}}" aria-hidden="true"></i>{{tt.label}}</button></sc-for></div></sc-if><span class="grow"></span>
-<sc-if value="{{hasPlaced}}" hint-placeholder-val="{{ false }}"><span class="pill">Not run yet: press Enter</span></sc-if>
-<sc-if value="{{acting}}" hint-placeholder-val="{{ false }}"><span class="pill pill-helper"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"></path></svg>Read-only while the helper types</span></sc-if>
+<sc-if value="{{hasPlaced}}" hint-placeholder-val="{{ false }}"><span class="pill">Press Enter to run</span></sc-if>
+<sc-if value="{{acting}}" hint-placeholder-val="{{ false }}"><span class="pill pill-helper"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"></path></svg>Read-only while the helper is typing</span></sc-if>
 <sc-if value="{{isReconn}}" hint-placeholder-val="{{ false }}"><span class="pill"><i class="g g-tri c-warn" aria-hidden="true"></i>Paused</span></sc-if>
 <sc-if value="{{replay}}" hint-placeholder-val="{{ false }}"><span class="pill">Recorded</span></sc-if>
 </div>
@@ -295,8 +295,8 @@ body{margin:0}
 <div class="stage">
 <sc-if value="{{isQueued}}" hint-placeholder-val="{{ false }}">
 <div class="stage-in">
-<h2 class="t1">You are number 3 in line</h2>
-<p class="c-2">Every learner gets a real three-node cluster, so only a few run at once. Yours starts on its own when one frees up. Keep this tab open.</p>
+<h2 class="t1">You’re 3rd in the queue</h2>
+<p class="c-2">Each learner gets a dedicated three-node cluster, so only a few run at once. Your session starts automatically when a cluster is free. Keep this tab open.</p>
 <div class="actions"><a class="btn" href="Home.dc.html">Leave the queue</a><a class="btn btn-quiet" href="LabStarting.dc.html">Skip ahead (prototype)</a></div>
 </div>
 </sc-if>
@@ -304,26 +304,26 @@ body{margin:0}
 <div class="stage-in">
 <h2 class="t1">Starting your cluster</h2>
 <div class="steps">
-<div><i class="g g-check c-ok" aria-hidden="true"></i><span>Three nodes created</span><span class="grow"></span><span class="small c-2">Done</span></div>
-<div><i class="g g-check c-ok" aria-hidden="true"></i><span>Control plane is ready</span><span class="grow"></span><span class="small c-2">Done</span></div>
-<div><i class="g g-half c-warn" aria-hidden="true"></i><span style="font-weight: 600">Workers w1 and w2 are joining</span><span class="grow"></span><span class="small c-warn">Now</span></div>
-<div class="c-3"><i class="g g-ring" aria-hidden="true"></i><span>Set up the scenario</span><span class="grow"></span><span class="small">Next</span></div>
+<div><i class="g g-check c-ok" aria-hidden="true"></i><span>3 nodes created</span><span class="grow"></span><span class="small c-2">Done</span></div>
+<div><i class="g g-check c-ok" aria-hidden="true"></i><span>Control plane ready</span><span class="grow"></span><span class="small c-2">Done</span></div>
+<div><i class="g g-half c-warn" aria-hidden="true"></i><span style="font-weight: 600">Workers w1 and w2 joining</span><span class="grow"></span><span class="small c-warn">Now</span></div>
+<div class="c-3"><i class="g g-ring" aria-hidden="true"></i><span>Scenario setup</span><span class="grow"></span><span class="small">Next</span></div>
 </div>
 <div class="actions"><a class="btn btn-quiet" href="Main.dc.html">Skip ahead (prototype)</a></div>
 </div>
 </sc-if>
 <sc-if value="{{isEnded}}" hint-placeholder-val="{{ false }}">
 <div class="stage-in">
-<h2 class="t1">This cluster has been deleted</h2>
-<p class="c-2">Your commands and every change on the diagram were recorded. You can watch them back step by step.</p>
-<div class="actions"><a class="btn btn-primary" href="Replay.dc.html">Watch the replay</a><a class="btn" href="LabQueued.dc.html">Start it again</a></div>
+<h2 class="t1">Session ended. The cluster was deleted.</h2>
+<p class="c-2">Your commands and every change to the cluster were recorded. Replay them step by step.</p>
+<div class="actions"><a class="btn btn-primary" href="Replay.dc.html">Watch replay</a><a class="btn" href="LabQueued.dc.html">Start a new session</a></div>
 </div>
 </sc-if>
 <sc-if value="{{isFailed}}" hint-placeholder-val="{{ false }}">
 <div class="stage-in">
-<h2 class="t1">The cluster did not start</h2>
-<p class="c-2">This is a fault on our side, not something you did.</p>
-<p class="mono c-err" style="font-size: 13px; display: flex; align-items: center; gap: 8px"><i class="g g-x" aria-hidden="true"></i>w2 did not join the cluster in time</p>
+<h2 class="t1">Your cluster didn’t start</h2>
+<p class="c-2">The problem is on our side. Nothing you did caused it.</p>
+<p class="mono c-err" style="font-size: 13px; display: flex; align-items: center; gap: 8px"><i class="g g-x" aria-hidden="true"></i>Worker w2 didn’t join within the time limit</p>
 <div class="actions"><a class="btn btn-primary" href="LabQueued.dc.html">Try again</a></div>
 </div>
 </sc-if>
@@ -374,7 +374,7 @@ body{margin:0}
 <span style="display: inline-flex; gap: 8px"><button class="btn btn-quiet" type="button" disabled="{{inspClean}}" onClick="{{revertEdit}}">Revert</button><button class="btn btn-primary" type="button" disabled="{{inspClean}}" onClick="{{applyEdit}}">Apply</button></span>
 </sc-if>
 </div>
-<div class="insp-empty"><p>Select anything on the diagram to read and edit it here.</p></div>
+<div class="insp-empty"><p>Select a resource on the diagram to inspect and edit it.</p></div>
 </div>
 
 <div class="tab tab-help">
@@ -419,10 +419,10 @@ body{margin:0}
 <div class="q rise" role="group" aria-labelledby="q-title">
 <div class="q-title" id="q-title">Should I continue?</div>
 <button class="q-opt" type="button" onClick="{{ans1}}"><span class="q-key">1</span>Yes</button>
-<button class="q-opt" type="button" onClick="{{ans2}}"><span class="q-key">2</span>Wait, I have a question</button>
-<button class="q-opt" type="button" onClick="{{ans3}}"><span class="q-key">3</span>No, do it again</button>
-<button class="q-opt" type="button" onClick="{{ans4}}"><span class="q-key">4</span>No, I want to continue myself</button>
-<button class="q-opt" type="button" onClick="{{ans5}}"><span class="q-key">5</span>No, reset it so I can try this part myself</button>
+<button class="q-opt" type="button" onClick="{{ans2}}"><span class="q-key">2</span>I have a question first</button>
+<button class="q-opt" type="button" onClick="{{ans3}}"><span class="q-key">3</span>Redo that step</button>
+<button class="q-opt" type="button" onClick="{{ans4}}"><span class="q-key">4</span>I’ll take it from here</button>
+<button class="q-opt" type="button" onClick="{{ans5}}"><span class="q-key">5</span>Undo it so I can try this step</button>
 <label class="sr" for="ask-wait">Your own answer</label>
 <div class="field" style="margin-top: 6px"><input class="input" id="ask-wait" type="text" placeholder="Or type your own answer" onChange="{{askChange}}" onKeyDown="{{askKey}}"><button class="btn" type="button" onClick="{{askSend}}">Send</button></div>
 </div>
@@ -433,8 +433,8 @@ body{margin:0}
 <sc-if value="{{hOff}}" hint-placeholder-val="{{ false }}">
 <div class="hs">
 <div class="hs-scroll" style="justify-content: flex-end">
-<p class="msg" style="font-weight: 600; display: flex; align-items: center; gap: 10px"><i class="g g-minus c-3" aria-hidden="true"></i>The helper is switched off</p>
-<p class="msg c-2">The AI budget for this session is used up. Your cluster, the checks and the hints work as before.</p>
+<p class="msg" style="font-weight: 600; display: flex; align-items: center; gap: 10px"><i class="g g-minus c-3" aria-hidden="true"></i>The helper is off</p>
+<p class="msg c-2">This session’s helper budget is used up. The cluster, checks and hints still work.</p>
 </div>
 <div class="hs-foot">
 <label class="sr" for="ask-off">Message to the helper</label>
@@ -447,7 +447,7 @@ body{margin:0}
 <sc-if value="{{replay}}" hint-placeholder-val="{{ false }}">
 <div class="hs">
 <div class="hs-scroll" style="justify-content: flex-end">
-<p class="msg c-2">Helper messages appear here at the moment they were sent. There is nothing at {{timeLabel}}.</p>
+<p class="msg c-2">No helper messages at {{timeLabel}}. Messages appear at the time they were sent.</p>
 </div>
 </div>
 </sc-if>
@@ -471,7 +471,7 @@ body{margin:0}
 </sc-for>
 </div>
 <div class="hs-foot">
-<button class="btn btn-helper btn-block" type="button">Ask the helper for commands for this step</button>
+<button class="btn btn-helper btn-block" type="button">Ask the helper for this step’s commands</button>
 <div class="budget"><span class="{{budgetDots}}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>{{budgetText}}</div>
 </div>
 </div>
@@ -512,7 +512,7 @@ body{margin:0}
 <button class="tl-handle" type="button" style="left: {{pctCss}}" aria-label="Scrub position"></button>
 </div>
 <div class="tl-legend"><span><i></i>You</span><span><i style="background: var(--accent)"></i>Helper</span><span><i style="width: 8px; border-radius: 50%; background: var(--ok)"></i>Check passed</span></div>
-<button class="btn btn-sm" type="button" aria-label="Playback speed">1x</button>
+<button class="btn btn-sm" type="button" aria-label="Playback speed">1×</button>
 </div>
 </sc-if>
 
@@ -578,10 +578,10 @@ change: fixed ? ['api', '0 of 2 ready', '2 of 2 ready', 'just now'] : ['api-5d8b
 base: [L('cmd', 'kubectl -n shop get pods'), L('out', podHead), L('out', podRow('api-5d8b-k2m', '0/1', 'ImagePullBackOff', '0', '4m03s')), L('out', podRow('api-5d8b-x7q', '0/1', 'ImagePullBackOff', '0', '4m03s'))],
 fixRes: 'dep', fixKey: 'set image', fixCmd: 'kubectl -n shop set image deploy/api api=' + IMG, fixOut: ['deployment.apps/api image updated'],
 ask: 'Why are the api pods not starting?',
-hPlan: 'I will read the events on one of the api pods.',
+hPlan: 'I’ll read the events on one of the api pods.',
 hCmd: 'kubectl -n shop describe pod api-5d8b-k2m | tail -2',
 hOut: ['Failed to pull image "nginx:1.27-alpnie": not found', 'Back-off pulling image "nginx:1.27-alpnie"'],
-hFind: 'The image tag is misspelled: nginx:1.27-alpnie does not exist. I can set it to nginx:1.27-alpine on the Deployment.',
+hFind: 'The image tag is misspelled: nginx:1.27-alpnie does not exist. I can change the Deployment’s image to nginx:1.27-alpine.',
 hDone: 'Done. The Deployment now uses nginx:1.27-alpine and both pods are Running.',
 logs: 'Error from server (BadRequest): container "api" is waiting to start: trying and failing to pull image',
 nextHref: 'Main.dc.html', nextLabel: 'Next: Fix a broken ingress'
@@ -604,10 +604,10 @@ change: fixed ? ['w2', 'NotReady', 'Ready', 'just now'] : ['w2', 'Ready', 'NotRe
 base: [L('cmd', 'kubectl get nodes'), L('out', 'NAME   STATUS     ROLES           AGE   VERSION'), L('out', 'cp     Ready      control-plane   41m   v1.31.2'), L('out', 'w1     Ready      <none>          40m   v1.31.2'), L('out', 'w2     NotReady   <none>          40m   v1.31.2')],
 fixRes: '', fixKey: 'start kubelet', fixCmd: 'ssh w2 sudo systemctl start kubelet', fixOut: ['w2: kubelet.service is active (running)'],
 ask: 'Why is w2 NotReady?',
-hPlan: 'I will look at what the node last reported.',
+hPlan: 'I’ll check what the node last reported.',
 hCmd: 'kubectl describe node w2 | grep Ready',
 hOut: ['Ready   Unknown   Kubelet stopped posting node status.'],
-hFind: 'The kubelet on w2 stopped reporting, so the control plane marked the node NotReady. I can start the kubelet service on w2 again.',
+hFind: 'The kubelet on w2 stopped reporting, so the control plane marked the node NotReady. I can restart the kubelet service on w2.',
 hDone: 'Done. The kubelet is running, w2 is Ready and both replicas are back.',
 logs: 'Error from server: no preferred addresses found; known addresses: []',
 nextHref: 'Home.dc.html', nextLabel: 'Back to scenarios'
@@ -630,7 +630,7 @@ change: fixed ? ['web', '0 endpoints', '1 endpoint', 'just now'] : (rCrash ? ['w
 base: [L('cmd', 'kubectl -n shop get pods'), L('out', podHead), L('out', podRow('web-7c9f-abc', '1/1', 'Running', '0', '6m12s')), L('out', podRow('web-7c9f-d2k', '0/1', 'CrashLoopBackOff', '5', '6m12s')), L('cmd', 'curl -sI localhost | head -1'), L('out', 'HTTP/1.1 503 Service Temporarily Unavailable')],
 fixRes: 'svc', fixKey: 'set selector', fixCmd: 'kubectl -n shop set selector svc web app=web', fixOut: ['service/web selector updated'],
 ask: 'Why does the site still return 503?',
-hPlan: 'I will check which pods Service web is sending traffic to.',
+hPlan: 'I’ll check which pods Service web sends traffic to.',
 hCmd: 'kubectl -n shop get endpoints web',
 hOut: ['NAME   ENDPOINTS   AGE', 'web    <none>      3m40s'],
 hFind: 'Service web has no endpoints, so the Ingress has nowhere to send requests and answers 503. Its selector is app=web-frontend, but the pods are labelled app=web. I can change the selector to app=web.',
@@ -737,7 +737,7 @@ cls: 'q-opt' + (right ? ' is-right' : '') + (mine && !right ? ' is-mine' : ''),
 mark: right || mine,
 markCls: right ? 'pred-mark c-ok' : 'pred-mark c-2',
 glyph: right ? 'g g-check' : '',
-word: right ? (mine ? 'Right, your answer' : 'Right answer') : 'Your answer',
+word: right ? (mine ? 'Correct, your answer' : 'Correct answer') : 'Your answer',
 pick: () => set({ pred: i })
 };
 }),
@@ -752,7 +752,7 @@ const rc = { model: modelShown, modelLabel: modelShown ? 'Hide the model answer'
 const cheatOn = idea === 'cheatsheet' && showCluster;
 const CS = (cmd, what, byHelper) => ({ cmd: cmd, what: what, cls: 'cs' + (byHelper ? ' cs-helper' : ''), put: put(cmd) });
 const cheat = [
-{ title: 'For this scenario', src: 'Checked by its author', hCls: 'sec-h', items: [CS('kubectl -n shop get endpoints web', 'Which pods a Service sends traffic to'), CS('kubectl -n shop get pods --show-labels', 'Pod labels, to compare with a selector'), CS('kubectl -n shop describe ingress shop', 'Which Service and port the Ingress uses')] },
+{ title: 'For this scenario', src: 'Verified by the scenario author', hCls: 'sec-h', items: [CS('kubectl -n shop get endpoints web', 'Which pods a Service sends traffic to'), CS('kubectl -n shop get pods --show-labels', 'Pod labels, to compare with a selector'), CS('kubectl -n shop describe ingress shop', 'Which Service and port the Ingress uses')] },
 { title: 'You ran', src: 'This session', hCls: 'sec-h', items: [CS('kubectl -n shop get pods', 'The pods and their status'), CS('curl -sI localhost | head -1', 'The status line the site returns')] },
 { title: 'Added by the helper', src: 'For this step', hCls: 'sec-h c-accent', items: [CS("kubectl -n shop get svc web -o jsonpath='{.spec.selector}'", 'Only the selector of Service web', true), CS('kubectl -n shop edit svc web', 'Change the Service in an editor', true)] }
 ];
@@ -762,11 +762,11 @@ const dv = pick(s.dv, fixed ? 'after' : 'mine');
 const D = (sign, t, kind) => ({ s: sign, t: t, cls: 'dl' + (kind ? ' d-' + kind : '') });
 const selLines = (edited || fixed) ? [D('-', '    app: web-frontend', 'del'), D('+', '    app: web', 'add')] : [D(' ', '    app: web-frontend')];
 const mineLines = [D(' ', 'apiVersion: v1'), D(' ', 'kind: Service'), D(' ', 'metadata:'), D(' ', '  name: web'), D(' ', '  namespace: shop'), D(' ', 'spec:'), D(' ', '  type: ClusterIP'), D(' ', '  selector:')].concat(selLines, [D(' ', '  ports:'), D(' ', '  - port: 80'), D(' ', '    targetPort: 80')]);
-const afterLines = fixed ? [D(' ', 'spec:'), D('+', '  clusterIP: 10.43.18.211', 'add'), D('+', '  internalTrafficPolicy: Cluster', 'add'), D('+', '  ipFamilies: [IPv4]', 'add'), D('+', '  sessionAffinity: None', 'add'), D(' ', '  type: ClusterIP'), D(' ', '  selector:'), D(' ', '    app: web'), D(' ', '  ports:'), D(' ', '  - port: 80'), D('+', '    protocol: TCP', 'add'), D(' ', '    targetPort: 80'), D('+', 'status:', 'add'), D('+', '  loadBalancer: {}', 'add')] : [D(' ', 'Apply first. This view shows what the cluster fills in.')];
+const afterLines = fixed ? [D(' ', 'spec:'), D('+', '  clusterIP: 10.43.18.211', 'add'), D('+', '  internalTrafficPolicy: Cluster', 'add'), D('+', '  ipFamilies: [IPv4]', 'add'), D('+', '  sessionAffinity: None', 'add'), D(' ', '  type: ClusterIP'), D(' ', '  selector:'), D(' ', '    app: web'), D(' ', '  ports:'), D(' ', '  - port: 80'), D('+', '    protocol: TCP', 'add'), D(' ', '    targetPort: 80'), D('+', 'status:', 'add'), D('+', '  loadBalancer: {}', 'add')] : [D(' ', 'Apply the change to see the fields the cluster adds.')];
 const df = {
 mineBtn: dv === 'mine' ? 'is-on' : '', afterBtn: dv === 'after' ? 'is-on' : '',
 showMine: () => set({ dv: 'mine' }), showAfter: () => set({ dv: 'after' }),
-note: dv === 'mine' ? (fixed ? 'Applied' : '1 line changed') : (fixed ? 'The cluster filled in 7 lines' : 'Not applied yet'),
+note: dv === 'mine' ? (fixed ? 'Applied' : '1 line changed') : (fixed ? '7 lines added by the cluster' : 'Not applied yet'),
 lines: dv === 'mine' ? mineLines : afterLines
 };
 
@@ -822,7 +822,7 @@ if (c.indexOf('curl') >= 0) { return { lines: ['HTTP/1.1 ' + (sc.code === '200' 
 if (c.indexOf('describe') >= 0) { return { lines: sc.hOut, fix: false }; }
 if (c.indexOf('logs') >= 0) { return { lines: [sc.logs], fix: false }; }
 if (c === 'help') { return { lines: ['kubectl get pods | get endpoints | get nodes | describe | logs', 'curl -sI localhost | head -1', 'clear'], fix: false }; }
-return { lines: ['This prototype answers a handful of commands. Type help to list them.'], fix: false };
+return { lines: ['This prototype supports a few commands. Type help to list them.'], fix: false };
 };
 const termKey = (e) => {
 if (e.key !== 'Enter') { return; }
@@ -854,7 +854,7 @@ const cur = (this.state && this.state.log) || [];
 this.setState({ hm: 'idle', fixed: true, edited: false, hdone: true, note: '', log: cur.concat(outs(sc.fixOut)) });
 }, 1600);
 };
-const stopHelper = () => { this.stopTimers(); set({ hm: 'idle', note: 'Stopped. You have the controls.' }); };
+const stopHelper = () => { this.stopTimers(); set({ hm: 'idle', note: 'Helper stopped. You’re driving.' }); };
 const askSend = () => startLook(this._ask);
 const askKey = (e) => { if (e.key === 'Enter') { startLook(e.target.value); } };
 const askChange = (e) => { this._ask = e.target.value; };
@@ -897,9 +897,9 @@ const legend = !!s.legend;
 let inspFootMsg = dirty ? '1 line changed' : 'No changes to apply';
 if (acting) { inspFootMsg = 'Read-only while the helper is driving'; }
 else if (replay) { inspFootMsg = 'Read-only in replay'; }
-else if (isReconn) { inspFootMsg = 'Apply is paused while reconnecting'; }
+else if (isReconn) { inspFootMsg = 'Apply is unavailable while reconnecting'; }
 
-let idleText = 'Ask for an explanation of what is on the diagram, or for a step to be shown in the terminal. The lab works the same without it.';
+let idleText = 'Ask about anything on the diagram, or ask me to show a step in the terminal. Every scenario can be finished without me.';
 let idleCls = 'msg c-2';
 if (s.note) { idleText = s.note; idleCls = 'msg'; }
 else if (s.hdone && fixed) { idleText = sc.hDone; idleCls = 'msg'; }
@@ -989,7 +989,7 @@ revertEdit: () => set({ edited: false }),
 applyEdit: () => { if (dirty) { set({ fixed: true, edited: false, dv: 'after' }); } },
 
 ask: ask,
-actText: phaseFix ? 'Applying the change now.' : sc.hPlan,
+actText: phaseFix ? 'Applying the change.' : sc.hPlan,
 ran1Glyph: phaseFix ? 'g g-check c-ok' : 'g g-half c-accent',
 ran1St: phaseFix ? 'ran' : 'running',
 idleText: idleText, idleCls: idleCls,
@@ -998,10 +998,10 @@ budgetText: 'Helper budget: ' + budget + ' of 5 left',
 askSend: askSend, askKey: askKey, askChange: askChange,
 stopHelper: stopHelper,
 ans1: startFix,
-ans2: () => { this.stopTimers(); set({ hm: 'idle', note: 'Go ahead. What would you like to know?' }); },
+ans2: () => { this.stopTimers(); set({ hm: 'idle', note: 'Go ahead. What’s your question?' }); },
 ans3: () => { if (budget > 0) { startLook(ask); } else { set({ hm: 'idle' }); } },
-ans4: () => { this.stopTimers(); set({ hm: 'idle', note: 'Over to you. Ask again whenever you like.' }); },
-ans5: () => { this.stopTimers(); set({ hm: 'idle', fixed: false, edited: false, done: false, note: 'I have put this step back the way it was.' }); },
+ans4: () => { this.stopTimers(); set({ hm: 'idle', note: 'You’re driving. Ask whenever you need me.' }); },
+ans5: () => { this.stopTimers(); set({ hm: 'idle', fixed: false, edited: false, done: false, note: 'I’ve undone that step. It’s yours to try.' }); },
 
 playing: playing, paused: !playing, playLabel: playing ? 'Pause' : 'Play',
 togglePlay: togglePlay, seek: seek, timeLabel: timeLabel, pctCss: pct.toFixed(1) + '%',
