@@ -216,7 +216,7 @@ kubernetes-learning/                          # local workspace
 │   ├── .github/workflows/                    # reusable: dotnet-ci, node-ci, proto-ci, contracts-bump, lint-sync, container-publish, release-version, sandbox-release, sandbox-template, pr-title, copilot-review
 │   ├── lint/                                 # canonical .editorconfig, analyzers, biome.json, sync.sh
 │   ├── scripts/                              # labels.json and sync-labels.sh: every repo's labels
-│   └── dev/                                  # local dev Compose: Postgres + Caddy, one origin on localhost:8080
+│   └── dev/                                  # local dev Compose: Postgres, RabbitMQ and Caddy, one origin on localhost:8080
 ├── infra/                                    # private: the Ansible playbook, roles, inventories, deploy workflows
 └── .github/                                  # default issue templates for every repo
 ```

@@ -587,7 +587,7 @@ platform/
 │   ├── biome.json             # TypeScript lint + format rules
 │   └── sync.sh                # copy canonical configs into a repo; records the commit and flags in .lint-sync
 └── dev/
-    ├── docker-compose.dev.yml # Postgres and Caddy; RabbitMQ joins in Milestone 2
+    ├── docker-compose.dev.yml # Postgres, RabbitMQ and Caddy
     └── Caddyfile.dev          # localhost:8080: / → next dev, /api and /ws → api
 ```
 
@@ -653,7 +653,7 @@ infra/
 | Person | Runs locally |
 |---|---|
 | Filip | No VMs on the Mac. OrbStack runs the dev Compose, and `envmgr` with the process provider runs the harness as a plain process, for quick runs. Real sandboxes run on staging: `oracle`, an arm64 Oracle Cloud VM, gets every `sandbox` release and runs the `SysboxProvider`. The QEMU path is tested later on `home-sbx`, a nested Ubuntu VM with KVM on a small home Proxmox server ([ADR 0006 §6](adr/0006-staging-and-infra-as-code.md#6-the-sysbox-sandboxes-move-to-oracle-decided-2026-12-08), sandbox#11). |
-| Angela and Matea | Windows. `platform/dev` Compose runs Postgres and Caddy. `api` (`dotnet run`, port 5149) and `web` (`next dev`, port 3000) run on the host behind Caddy on `localhost:8080`, with the same routes as production. `api` runs with `Sandbox__Mode=Fake`: `FakeSandboxSession` plays a scripted cluster, picked with `Sandbox__FakeScript`, so no broker or sandbox is needed. |
+| Angela and Matea | Windows. `platform/dev` Compose runs Postgres, RabbitMQ and Caddy. `api` (`dotnet run`, port 5149) and `web` (`next dev`, port 3000) run on the host behind Caddy on `localhost:8080`, with the same routes as production. `api` runs with `Sandbox__Mode=Fake`: `FakeSandboxSession` plays a scripted cluster, picked with `Sandbox__FakeScript`, so no broker or sandbox is needed. |
 
 ---
 
