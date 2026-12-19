@@ -50,7 +50,7 @@ Labels: **DECIDED** by Filip · **OPEN** not decided.
 - ADR 0003 §2's rule holds: the app answers only on the VM's Tailscale address.
 - k3s's ServiceLB exposes Traefik through hostPorts, and hostPort traffic is DNAT'd before it reaches `ufw`'s INPUT rules, so a host firewall alone wouldn't stop the public address. So:
   - k3s runs with `--disable=servicelb`.
-  - Traefik's ports 80 and 443 are hostPorts bound with `hostIP` to the Tailscale address, or Traefik runs with `hostNetwork` and its entry points bound to that address. Which one is chosen in the check in §8.
+  - Traefik's ports 80 and 443 are hostPorts bound with `hostIP` to the Tailscale address, or Traefik runs with `hostNetwork` and its entry points bound to that address. The check in §8 settled it (2026-12-19): `hostNetwork`, because the bundled chart's `hostIP` is also the address Traefik listens on, so a published hostPort can't work with it.
   - k3s starts after `tailscaled`, so the address exists when Traefik binds it.
 - The k3s API (6443) and the kubelet (10250) stay closed to everything but the host and the pod network. The tailnet ACL still allows only SSH and the app's HTTPS port.
 
@@ -76,9 +76,9 @@ Labels: **DECIDED** by Filip · **OPEN** not decided.
 
 ### 8. Checks before this is accepted (DECIDED)
 
-1. **Tailscale-only serving.** With ServiceLB off and Traefik bound to the Tailscale address, the app answers there and not on any other address. On the Hetzner test VM.
+1. **Tailscale-only serving.** With ServiceLB off and Traefik bound to the Tailscale address, the app answers there and not on any other address. On the Hetzner test VM. **Passed on 2026-12-19** (infra#22).
 2. **k3s next to libvirt.** Pods, Services and Ingress work while sandbox VMs run on the libvirt bridge, and the nftables rules still keep sandboxes to `envmgr`'s harness endpoint. On the QEMU test VM on the home server.
-3. **k3s next to Docker on the Sysbox path.** Docker sets the `FORWARD` policy to DROP, which can break pod traffic. Pods and the Ingress keep working with Docker and Sysbox sessions running. On the Hetzner test VM.
+3. **k3s next to Docker on the Sysbox path.** Docker sets the `FORWARD` policy to DROP, which can break pod traffic. Pods and the Ingress keep working with Docker and Sysbox sessions running. On the Hetzner test VM. **Not run:** k3s and Docker share a machine only if the course VM has no KVM, so it waits for platform#6.
 
 ### 9. Local dev doesn't change (DECIDED)
 
@@ -120,5 +120,5 @@ Compose with Caddy, as in platform#5, with `compose.yaml` in `api` and `web` inc
 
 ## Still OPEN
 
-- The checks in §8, and with them how Traefik binds to the Tailscale address (§4).
+- Checks 2 and 3 in §8. Only one of them will matter, depending on KVM.
 - KVM on the course VM (platform#6), which decides whether §8's second or third check matters there.

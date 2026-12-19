@@ -78,7 +78,7 @@
 <rect class="box part" x="430" y="360" width="160" height="70" rx="3"/><text class="t" x="510.0" y="392.5">GHCR</text><text class="s" x="510.0" y="406.5">api · web images</text>
 <rect class="box ext" x="720" y="50" width="220" height="50" rx="3"/><text class="t" x="830.0" y="79.0">Demo laptop</text>
 <rect class="box ext" x="720" y="180" width="220" height="120" rx="3"/><text class="t" x="830.0" y="231.0">On the host</text><text class="s" x="830.0" y="245.0">envmgr · sandboxes</text><text class="s" x="830.0" y="258.0">CI runner</text>
-<rect class="box ext" x="720" y="350" width="220" height="90" rx="3"/><text class="t" x="830.0" y="386.0">The stack</text><text class="s" x="830.0" y="400.0">Caddy · web · api</text><text class="s" x="830.0" y="413.0">Postgres · RabbitMQ</text>
+<rect class="box ext" x="720" y="350" width="220" height="90" rx="3"/><text class="t" x="830.0" y="386.0">The stack</text><text class="s" x="830.0" y="400.0">Traefik · web · api</text><text class="s" x="830.0" y="413.0">Postgres · RabbitMQ</text>
 <rect class="mask" x="611.2" y="191.0" width="67.6" height="18" rx="2"/>
 <text class="l" x="645.0" y="203.6">deploy/vm</text>
 <rect class="mask" x="598.4" y="281.0" width="93.3" height="18" rx="2"/>

@@ -35,7 +35,7 @@ One-liner: *an AI tutor combined with a live Kubernetes lab, where every explana
 
 ## 2. Architecture overview
 
-> **Superseded in part by [ADR 0001](adr/0001-hosting-and-harness-transport.md) and [ADR 0003](adr/0003-course-vm-hosting.md):** the stack, envmgr and the sandboxes run on one course-provided VM reached over Tailscale; the deploy format is open; the harness connects with WebSocket, not vsock. See [ARCHITECTURE §3](ARCHITECTURE.md#3-runtime-architecture) for the current diagram.
+> **Superseded in part by [ADR 0001](adr/0001-hosting-and-harness-transport.md), [ADR 0003](adr/0003-course-vm-hosting.md) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md):** the stack, envmgr and the sandboxes run on one course-provided VM reached over Tailscale; the stack is a Helm chart on single-node k3s; the harness connects with WebSocket, not vsock. See [ARCHITECTURE §3](ARCHITECTURE.md#3-runtime-architecture) for the current diagram.
 
 ```
                       ┌──────────────────────────── Host machine (one team PC, Linux + KVM) ───────────────────────────┐
@@ -264,7 +264,7 @@ Main surfaces:
 
 ## 10. Build & ship
 
-> **Superseded in part by [ADR 0001](adr/0001-hosting-and-harness-transport.md) and [ADR 0003](adr/0003-course-vm-hosting.md):** the VM base image is a qcow2 template built by Packer with the QEMU builder. envmgr runs as a systemd unit on the course VM, and libvirt runs the sandbox VMs. The deploy format for the stack is open. Deploy files live in `platform/deploy/vm/`.
+> **Superseded in part by [ADR 0001](adr/0001-hosting-and-harness-transport.md) and [ADR 0003](adr/0003-course-vm-hosting.md):** the VM base image is a qcow2 template built by Packer with the QEMU builder. envmgr runs as a systemd unit on the course VM, and libvirt runs the sandbox VMs. The stack is a Helm chart on single-node k3s ([ADR 0005](adr/0005-stack-on-k3s-with-helm.md)), in `platform/deploy/helm/kubelab/`, and machine setup lives in `infra` ([ADR 0006](adr/0006-staging-and-infra-as-code.md)).
 
 | Artifact | Published to |
 |---|---|

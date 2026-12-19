@@ -150,10 +150,10 @@ Nothing happens until you answer.
 - **Nothing is public.** The whole app is only reachable over Tailscale.
 
 ## 15. Where it runs (invisible)
-- **One course-provided VM** (16 vCPU, 32 GB) runs `web`, `api`, Postgres, RabbitMQ and Caddy, plus envmgr and the sandboxes. How the stack is deployed is still open.
+- **One course-provided VM** (16 vCPU, 32 GB) runs `web`, `api`, Postgres and RabbitMQ as a Helm chart on single-node k3s, plus envmgr and the sandboxes.
 - **Tailscale** connects it to the demo laptop and the team's devices. No port is open to the internet.
-- Caddy serves the app on our own domain with a real certificate, obtained through the DNS-01 challenge.
-- See [ADR 0003](adr/0003-course-vm-hosting.md).
+- Traefik serves the app on our own domain with a real certificate, obtained through the DNS-01 challenge.
+- See [ADR 0003](adr/0003-course-vm-hosting.md) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md).
 
 ## 16. Built for 30 at once (invisible)
 - The design target is **30 concurrent sandboxes**, though only what the demo needs gets provisioned. See [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md).

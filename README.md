@@ -23,7 +23,7 @@ The sandbox is deleted when the session ends.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/system-map-dark.svg">
-  <img src="assets/diagrams/system-map-light.svg" width="100%" alt="The whole system. A browser in the tailnet reaches the Caddy proxy on the course VM, which serves web and forwards to api. api uses Postgres, RabbitMQ and an LLM API, and reaches envmgr on the same VM. envmgr relays to the harness inside a sandbox VM, which drives three Sysbox node machines.">
+  <img src="assets/diagrams/system-map-light.svg" width="100%" alt="The whole system. A browser in the tailnet reaches the Traefik proxy on the course VM, which serves web and forwards to api. api uses Postgres, RabbitMQ and an LLM API, and reaches envmgr on the same VM. envmgr relays to the harness inside a sandbox VM, which drives three Sysbox node machines.">
 </picture>
 
 A browser in the team's Tailscale tailnet connects to the stack on the course-provided VM. The same VM runs `envmgr` and one sandbox per session.
@@ -31,7 +31,7 @@ A browser in the team's Tailscale tailnet connects to the stack on the course-pr
 | Component | Responsibility |
 |---|---|
 | **web** | The browser application: cluster view, terminal, scenario panel and helper chat. It holds no business logic and reads all data from `api`. |
-| **Caddy** | Reverse proxy. Serves one HTTPS origin and routes page requests to `web`, and API and WebSocket requests to `api`. |
+| **Traefik** | Reverse proxy. Serves one HTTPS origin and routes page requests to `web`, and API and WebSocket requests to `api`. |
 | **api** | Backend. Handles authentication and sessions, runs scenarios and the optional helper, and records every session event in order. It does not run Kubernetes. |
 | **Postgres** | Stores accounts, sessions, progress and the session event log used for replay. |
 | **RabbitMQ** | Work queue for sandbox start and teardown requests. No other traffic uses it. |
@@ -39,7 +39,7 @@ A browser in the team's Tailscale tailnet connects to the stack on the course-pr
 | **harness** | Agent inside each sandbox. Executes commands, provides the terminal, runs scenario checks, and watches the cluster to report changes. |
 | **Nodes** | The Kubernetes cluster: three nodes (`cp`, `w1`, `w2`), small machines running k3s inside the sandbox that the learner can `ssh` into. The sandbox VM itself is the learner's workstation. |
 
-`web`, `api`, `envmgr` and `harness` are developed in this project. Postgres, RabbitMQ and Caddy are standard components.
+`web`, `api`, `envmgr` and `harness` are developed in this project. Postgres, RabbitMQ and Traefik are standard components.
 
 ### Design principles
 
@@ -50,11 +50,11 @@ A browser in the team's Tailscale tailnet connects to the stack on the course-pr
 
 ### Hosting
 
-One **course-provided VM** (16 vCPU, 32 GB RAM) runs everything. Nothing is public: the VM is reached over **Tailscale**, and Caddy serves the app on our own domain with a certificate obtained through the DNS-01 challenge. Details in [ARCHITECTURE §3.1](ARCHITECTURE.md#31-hosting) and [ADR 0003](adr/0003-course-vm-hosting.md).
+One **course-provided VM** (16 vCPU, 32 GB RAM) runs everything. Nothing is public: the VM is reached over **Tailscale**, and Traefik serves the app on our own domain with a certificate obtained through the DNS-01 challenge. Details in [ARCHITECTURE §3.1](ARCHITECTURE.md#31-hosting), [ADR 0003](adr/0003-course-vm-hosting.md) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md).
 
 | On the VM | Runs |
 |---|---|
-| **The stack** | Caddy, `web`, `api`, Postgres, RabbitMQ. The deploy format is OPEN. |
+| **The stack** | `web`, `api`, Postgres and RabbitMQ from one Helm chart on single-node k3s, behind k3s's Traefik |
 | **envmgr** | A systemd service on the host, because it needs `/dev/kvm` and libvirt |
 | **The sandboxes** | One per session, on an isolated network: a QEMU/libvirt VM if the VM supports nested virtualization (OPEN until checked), with three Sysbox node machines inside ([ADR 0004](adr/0004-node-machines-in-the-sandbox.md)). |
 
@@ -70,7 +70,7 @@ The demo laptop, the team and the graders use the app from devices in the tailne
 | **harness** | .NET 10 Native AOT | inside every sandbox | Frame router → `Exec`, `Pty`, `File`, `Fault`, `Check` handlers + Kubernetes/Docker watchers |
 | Postgres | off the shelf | The stack on the VM | Users, sessions, progress, append-only event log |
 | RabbitMQ | off the shelf | The stack on the VM | Sandbox start and teardown requests only; live streams stay direct |
-| Caddy | off the shelf | The stack on the VM | `/` → web, `/api` + `/ws` → api, HTTPS on the Tailscale address only |
+| Traefik | off the shelf | The stack on the VM | `/` → web, `/api` + `/ws` → api, HTTPS on the Tailscale address only |
 
 ---
 
