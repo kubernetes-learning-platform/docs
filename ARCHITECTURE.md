@@ -46,7 +46,7 @@
 | **Filip** | Infra for every repo (CI, lint, releases, deploy), the course VM and the tailnet, `contracts`, `sandbox` (envmgr + harness + sandbox template), the **Agent** and **Scenarios** libraries, and the curated scenarios | ✅ |
 | **Angela and Matea** | `api` and `web`, split **by feature across both repos** (2026-11-19): each takes whole features through `api` and `web`, so one person owns each feature and its contract end to end. Together: auth, sessions, the WebSocket gateway, persistence, the event log, queue integration and progress in `api`; the topology canvas, scenario panel, chat and question card, terminal, config inspector and timeline/replay in `web` | ✅ |
 
-People help across lines when needed (DECIDED). Filip has the most surface area, but most of it (contracts, CI, sandbox) has to exist first anyway, before `api` and `web` can go far.
+People help across lines when needed (DECIDED). Filip owns the most, but most of it (contracts, CI, sandbox) has to exist before `api` and `web` can go far.
 
 Ownership is enforced by repo boundaries. Every repo's `.github/CODEOWNERS` requests Filip's review on every PR; merging needs one approval from anyone else with write access (§8).
 
@@ -75,7 +75,7 @@ All seven live in the GitHub organization [`kubernetes-learning-platform`](https
 
 - **Grouped by owner, not one repo per service.** Nine repos for three people is overhead with no payoff.
 - **envmgr + harness + SandboxClient share a repo.** They are the two ends of one private protocol and the client for it. A protocol change is one PR, and one CI run can test all three together (the process provider, the real harness, the real client).
-- **SandboxClient lives in `sandbox`, not `api`.** Everything about talking to a sandbox belongs to Filip. `api` consumes a clean `ISandboxSession` interface and never touches frame correlation, reconnects or relay details.
+- **SandboxClient lives in `sandbox`, not `api`.** Everything about talking to a sandbox belongs to Filip. `api` uses one interface, `ISandboxSession`, and never touches frame correlation, reconnects or relay details.
 - **The Agent lives in `api`, not its own repo.** It runs in the api process (DECIDED) and changes constantly during Milestones 4 and 5. A separate repo would mean publishing a package for every prompt or tool tweak.
 - **Scenarios get their own library, not part of the Agent** (CALL). They must work with the helper off, so `KubernetesLearning.Scenarios` has no LLM dependency. The Agent references it, not the other way round.
 - **`contracts` is its own repo** because everyone depends on it. It gets SemVer versions, `buf lint`, and `buf breaking` against `main` in CI. A bot moves the consumers to each new version (§8), so a schema change needs no follow-up PR.
@@ -211,7 +211,7 @@ Health: `MapHealthChecks("/healthz")`, not a controller.
 | Seam to sandbox | `ISandboxSession` (from SandboxClient) | Exec, files, faults, cluster state. |
 | Seam to scenarios | `ScenarioRunner` | The current step's `helper` notes and `solution`, and `reset_step`. |
 | LLM | `ILlmClient` + one implementation | Provider **OPEN**. |
-| Tools | `ToolRegistry`, `ExecuteTools`, `ObserveTools`, `ViewTools`, `FaultTools`, `InteractionTools` | The typed tool set from brief §6, plus `revert_fault` and `start_traffic(service)` / `stop_traffic()` for the scenario traffic probe. `InteractionTools` holds `ask_user(question, options[])`, which suspends the turn until the answer becomes its result, and `reset_step()`, so the helper can act on a "reset it" answer. The cluster stays fixed at cp/w1/w2 for the MVP. `add_node` / `remove_node` (starting or removing a node container) are stretch goals. The topology is node-agnostic, so new nodes would just appear (CALL). |
+| Tools | `ToolRegistry`, `ExecuteTools`, `ObserveTools`, `ViewTools`, `FaultTools`, `InteractionTools` | The typed tool set from brief §6, plus `revert_fault` and `start_traffic(service)` / `stop_traffic()` for the scenario traffic probe. `InteractionTools` holds `ask_user(question, options[])`, which suspends the turn until the answer becomes its result, and `reset_step()`, so the helper can act on a "reset it" answer. The cluster stays fixed at cp/w1/w2 for the MVP. `add_node` / `remove_node` (starting or removing a node container) are stretch goals. The topology is node-agnostic, so new nodes would show up on their own (CALL). |
 | Budget | `TokenBudget` | Hard per-session cap (DEFAULT, number **OPEN**), plus a global limit on concurrent turns. When the budget runs out, the helper turns off and says so, and the scenario carries on (CALL). |
 
 **Database** (CALL):
@@ -269,7 +269,7 @@ No REST controllers. **One gRPC service** on a host address only the stack can r
 - It publishes `ProvisionResult{requestId, sandboxId, host}`, then acks. `host` is its own gRPC address.
 - After repeated failures (the queue's delivery limit), a request dead-letters and `api` marks the session failed.
 - Queues are quorum queues with one member, for the delivery limit and dead-lettering. One node gives no fault tolerance, which is accepted.
-- A second sandbox host later is just a second consumer, with no scheduler to write.
+- A second sandbox host later is one more consumer, with no scheduler to write.
 - It uses the official `RabbitMQ.Client` with automatic recovery. The harness never touches the broker, so Native AOT isn't affected.
 
 **QEMU provider** (used if the course VM has KVM, built after the Sysbox provider and tested on a home Proxmox server, [ADR 0003 §3](adr/0003-course-vm-hosting.md#3-the-sandbox-type-depends-on-kvm-open-until-checked)):
@@ -316,19 +316,19 @@ No controllers or API routes. It's a pure client of `api` through the proxy: pag
 
 | Route | Screen |
 |---|---|
-| `/login` | Sign in with a name |
+| `/login` | Sign in with GitHub or Google, or with a name in local development |
 | `/` | Scenario list with your progress, blank cluster start, resume active session |
 | `/session/[id]` | The lab: topology canvas · terminal · scenario panel · helper chat · config inspector |
 | `/session/[id]/replay` | The same lab, fed from `GET …/events` instead of the socket |
 
 | Module | Role |
 |---|---|
-| `lib/socket/` | WebSocket client: protobuf-es encode/decode, reconnect + `Resync` |
+| `lib/socket/` | WebSocket client: protobuf-es encode/decode, reconnect with backoff. A new socket replays from the latest snapshot, so `web` never sends `Resync`. |
 | `lib/api/` | REST client |
 | `state/` (Zustand, CALL) | `topologyReducer` (applies snapshot/diff by revision), `viewReducer` (intents → camera), scenario, chat, helper state |
 | `components/` | `TopologyCanvas` (React Flow + elkjs auto-layout, CALL), `ScenarioPanel` (goal, checks, hints, Next, reset, Start over), `ChatPanel`, `QuestionCard` (the helper's options + free text), `Terminal` (xterm.js), `ConfigInspector` (Monaco), `Timeline`, `QueuedScreen` |
 
-The same reducers run live and in replay. Replay is just a different message source.
+The same reducers run live and in replay. Only the message source differs.
 
 When api reports `SessionStatus{reconnecting}` (the link to `envmgr` dropped), the lab shows a banner and the canvas holds its last state until the fresh snapshot arrives.
 
@@ -547,8 +547,8 @@ web/
 │   │   └── session/[id]/{page.tsx,replay/page.tsx}
 │   ├── components/                                # what more than one page uses
 │   │   ├── {account,header,icon,notice,page,status}/
-│   │   ├── topology/{TopologyCanvas,NodeCard,PodChip,ServiceEdge}.tsx
-│   │   ├── topology/layout.ts                     # elkjs
+│   │   ├── topology/{TopologyCanvas,LaneNode,PodNode,BoxNode,MissingNode,TopologyEdge}.tsx
+│   │   ├── topology/utils.ts                      # the elkjs layout, and the nodes and edges React Flow draws
 │   │   ├── chat/{ChatPanel,QuestionCard}.tsx
 │   │   ├── terminal/Terminal.tsx                  # xterm.js
 │   │   ├── inspector/ConfigInspector.tsx          # Monaco

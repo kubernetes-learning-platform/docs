@@ -8,12 +8,12 @@ University team project · demo only · hosted on one course-provided VM, reache
 
 ## Overview
 
-The platform gives each learner a real Kubernetes cluster to work on. A session provides:
+Each learner gets a real Kubernetes cluster to work on. A session comes with:
 
-- **A dedicated cluster.** A disposable 3-node cluster in its own virtual machine, with a terminal and unrestricted `kubectl` access. Nothing is simulated.
-- **A live view.** A diagram of the cluster next to the terminal, updated as nodes, pods, services and ingresses change.
+- **A cluster of its own.** Three nodes in a disposable virtual machine, with a terminal and unrestricted `kubectl` access. Nothing is simulated.
+- **A live view.** A diagram of the cluster next to the terminal, which updates as nodes, pods, services and ingresses change.
 - **Scenarios.** Guided exercises, such as repairing a broken ingress, with automatic checks, optional hints and a reset.
-- **An optional AI helper.** It explains and demonstrates on request, shows every command it runs, and asks how to continue. The rest of the platform works without it.
+- **An optional AI helper.** It explains and demonstrates on request, shows every command it runs, and asks how to continue. Everything else works without it.
 
 The sandbox is deleted when the session ends.
 
@@ -30,27 +30,27 @@ A browser in the team's Tailscale tailnet connects to the stack on the course-pr
 
 | Component | Responsibility |
 |---|---|
-| **web** | The browser application: cluster view, terminal, scenario panel and helper chat. It holds no business logic and reads all data from `api`. |
-| **Traefik** | Reverse proxy. Serves one HTTPS origin and routes page requests to `web`, and API and WebSocket requests to `api`. |
-| **api** | Backend. Handles authentication and sessions, runs scenarios and the optional helper, and records every session event in order. It does not run Kubernetes. |
-| **Postgres** | Stores accounts, sessions, progress and the session event log used for replay. |
-| **RabbitMQ** | Work queue for sandbox start and teardown requests. No other traffic uses it. |
-| **envmgr** | Sandbox manager, a systemd service on the VM. Maintains a pool of ready sandboxes, assigns one per session, deletes it afterwards, and relays messages between `api` and the sandbox. |
-| **harness** | Agent inside each sandbox. Executes commands, provides the terminal, runs scenario checks, and watches the cluster to report changes. |
+| **web** | The browser app: cluster view, terminal, scenario panel and helper chat. It has no business logic and gets all its data from `api`. |
+| **Traefik** | The reverse proxy. It serves one HTTPS origin and sends page requests to `web`, and API and WebSocket requests to `api`. |
+| **api** | The backend. It handles sign-in and sessions, runs scenarios and the optional helper, and records every session event in order. It doesn't run Kubernetes. |
+| **Postgres** | Holds accounts, sessions, progress and the session event log that replay reads. |
+| **RabbitMQ** | The work queue for sandbox start and teardown requests. Nothing else uses it. |
+| **envmgr** | The sandbox manager, a systemd service on the VM. It keeps a pool of ready sandboxes, assigns one per session, deletes it afterwards, and relays messages between `api` and the sandbox. |
+| **harness** | The agent inside each sandbox. It runs commands, provides the terminal, runs scenario checks, and watches the cluster to report changes. |
 | **Nodes** | The Kubernetes cluster: three nodes (`cp`, `w1`, `w2`), small machines running k3s inside the sandbox that the learner can `ssh` into. The sandbox VM itself is the learner's workstation. |
 
-`web`, `api`, `envmgr` and `harness` are developed in this project. Postgres, RabbitMQ and Traefik are standard components.
+We write `web`, `api`, `envmgr` and `harness`. Postgres, RabbitMQ and Traefik come off the shelf.
 
 ### Design principles
 
-1. **The learner is in control.** The terminal belongs to the learner by default, and scenarios and their checks do not require an LLM. The helper acts only on request, shows every command, and then asks how to continue.
-2. **The helper's logic runs in the backend.** The LLM loop runs in `api`. The `harness` only executes commands and observes, so API keys never enter the VM, and a VM can be lost without losing the conversation.
-3. **The view reflects actual cluster state.** The canvas is drawn only from what the harness observes in Kubernetes. The helper can move the camera (`focus`, `highlight`, `annotate`) but cannot change what is shown.
+1. **The learner drives.** The terminal is the learner's by default, and scenarios and their checks need no LLM. The helper acts only on request, shows every command, then asks how to continue.
+2. **The helper's logic runs in the backend.** The LLM loop runs in `api`. The `harness` only runs commands and watches, so API keys never enter the VM, and losing a VM doesn't lose the conversation.
+3. **The canvas shows the real cluster.** It's drawn only from what the harness sees in Kubernetes. The helper can move the camera (`focus`, `highlight`, `annotate`) but can't change what's there.
 4. **Faults are typed operations.** Stopping a node or a service, deleting a pod or setting a bad image is recorded and reversible, so the UI knows exactly what was broken.
 
 ### Hosting
 
-One **course-provided VM** (16 vCPU, 32 GB RAM) runs everything. Nothing is public: the VM is reached over **Tailscale**, and Traefik serves the app on our own domain with a certificate obtained through the DNS-01 challenge. Details in [ARCHITECTURE §3.1](ARCHITECTURE.md#31-hosting), [ADR 0003](adr/0003-course-vm-hosting.md) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md).
+One **course-provided VM** (16 vCPU, 32 GB RAM) runs everything. Nothing is public: the VM is reached over **Tailscale**, and Traefik serves the app on our own domain with a certificate from the DNS-01 challenge. The details are in [ARCHITECTURE §3.1](ARCHITECTURE.md#31-hosting), [ADR 0003](adr/0003-course-vm-hosting.md) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md).
 
 | On the VM | Runs |
 |---|---|
@@ -81,16 +81,16 @@ The demo laptop, the team and the graders use the app from devices in the tailne
   <img src="assets/diagrams/session-start-light.svg" width="100%" alt="Starting a session in eight steps, from the browser through api and the RabbitMQ work queue to envmgr and a sandbox, and back to the browser.">
 </picture>
 
-1. The browser requests a session. `api` creates it in the `queued` state.
+1. The browser asks for a session, and `api` creates it as `queued`.
 2. `api` publishes a start request to the work queue.
-3. `envmgr` consumes the request when capacity is available. Until then the request stays queued, and the learner sees their position.
+3. `envmgr` takes the request when it has room. Until then the request stays queued, and the learner sees their place in line.
 4. `envmgr` assigns a sandbox from the warm pool, or creates a new one from the template.
 5. `envmgr` publishes the result: the sandbox ID and its own address.
-6. `api` opens a direct gRPC stream to `envmgr` for the session. The queue is not used after this point.
+6. `api` opens a direct gRPC stream to `envmgr` for the session. The queue isn't used after this point.
 7. The harness sends a full snapshot of the cluster.
-8. The browser marks the session as live and renders the snapshot.
+8. The browser shows the session as live and draws the snapshot.
 
-Teardown uses the same queue, so a teardown request is not lost while `envmgr` restarts. See [ARCHITECTURE §6](ARCHITECTURE.md#6-key-flows), flows 1 and 11.
+Teardown uses the same queue, so a teardown request isn't lost while `envmgr` restarts. See [ARCHITECTURE §6](ARCHITECTURE.md#6-key-flows), flows 1 and 11.
 
 ## State and intent streams
 
@@ -99,18 +99,18 @@ Teardown uses the same queue, so a teardown request is not lost while `envmgr` r
   <img src="assets/diagrams/two-streams-light.svg" width="100%" alt="A command travels from the terminal through api and envmgr to the harness, which runs it. The cluster changes, the harness sees the change through its watches, and a diff travels back through envmgr and api to the canvas. Separately, the helper can only move the camera.">
 </picture>
 
-1. The learner enters a command in the terminal.
-2. `api` and `envmgr` forward it to the harness, which runs it in a shell inside the sandbox.
+1. The learner types a command in the terminal.
+2. `api` and `envmgr` pass it to the harness, which runs it in a shell inside the sandbox.
 3. The cluster changes.
-4. The harness observes the change through its Kubernetes watches.
-5. The harness sends a diff back along the same path.
-6. `api` assigns the message a sequence number, stores it, and sends it to the browser, which redraws the canvas.
+4. The harness sees the change through its Kubernetes watches.
+5. The harness sends a diff back the same way.
+6. `api` gives the message a sequence number, stores it, and sends it to the browser, which redraws the canvas.
 
-The canvas is rendered only from this state stream. It does not use the command that was entered or anything the helper reports.
+The canvas is drawn only from this state stream, never from the command that was typed or from anything the helper says.
 
-The helper uses a separate intent stream. It can focus, highlight and annotate elements on the canvas, but it cannot add or modify them.
+The helper has an intent stream of its own. It can focus, highlight and annotate what's on the canvas, but it can't add or change anything there.
 
-Because each message is stored before it is sent, a reconnecting browser resumes from the last sequence number it received, and a finished session can be replayed exactly.
+Because each message is stored before it's sent, a browser that reconnects catches up from the log, and a finished session can be replayed exactly.
 
 ## Helper states
 
@@ -127,7 +127,7 @@ A helper turn starts only when the learner sends a message or answers a question
 | **Acting** | Read-only, with a **Stop** button | Runs tools. Its commands appear in the terminal as `agent$ …` |
 | **Waiting** | Writable | Has asked a question and waits for the answer |
 
-Each session has a token budget. When it is used up, the helper is disabled and reports this, and the scenario continues.
+Each session has a token budget. When it runs out, the helper says so and turns off, and the scenario carries on.
 
 See [ARCHITECTURE §6.1](ARCHITECTURE.md#61-who-drives-decided-adr-0002) and [FEATURES §3–4](FEATURES.md#3-the-optional-ai-helper).
 
@@ -144,7 +144,7 @@ See [ARCHITECTURE §6.1](ARCHITECTURE.md#61-who-drives-decided-adr-0002) and [FE
 | [adr/](adr/) | Architecture decision records, one per decision. [0001](adr/0001-hosting-and-harness-transport.md): the WebSocket-only harness; its hosting plan is superseded by 0003. [0002](adr/0002-learner-driven-scenarios-and-scale-target.md): learner-driven scenarios, the optional helper, RabbitMQ, the 30-sandbox design target. [0003](adr/0003-course-vm-hosting.md): one course-provided VM runs the stack and the sandboxes, reached over Tailscale. [0004](adr/0004-node-machines-in-the-sandbox.md): cluster nodes are Sysbox machines inside the sandbox VM, which is the workstation. [0005](adr/0005-stack-on-k3s-with-helm.md): the stack runs as a Helm chart on single-node k3s (Proposed). [0006](adr/0006-staging-and-infra-as-code.md): staging on two hosts, every machine set up with Ansible from the private `infra` repo |
 | [plans/](plans/) | Plans for upcoming work. [schema-v0.1](plans/schema-v0.1.md): every message of contracts v0.1, file by file. [milestone-1](plans/milestone-1.md): what Milestone 1 builds in each repo, and in what order. [staging-and-infra](plans/staging-and-infra.md): the staging hosts, the pipelines and the Ansible playbook, with its [implementation plan](plans/staging-and-infra-implementation.md). [helm-chart](plans/helm-chart.md): how the stack is packaged, deployed and rolled back on k3s. [work-queue](plans/work-queue.md): the RabbitMQ queues `api` and `envmgr` share, with their settings and rules |
 
-The diagrams are generated by [`assets/diagrams/generate.py`](assets/diagrams/generate.py). To change one, edit its definition in that file and run the script.
+[`assets/diagrams/generate.py`](assets/diagrams/generate.py) draws the diagrams. To change one, edit its definition there and run the script.
 
 Decision labels used throughout: **DECIDED** (agreed) · **DEFAULT** (proposed, not objected to) · **OPEN** (not decided) · **CALL** (chosen during planning, change freely).
 
@@ -152,7 +152,7 @@ Decision labels used throughout: **DECIDED** (agreed) · **DEFAULT** (proposed, 
 
 ## Repositories
 
-GitHub has no nested repositories, so the organization groups them and this repository links to the others.
+GitHub has no nested repositories, so the organization groups them and this repo links to the others.
 
 | Repo | Purpose | Owner | Status |
 |---|---|---|---|
@@ -165,14 +165,14 @@ GitHub has no nested repositories, so the organization groups them and this repo
 | **[infra](https://github.com/kubernetes-learning-platform/infra)** (private) | The Ansible playbook that sets up every machine, and the deploy workflows ([ADR 0006](adr/0006-staging-and-infra-as-code.md)) | Filip | Current |
 | **[.github](https://github.com/kubernetes-learning-platform/.github)** | Default issue templates (Task and Bug) for every repo; it has to be public for GitHub to use them | Filip | Current |
 
-A `scenarios` repository will be created once the end-to-end flow works. Until then, the first scenario is kept in `api`.
+The `scenarios` repo comes once the whole flow works end to end. Until then, the first scenario lives in `api`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/repos-dark.svg">
   <img src="assets/diagrams/repos-light.svg" width="100%" alt="The five code repositories. contracts publishes a NuGet and an npm package. sandbox and api install the NuGet package, web installs the npm package, and api also installs SandboxClient from sandbox. Every repo calls the CI workflows in platform.">
 </picture>
 
-An arrow means "installs a package from". `contracts` defines every message exchanged between the programs and publishes it as a NuGet package for the .NET repositories and an npm package for `web`. Every merge that changes the schema publishes a release, and a bot moves `sandbox`, `api` and `web` to it. `api` also installs `SandboxClient` from `sandbox`. Each repository's CI calls reusable workflows in `platform`.
+An arrow means "installs a package from". `contracts` defines every message the programs send each other, and publishes them as a NuGet package for the .NET repos and an npm package for `web`. Every merge that changes the schema publishes a release, and a bot moves `sandbox`, `api` and `web` to it. `api` also installs `SandboxClient` from `sandbox`. Each repo's CI calls reusable workflows in `platform`.
 
 ---
 
@@ -240,7 +240,7 @@ Requirements:
 - Docker Desktop (OrbStack on a Mac), for the dev Compose
 - The GitHub CLI (`gh`), signed in as a member of the organization, for the `contracts` packages (below)
 
-KVM is not required for day-to-day development. `api` runs against a **fake sandbox** that plays a scripted cluster, on Windows and macOS. Real sandboxes run on the team's staging sandbox host until the course VM arrives ([ADR 0006](adr/0006-staging-and-infra-as-code.md)), so no VM runs on your machine. Access to the deployed application requires joining the team's Tailscale tailnet; ask Filip for an invite.
+You don't need KVM for day-to-day development. `api` runs against a **fake sandbox** that plays a scripted cluster, on Windows and macOS. Real sandboxes run on the team's staging sandbox host until the course VM arrives ([ADR 0006](adr/0006-staging-and-infra-as-code.md)), so no VM runs on your machine. To open the deployed app, join the team's Tailscale tailnet; ask Filip for an invite.
 
 ### The contracts packages
 
@@ -274,10 +274,9 @@ docker build --secret id=github-packages-token,env=GITHUB_PACKAGES_TOKEN --tag a
 - **Copilot:** every PR gets one Copilot review when it opens, except Markdown-only PRs and PRs labelled `skip-copilot`. It needs Copilot on your account, which is free through GitHub Student.
 - **Branches:** each issue names its branch in a `Branch:` line, e.g. `feat/warm-pool`. Create it with `gh issue develop <number> --name <branch>`, or with the issue's **Create a branch** button renamed to match. Branches are deleted after merging.
 - **Where changes land:** in the code repos, every change goes through a PR, and its README and doc updates go in the same PR as the feature they describe. The `docs` repo is only documentation, so it commits straight to `main`.
-
 - **AI agents:** every repo has an `AGENTS.md` that explains the repo and these rules, and a `CLAUDE.md` symlinked to it. Agents ask before creating a branch or committing.
 
-More in [platform → Conventions](https://github.com/kubernetes-learning-platform/platform#conventions).
+The full list is in [platform → Conventions](https://github.com/kubernetes-learning-platform/platform#conventions).
 
 ---
 

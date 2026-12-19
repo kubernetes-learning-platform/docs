@@ -1,8 +1,8 @@
 # Features
 
-Every feature of the platform: first **what the user sees**, then **how it works** under the hood. For the component-level design, see [ARCHITECTURE.md](ARCHITECTURE.md).
+Every feature of the platform: first **what the user sees**, then **how it works**. For the component-level design, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**In one sentence:** a web app that gives you, in one click, your own disposable sandbox running a real 3-node Kubernetes cluster and a real terminal. Every change in that cluster streams live into a graph on screen, and an optional AI helper can explain and demonstrate when you ask.
+**In short:** a web app that gives you, in one click, your own disposable sandbox running a real 3-node Kubernetes cluster and a real terminal. Every change in that cluster streams live into a graph on screen, and an optional AI helper can explain and demonstrate when you ask.
 
 ---
 
@@ -73,7 +73,7 @@ Nothing happens until you answer.
 - This is the second of the **two streams**: the **state stream** decides *what exists*, and the **intent stream** decides *where you look*.
 
 ## 7. Live terminal
-**What you see:** a real terminal on your workstation, with `kubectl` pointed at the cluster and `ssh` into each node. It's yours from the start. It's read-only only while the helper is acting, and you watch its commands scroll by as `agent$ kubectl …`.
+**What you see:** a real terminal on your workstation, with `kubectl` pointed at the cluster and `ssh` into each node. It's yours from the start. It turns read-only only while the helper is acting, and you watch its commands scroll by as `agent$ kubectl …`.
 
 **How it works:**
 - **xterm.js** in the browser connects to a real bash on the workstation through a **PTY** (pseudo-terminal) created by the harness.
@@ -102,13 +102,13 @@ Nothing happens until you answer.
   - **Partition** (later): firewall rules that drop traffic between two nodes
 - Every fault is recorded in a **fault ledger** with its undo action, so `revert_fault` can fix it and the UI knows exactly what was broken.
 - The *effects* (node `NotReady`, pods moving) arrive through the normal watchers. It's real Kubernetes behaviour, not an animation.
-- ⚠️ **Demo gotcha:** by default Kubernetes waits ~5 minutes before moving pods off a dead node. The cluster config should shorten these timeouts so rescheduling is visible in seconds.
+- **Watch out in the demo:** by default Kubernetes waits ~5 minutes before moving pods off a dead node. The cluster config should shorten these timeouts so rescheduling is visible in seconds.
 
 ## 10. Scenarios
 **What you see:** a list of 3–5 scenarios from simple to complex, such as "Fix a broken ingress", covering services, ingress, YAML and `kubectl`. Each one runs in steps with a goal, hints you can open, checks that turn green and a **Next** button. **Reset** takes you back to the start of the step, and **Start over** gives you a fresh sandbox.
 
 **How it works:**
-- A scenario is **one folder**: a `scenario.yaml` with its steps, plus manifests. All scenarios share one sandbox template, and `api` sends the files to the sandbox when it starts. Only a brand-new container image needs a template rebuild, so adding a scenario is usually just a folder and a PR. The format is in [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md).
+- A scenario is **one folder**: a `scenario.yaml` with its steps, plus manifests. All scenarios share one sandbox template, and `api` sends the files to the sandbox when it starts. Only a brand-new container image needs a template rebuild, so adding a scenario usually takes a folder and a PR. The format is in [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md).
 - **Checks** run inside the sandbox through the harness, and test real behaviour with no LLM: a `resource` exists or has a value, an `http` request returns a status, or a `command` exits cleanly.
 - A passed step shows **Next**, and nothing changes in the cluster until you click it.
 - **Reset** reverts the step's faults, deletes the scenario's namespaces and re-applies the step's starting state.
@@ -129,15 +129,15 @@ Nothing happens until you answer.
 
 **How it works:**
 - Every message the server sends gets a **sequence number**. It's written to Postgres in an **append-only event log** *before* it's sent to the browser. Terminal output is batched first, so typing doesn't mean one database row per chunk.
-- Replay reads those same messages back and feeds them into the same frontend code. To the UI, replay is just a different source.
-- The same log handles reconnects: a dropped browser sends `Resync{afterSeq}` and catches up.
+- Replay reads those same messages back and feeds them into the same frontend code. To the UI, only the source differs.
+- The same log handles reconnects: a browser that comes back opens a new socket, which replays the latest snapshot and everything after it.
 - The log lives in Postgres, so replay works even when no sandbox can start.
 
 ## 13. Accounts, sessions & progress
 **What you see:** a login, a home screen showing what you've finished and what's next, and one active lab per person that cleans itself up when you walk away.
 
 **How it works:**
-- For now you sign in with a name, and the name is your account. It sits behind an `IAuthProvider` interface, so a sturdier mechanism can replace it later (OPEN). A light one is enough, because the app is only reachable over Tailscale.
+- You sign in with GitHub or Google, and only listed email addresses get in ([plan](plans/sign-in.md)). In local development you sign in with a name instead, and the name is your account.
 - `scenario_progress` stores each account's status per scenario step. A step the helper demonstrated still counts, and a flag records that it did.
 - An idle reaper in api ends sessions after ~30 minutes, and envmgr has its own hard time limit as a backstop.
 
@@ -157,7 +157,7 @@ Nothing happens until you answer.
 
 ## 16. Built for 30 at once (invisible)
 - The design target is **30 concurrent sandboxes**, though only what the demo needs gets provisioned. See [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md).
-- The stack and the sandbox host are separate roles connected by addresses, so a second sandbox host would simply be a second consumer of the queue.
+- The stack and the sandbox host are separate roles connected by addresses, so a second sandbox host would be one more consumer of the queue.
 - RAM is the real limit, so real sandbox usage gets measured on the VM. A load test in Milestone 5 runs 30 scripted sessions against the fake sandbox, plus as many real ones as the course VM holds.
 
 ---
