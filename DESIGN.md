@@ -2,7 +2,7 @@
 
 How the app looks and speaks. Every screen in `web` follows this page.
 
-- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12): 16 screens, a component sheet and a token sheet. Anyone with the link can open it.
+- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12, the sign-in states added 2026-12-19): 19 screens, a component sheet and a token sheet. Anyone with the link can open it.
 - **Copy for tools:** [`assets/design/`](assets/design/) has the same screens as HTML and their stylesheet, [`app.css`](assets/design/app.css), so a coding agent can read exact sizes and markup. Don't edit these files. Change the design first, then copy it here again.
 - **In code:** `web/src/theme/` holds these values. `constants.ts` has the tokens and `theme.ts` turns them into the MUI theme.
 - **Precedence:** when this page and the design disagree, the design wins; fix this page. [ARCHITECTURE](ARCHITECTURE.md) and [FEATURES](FEATURES.md) decide what the app does, and the design decides how it looks.
@@ -11,7 +11,7 @@ How the app looks and speaks. Every screen in `web` follows this page.
 
 1. **One dark theme** (DECIDED). It doesn't follow the system setting, and there is no light theme.
 2. **White is the action color.** A screen has one primary button, and it's white.
-3. **Blue belongs to the helper.** If something is blue, the helper did it, is doing it, or is asking about it. Links, buttons, focus rings and statuses are never blue.
+3. **Blue belongs to the helper.** If something is blue, the helper did it, is doing it, or is asking about it. Links, buttons, focus rings and statuses are never blue. The one exception is Google's logo on its sign-in button, which keeps Google's colors.
 4. **A shape and a word carry every state.** Color repeats what they already say, so nothing depends on seeing color.
 5. **Depth comes from tone.** Five greys step from the window up to a hovered control. No shadows, except under the canvas legend, and borders only where this page names them.
 6. **Monospace only for what the cluster sees:** commands, resource names, YAML and output. Everything people read is in the system font.
@@ -80,7 +80,7 @@ Numbers that change, such as running time, use tabular figures.
 | Question card | The helper's question with two to five numbered options, then free text. Blue outline |
 | Notice | Raised card with a status shape and one sentence. Floats over what it's about when there is a canvas |
 
-Icons are drawn for this project: 16 px, 1.5 px stroke, round caps.
+Icons are drawn for this project: 16 px, 1.5 px stroke, round caps. The GitHub and Google logos on the sign-in buttons are theirs, at 18 px.
 
 ## 6. Status shapes
 
@@ -115,7 +115,9 @@ Drawn only from cluster state (ARCHITECTURE §4.4). On a dotted background:
 
 | Screen | Route | File in [`assets/design/`](assets/design/) | What it shows |
 |---|---|---|---|
-| Sign in | `/login` | `SignIn` | Headline, one sentence, the name field and the button, centered |
+| Sign in | `/login` | `SignIn` | Headline, one sentence, "Continue with GitHub" in white and "Continue with Google" in grey, and who can sign in, centered |
+| Sign in, refused or not finished | | `SignInNotAllowed`, `SignInFailed` | The same screen with a notice above the buttons: a red cross and what happened |
+| Sign in, name only | | `SignInName` | The name field and one button, for local development |
 | Home | `/` | `Home` | The running session on top with Resume and End session, then scenarios in Beginner, Intermediate and Advanced groups, then "Start a blank cluster" |
 | Lab | `/session/[id]` | `Main` | Toolbar, then scenario panel, canvas over terminal, and the inspector or the helper |
 | Lab, resource selected | | `LabSelected` | The inspector open on a resource, with its facts and YAML, Revert and Apply |
@@ -128,7 +130,7 @@ Drawn only from cluster state (ARCHITECTURE §4.4). On a dotted background:
 | Components, tokens | | `Components`, `Tokens` | The sheets behind sections 2 to 6 |
 | Ideas, not planned | | `IdeaPredict`, `IdeaRecap`, `IdeaCheatSheet`, `IdeaDiff`, `IdeaTerminal`, `IdeaHome`, `IdeaLesson` | Previews of [plans/frontend-ideas.md](plans/frontend-ideas.md), in the canvas's last row. Not planned, so `web` doesn't build them yet |
 
-The `Lab*`, `Replay` and `Idea*` files, except `IdeaHome` and `IdeaLesson`, only set a state on `Main`, which has the markup for all of them. The ideas use `Main`'s `idea` setting, which is `none` everywhere else.
+The `SignIn*` files only set a state on `SignIn`. The `Lab*`, `Replay` and `Idea*` files, except `IdeaHome` and `IdeaLesson`, only set a state on `Main`, which has the markup for all of them. The ideas use `Main`'s `idea` setting, which is `none` everywhere else.
 
 **The lab's toolbar** (52 px): the way back, the session's name, its status and running time on the left; who is driving in the middle; the panel buttons and End session on the right. The app's header isn't shown there.
 
@@ -149,4 +151,4 @@ The `Lab*`, `Replay` and `Idea*` files, except `IdeaHome` and `IdeaLesson`, only
 | Home | Titled "Your cluster", with only the running session or "Start a blank cluster" | Scenarios exist |
 | Lab | The toolbar and one message per state; no canvas, terminal or panels | web#8 and web#9 |
 | Lab toolbar | The way back says "Home" instead of "Scenarios" | Scenarios exist |
-| Sign in | One more line under the field, which says that the name is the account | Sturdier sign-in |
+| Sign in, name only | One more line under the field, which says that the name is the account | For good: it's only for local development |
