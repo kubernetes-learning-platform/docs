@@ -156,7 +156,7 @@ As the [sign-in plan](sign-in.md) §5 to §8 has it, in two issues:
 ### `platform`
 
 - **RabbitMQ in the dev Compose** (`platform/dev`), with fixed local-only credentials, as Postgres has. `Sandbox__Mode=Fake` still needs no broker.
-- **The Helm chart** in `platform/deploy/helm/kubelab/` ([ADR 0005](../adr/0005-stack-on-k3s-with-helm.md)): `web`, `api` with `/healthz` as the readiness probe, Postgres and RabbitMQ as StatefulSets with official images on local-path volumes, and Ingress routes for `/`, `/api` and `/ws`, and a pre-install and pre-upgrade hook Job that runs `api`'s migrations (§7). Values per environment. Secrets come from the deploy, never the chart.
+- **The Helm chart** in `platform/deploy/helm/kubelab/` ([ADR 0005](../adr/0005-stack-on-k3s-with-helm.md)): `web`, `api` with `/healthz` as the readiness probe, Postgres and RabbitMQ as StatefulSets with official images on local-path volumes, and Ingress routes for `/`, `/api` and `/ws`, and an init container in `api`'s pod that runs its migrations (§7; not a hook Job, which would run before Postgres exists on a first install). The design is in [helm-chart.md](helm-chart.md). Values per environment. Secrets come from the deploy, never the chart.
 - **Secrets:** platform#44 (the parameters, now with the OAuth apps' values and the allow list) and platform#45 (the deploy reads them through GitHub OIDC). platform#45's role is written for `/kubernetes-learning/prod/*` only, so it's reworded to read `/kubernetes-learning/test/*` too, where the staging values live (ARCHITECTURE §8). platform#28 closes with them and infra#10.
 
 ### The OAuth apps (a setup task, by hand)
@@ -172,7 +172,7 @@ As the [sign-in plan](sign-in.md) §5 to §8 has it, in two issues:
 
 - **`tailscale` role** (infra#5, reworded for every host): `hetzner` and `oracle` join the tailnet. The tailnet's ACL, which infra#5 limits to SSH and the app's HTTPS, also lets `hetzner` reach `oracle`'s gRPC port and `oracle` reach `hetzner`'s AMQP port, and nothing else between them. `ufw` on `tailscale0` admits the gRPC port from `hetzner` only. AMQP sits behind a hostPort, which `ufw` doesn't see, so the ACL alone guards it (§3).
 - **`k3s` role** on `hetzner` (platform#12, moved to `infra`): k3s at a pinned version with ADR 0005 §7's flags, ServiceLB off, Traefik's 80 and 443 bound to the Tailscale address (hostPort with `hostIP`), cert-manager with Cloudflare DNS-01, the 2 GB swap file, and the `staging-stack` runner. It runs ADR 0005 §8's checks 1 and 3.
-- **The stack deploy:** each `api` or `web` image published from `main` deploys to staging on its own, through `helm upgrade --install --atomic --wait` with the image SHAs on `hetzner`'s runner. Parameter Store values become Secrets first. A smoke test of `/healthz` ends it.
+- **The stack deploy:** each `api` or `web` image published from `main` deploys to staging on its own, through `helm upgrade --install --rollback-on-failure` with the image SHAs on `hetzner`'s runner, once the new `api` image has come up in a throwaway pod. Parameter Store values become Secrets first. A smoke test of `/healthz` ends it.
 - **`envmgr`'s settings** (infra#10): its env file on `oracle`, written from Parameter Store, with the RabbitMQ credentials.
 - **Opening staging to the internet** (sign-in plan §10): the DNS record moved to the public address (DNS-only), Traefik on the public address, and `ufw` allowing 80 and 443. Last, and only after the gate below passes (§3).
 

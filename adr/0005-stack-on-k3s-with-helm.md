@@ -65,7 +65,7 @@ Labels: **DECIDED** by Filip · **OPEN** not decided.
 
 - The deploy workflow in the private deploy repo still runs on the self-hosted runner, still takes the image SHAs, and still records deployments on `api` and `web` (platform#15, platform#16).
 - Before the upgrade, it reads the stack's values from Parameter Store through GitHub OIDC (platform#45) and writes them as Kubernetes Secrets. For the stack, these Secrets replace the env files of platform#46. Ansible still writes env files for the host's own services, such as `envmgr`.
-- Then `helm upgrade --install --atomic --wait --timeout 5m` sets the image tags. `/healthz` is `api`'s readiness probe, so a rollout that never becomes ready rolls back on its own. A final request through Traefik checks the whole path.
+- Then `helm upgrade --install --rollback-on-failure` sets the image tags. `/healthz` is `api`'s readiness probe, so a rollout that never becomes ready rolls back on its own. A final request through Traefik checks the whole path. (Revised 2026-12-19, [plans/helm-chart.md](../plans/helm-chart.md): Helm 4 renamed `--atomic`, the timeout is 3 minutes, and the final request asks `api` for its sign-in methods, because Traefik doesn't route `/healthz`.)
 - `helm rollback` restores a previous release by hand.
 
 ### 7. The host (DECIDED)
