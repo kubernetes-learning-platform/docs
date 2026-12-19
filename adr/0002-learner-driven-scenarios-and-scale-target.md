@@ -116,7 +116,7 @@ Planning for more usage than the demo needs leads to better decisions. **Nothing
 
 ### 6. RabbitMQ for sandbox start and teardown only (DECIDED)
 
-Starts arrive in bursts and capacity is limited, so requests wait in a work queue. `envmgr` takes one only when it has room. A second sandbox host later is just a second consumer, with no scheduler to write. Kafka is out: this is a work queue, not an event stream.
+Starts arrive in bursts and capacity is limited, so requests wait in a work queue. `envmgr` takes one only when it has room. A second sandbox host later is one more consumer, with no scheduler to write. Kafka is out: this is a work queue, not an event stream.
 
 ```mermaid
 flowchart LR
