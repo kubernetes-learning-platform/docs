@@ -2,7 +2,7 @@
 
 How the app looks and speaks. Every screen in `web` follows this page.
 
-- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12, the sign-in states added 2026-12-19): 19 screens, a component sheet and a token sheet. Anyone with the link can open it.
+- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12, the sign-in states added and the copy reworded 2026-12-19): 19 screens, a component sheet and a token sheet. Anyone with the link can open it.
 - **Copy for tools:** [`assets/design/`](assets/design/) has the same screens as HTML and their stylesheet, [`app.css`](assets/design/app.css), so a coding agent can read exact sizes and markup. Don't edit these files. Change the design first, then copy it here again.
 - **In code:** `web/src/theme/` holds these values. `constants.ts` has the tokens and `theme.ts` turns them into the MUI theme.
 - **Precedence:** when this page and the design disagree, the design wins; fix this page. [ARCHITECTURE](ARCHITECTURE.md) and [FEATURES](FEATURES.md) decide what the app does, and the design decides how it looks.
@@ -105,7 +105,7 @@ Drawn only from cluster state (ARCHITECTURE §4.4). On a dotted background:
 - **Nodes** are lanes: name and role at the top left, status at the top right, address and pod count at the bottom. A node that isn't ready gets a heavier red outline, a tinted fill and a cross.
 - **Pods** are cards in their node's lane, with a status shape, the name in mono and the status in words. The outline repeats the state: solid when running, dashed when pending, heavier when failing, dotted with the name struck through when terminating.
 - **Ingress, Service, Deployment and ReplicaSet** are cards outside the lanes, with the kind above the name.
-- **Edges:** solid for "routes to", dashed for "manages". An edge to something that doesn't exist ends in a cross at an empty dashed outline. On each line from a Service, a shape says whether that pod is a ready endpoint, not ready, or not matched by the selector, which is written beside it.
+- **Edges:** solid for "Routes traffic to", dashed for "Manages". An edge to something that doesn't exist ends in a cross at an empty dashed outline. On each line from a Service, a shape says whether that pod is a ready endpoint, not ready, or not matched by the selector, which is written beside it.
 - **Selection** is a white outline, and opens the resource in the inspector.
 - **A status change** draws one ring around the card. A tag such as "8s ago" sits on its corner for ten seconds, and the same change is written out in the canvas's bottom left corner.
 - **An injected fault** gets a white "Fault injected" badge, never red, so it doesn't read as a second failure.
@@ -117,7 +117,7 @@ Drawn only from cluster state (ARCHITECTURE §4.4). On a dotted background:
 |---|---|---|---|
 | Sign in | `/login` | `SignIn` | Headline, one sentence, "Continue with GitHub" in white and "Continue with Google" in grey, and who can sign in, centered |
 | Sign in, refused or not finished | | `SignInNotAllowed`, `SignInFailed` | The same screen with a notice above the buttons: a red cross and what happened |
-| Sign in, name only | | `SignInName` | The name field and one button, for local development |
+| Sign in, name only | | `SignInName` | The name field with one line under it, and one button, for local development |
 | Home | `/` | `Home` | The running session on top with Resume and End session, then scenarios in Beginner, Intermediate and Advanced groups, then "Start a blank cluster" |
 | Lab | `/session/[id]` | `Main` | Toolbar, then scenario panel, canvas over terminal, and the inspector or the helper |
 | Lab, resource selected | | `LabSelected` | The inspector open on a resource, with its facts and YAML, Revert and Apply |
@@ -138,11 +138,17 @@ The `SignIn*` files only set a state on `SignIn`. The `Lab*`, `Replay` and `Idea
 
 ## 9. Wording
 
-- Say what happens, in plain words and whole sentences: "Yours starts on its own when one frees up. Keep this tab open."
-- Sentence case everywhere. No exclamation marks and no emoji.
-- Buttons say what they do: "End session", "Try again", "Watch the replay".
-- When it's our fault, say so: "This is a fault on our side, not something you did."
-- The app is called "Kubernetes Lab" on screen.
+The voice is exact, calm, plain and brief. The design's Review board has the full guide, with the old and new wording side by side.
+
+- **Exact:** name the resource, the node and the number: "Worker w2 didn’t join within the time limit".
+- **Calm:** say what happened, why, and what to do next: "Your cluster didn’t start", then "The problem is on our side. Nothing you did caused it." No exclamation marks, no emoji, no "Oops" and no blame.
+- **Plain:** everyday words around the Kubernetes terms, in whole sentences: "Your session starts automatically when a cluster is free. Keep this tab open."
+- **Brief:** a button is a verb and an object, in two to four words: "End session", "Watch replay", "Start a new session". Sentences stay under 20 words.
+- **One word per idea:** helper, driving, scenario, session, cluster. It's always the helper, never "AI" or "assistant": "This session’s helper budget is used up."
+- **The helper** speaks in the first person, in one or two short sentences, and asks before it acts: "I’ll check what the node last reported."
+- **Commands, resource names and output** appear exactly as typed or returned, in mono.
+- Sentence case everywhere. Digits for counts, such as "1 of 2 checks passed". Contractions, with a typographic apostrophe: you’re, didn’t, can’t.
+- The design has the kubelab wordmark in the top bar, where the app's name used to be in text.
 
 ## 10. Where the app differs for now
 
@@ -151,4 +157,4 @@ The `SignIn*` files only set a state on `SignIn`. The `Lab*`, `Replay` and `Idea
 | Home | Titled "Your cluster", with only the running session or "Start a blank cluster" | Scenarios exist |
 | Lab | The toolbar, one message per state and the canvas; no terminal or panels | web#20 for the terminal, later milestones for the panels |
 | Lab toolbar | The way back says "Home" instead of "Scenarios" | Scenarios exist |
-| Sign in, name only | One more line under the field, which says that the name is the account | For good: it's only for local development |
+| Top bar on sign-in and home | "Kubernetes Lab" in text instead of the kubelab wordmark | Not planned yet (OPEN) |

@@ -73,22 +73,22 @@
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;height:36px;padding:0 14px;border:0;border-radius:var(--r-ctl);background:var(--raised);color:var(--text);font-size:14px;font-weight:500;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform 120ms var(--ease)}
-.btn:hover{background:var(--hover)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:var(--hover)}}
 .btn:active{transform:scale(.97)}
 .btn-primary{background:var(--text);color:var(--bg);font-weight:600}
-.btn-primary:hover{background:#FFFFFF}
+@media (hover:hover) and (pointer:fine){.btn-primary:hover{background:#FFFFFF}}
 .btn-quiet{background:transparent;color:var(--text-2)}
-.btn-quiet:hover{background:var(--raised);color:var(--text)}
+@media (hover:hover) and (pointer:fine){.btn-quiet:hover{background:var(--raised);color:var(--text)}}
 .btn-danger{background:transparent;color:var(--err)}
-.btn-danger:hover{background:rgba(255,107,99,.12)}
+@media (hover:hover) and (pointer:fine){.btn-danger:hover{background:rgba(255,107,99,.12)}}
 .btn-helper{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.btn-helper:hover{background:rgba(90,167,255,.22)}
+@media (hover:hover) and (pointer:fine){.btn-helper:hover{background:rgba(90,167,255,.22)}}
 .btn-lg{height:48px;padding:0 20px;border-radius:12px;font-size:16px}
 .btn-sm{height:28px;padding:0 10px;border-radius:7px;font-size:13px}
 .btn-block{width:100%}
 .btn[disabled],.btn.is-disabled{background:var(--raised);color:var(--text-3);cursor:not-allowed;transform:none}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;border:0;border-radius:var(--r-ctl);background:transparent;color:var(--text-2);cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
-.ibtn:hover,.ibtn.is-on{background:var(--raised);color:var(--text)}
+.ibtn.is-on{background:var(--raised);color:var(--text)}@media (hover:hover) and (pointer:fine){.ibtn:hover{background:var(--raised);color:var(--text)}}
 .kbd{display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:5px;background:rgba(255,255,255,.14);font-family:var(--font-mono);font-size:12px;font-weight:500}
 
 /* ---------- pills, segmented control, inputs ---------- */
@@ -101,13 +101,13 @@
 
 .seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--well)}
 .seg button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--text-2);font-size:13px;font-weight:500;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
-.seg button:hover{color:var(--text)}
+@media (hover:hover) and (pointer:fine){.seg button:hover{color:var(--text)}}
 .seg .is-on{background:var(--hover);color:var(--text)}
 
 .field{display:flex;gap:8px}
 .input{flex:1 1 auto;min-width:0;height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--well);font-size:14px;color:var(--text);transition:border-color var(--dur) var(--ease)}
 .input::placeholder{color:var(--text-3);opacity:1}
-.input:hover{border-color:var(--text-3)}
+@media (hover:hover) and (pointer:fine){.input:hover{border-color:var(--text-3)}}
 .input:focus{border-color:var(--text);outline:0}
 .input[disabled]{border-color:var(--line);background:transparent;cursor:not-allowed}
 .input-lg{height:48px;padding:0 14px;border-radius:12px;font-size:17px}
@@ -118,7 +118,7 @@
 .tbar-l,.tbar-r{display:flex;align-items:center;gap:12px;flex:1 1 0;min-width:0}
 .tbar-r{justify-content:flex-end;gap:4px}
 .back{display:inline-flex;align-items:center;gap:4px;flex:none;height:32px;padding:0 8px 0 4px;border-radius:var(--r-ctl);font-size:14px;font-weight:500;color:var(--text-2);text-decoration:none;white-space:nowrap;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
-.back:hover{background:var(--raised);color:var(--text)}
+@media (hover:hover) and (pointer:fine){.back:hover{background:var(--raised);color:var(--text)}}
 .title{font-size:15px;font-weight:600}
 .status{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:13px;font-weight:500;white-space:nowrap}
 .brand{font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
@@ -139,7 +139,7 @@
 .side>.panel{flex:none;height:auto}
 .side-l>.panel{width:clamp(264px,21vw,340px)}
 .side-r>.panel{width:clamp(328px,27vw,420px)}
-.side.is-shut{width:0;opacity:0;visibility:hidden;transition:width 240ms var(--ease),margin 240ms var(--ease),opacity var(--dur) var(--ease),visibility 0s 240ms}
+.side.is-shut{width:0;opacity:0;visibility:hidden;transition:width 200ms var(--ease),margin 200ms var(--ease),opacity 150ms var(--ease),visibility 0s 200ms}
 .side-l.is-shut{margin-right:-10px}
 .side-r.is-shut{margin-left:-10px}
 .mid{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-width:0;min-height:0}
@@ -174,7 +174,7 @@
 .fl-tc{left:50%;top:12px;transform:translateX(-50%)}
 .tray{display:inline-flex;align-items:center;gap:2px;height:32px;padding:0 2px;border-radius:var(--r-card);background:var(--raised)}
 .tray .ibtn{width:28px;height:28px;border-radius:7px}
-.tray .ibtn:hover{background:var(--hover)}
+@media (hover:hover) and (pointer:fine){.tray .ibtn:hover{background:var(--hover)}}
 .toast{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 12px;border-radius:var(--r-card);background:var(--raised);font-size:13px;line-height:1;color:var(--text-2);white-space:nowrap}
 .toast b{font-weight:500;color:var(--text)}
 
@@ -247,7 +247,7 @@
 .q{display:flex;flex-direction:column;gap:6px;flex:none;padding:14px;border:1px solid var(--accent);border-radius:12px;background:var(--raised)}
 .q-title{margin-bottom:4px;font-size:17px;line-height:24px;font-weight:600}
 .q-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:6px 10px 6px 8px;border:0;border-radius:var(--r-ctl);background:rgba(255,255,255,.06);color:var(--text);font-size:14px;line-height:20px;text-align:left;cursor:pointer;transition:background var(--dur) var(--ease)}
-.q-opt:hover{background:rgba(255,255,255,.12)}
+@media (hover:hover) and (pointer:fine){.q-opt:hover{background:rgba(255,255,255,.12)}}
 .q-key{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:5px;background:var(--well);font-family:var(--font-mono);font-size:12px;color:var(--text-2)}
 .budget{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-3)}
 
@@ -279,7 +279,7 @@
 .group{border-radius:var(--r-panel);background:var(--surface);overflow:hidden}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:16px 16px 16px 20px;color:inherit;text-decoration:none;transition:background var(--dur) var(--ease)}
 .row+.row{border-top:1px solid var(--line)}
-a.row:hover{background:var(--raised)}
+@media (hover:hover) and (pointer:fine){a.row:hover{background:var(--raised)}}
 .row-main{flex:1 1 300px;min-width:0}
 .row-col{display:flex;align-items:center;gap:8px;flex:0 0 132px;font-size:13px;color:var(--text-2);white-space:nowrap}
 
@@ -296,9 +296,9 @@ a.row:hover{background:var(--raised)}
 .stack{display:flex;flex-direction:column;gap:28px}
 .hint+.hint{margin-top:8px}
 button.card{appearance:none;text-align:left;cursor:pointer;transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
-button.card:hover{background:var(--hover)}
+@media (hover:hover) and (pointer:fine){button.card:hover{background:var(--hover)}}
 button.node{appearance:none;padding:0;cursor:pointer;transition:border-color var(--dur) var(--ease)}
-button.node:hover{border-color:var(--line-strong)}
+@media (hover:hover) and (pointer:fine){button.node:hover{border-color:var(--line-strong)}}
 .node.sel{border-color:var(--text)}
 .zoomable{transition:transform 220ms var(--ease)}
 .e-off{stroke-dasharray:2 6}
@@ -319,7 +319,7 @@ button.node:hover{border-color:var(--line-strong)}
 .fact span:first-child{flex:none;color:var(--text-2)}
 .fact span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono);font-size:12px}
 .y-fix{appearance:none;padding:0 2px;border:0;border-radius:3px;background:rgba(255,255,255,.2);color:var(--text);font:inherit;font-weight:500;cursor:text}
-.y-fix:hover{background:rgba(255,255,255,.3)}
+@media (hover:hover) and (pointer:fine){.y-fix:hover{background:rgba(255,255,255,.3)}}
 .ln-in{display:flex;gap:1ch}
 .t-in{flex:1 1 auto;min-width:0;padding:0;border:0;background:transparent;font:inherit;color:inherit}
 .ui .t-in:focus-visible{outline:0}
@@ -342,7 +342,8 @@ button.node:hover{border-color:var(--line-strong)}
   .tl{height:auto;flex-wrap:wrap;padding:12px 16px}
 }
 @media (prefers-reduced-motion:reduce){
-  .ui *{animation:none !important;transition:none !important}
+  .ui *{animation:none !important;transition-property:opacity,background-color,color,border-color !important;transition-duration:120ms !important}
+  .ui *:active{transform:none !important}
 }
 
 /* ---------- ideas: previews of docs/plans/frontend-ideas.md, not planned ---------- */
@@ -398,3 +399,16 @@ button.cs:hover{background:var(--hover)}
 .d-hi{background:rgba(255,255,255,.08)}
 .lbl-on{border-radius:4px;background:var(--hover);color:var(--text)}
 @media (max-width:900px){.lesson-side,.lesson-side>.panel{width:auto}}
+
+/* Design review Dec 19: press feedback on every pressable element, larger targets on touch, a 2px focus ring on fields */
+.back,button.cs{transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform 120ms var(--ease)}
+.back:active,button.cs:active{transform:scale(.97)}
+a.row:active,button.card:active{background:var(--hover)}
+.ui .input:focus-visible{border-color:var(--text);box-shadow:0 0 0 1px var(--text)}
+@media (pointer:coarse){
+  .ibtn{width:44px;height:44px}
+  .btn{min-height:44px}
+  .seg button{height:40px}
+  .q-opt{min-height:44px}
+  .back{height:44px}
+}
