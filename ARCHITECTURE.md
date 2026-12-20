@@ -691,7 +691,7 @@ The core works and can be demonstrated before any LLM work, because the product 
 12. **Checks run real commands in every sandbox.** They run every few seconds, so each one must stay cheap.
 13. **Scenario reset only covers the scenario's namespaces.** Scenarios must keep their resources inside them. Anything else needs **Start over**.
 14. **Sysbox nodes with systemd, sshd and k3s are untried here.** Check them first, with the node image on the staging sandbox host (sandbox#12), before anything depends on them.
-15. **Name-only sign-in is not protection.** Anyone on the tailnet who types a learner's name gets that account: its sessions, progress and event log. The socket's owner check only compares cookies, so it doesn't change this. Accepted for the demo, because only tailnet devices can reach the app (§11). Graders who pick the same name share one account, so give each a distinct name.
+15. **The app is public, so everything before sign-in is exposed.** Anyone on the internet reaches the login page, `web`'s static files, the provider callbacks and `api`'s auth endpoints. Everything else answers 401 without the cookie, only listed verified emails get an account, the sign-in routes allow 30 requests a minute per address, and Dependabot keeps the packages current. If a sign-in check fails, `infra`'s `k3s_app_public: false` puts the site back on the Tailscale address until it's fixed.
 
 ---
 
