@@ -39,7 +39,7 @@ The Milestone 2 plan has a hook Job that Helm runs before an install or upgrade.
 | **Stop the old one, then start the new one** (chosen) | Never two at once. The lab already handles it: it shows "Reconnecting" and carries on. | The app is down for about 10 seconds on each deploy (measured on the Mac). If the new version is broken, it stays down until the rollback, at most 3 minutes (§5). |
 | Start the new one first | No gap | Two instances for a moment, both holding the same sessions and both reading the result queue |
 
-Two instances would clash: both number a session's events from memory, `envmgr` allows one connection per sandbox and drops the older one, and both would read the result queue. A learner's connection drops on a deploy either way, because it belongs to the instance that stops. To catch a broken version before it takes the app down, the deploy first starts the new image in a throwaway pod (§5).
+Two instances would clash: both number a session's events from memory, `envmgr` allows one connection per sandbox and drops the older one, and both would read the result queue. A learner's connection drops on a deploy either way, because it belongs to the instance that stops. To catch a broken version before it takes the app down, Helm first runs the new image's `migrate` next to the old `api` (§5).
 
 `web` has no state, so its new pod starts before the old one stops.
 
@@ -111,7 +111,7 @@ helm upgrade --install kubelab <chart> --namespace kubelab \
 
 - **Helm 4** (4.3.3 today). It renamed ADR 0005's `--atomic` to `--rollback-on-failure`, which also waits for everything to be ready.
 - **Both tags are passed every time.** A deploy of `api` alone reads the running `web` tag first. Relying on Helm to remember old values would hide new defaults from the chart.
-- **Before the upgrade, the deploy tries the new `api` image** in a throwaway pod with the real settings, and stops there if it doesn't come up (infra#15). The running `api` isn't touched until then.
+- **On an upgrade, Helm first runs the new `api` image with `migrate`,** in a Job with the real settings, while the old `api` still serves. If the image doesn't start, a setting is missing or a migration fails, the deploy stops there and nothing restarts. (Revised 2026-12-20: it was a throwaway pod that started the whole `api`. Two of those would clash, as §2 says, and `migrate` finds the same problems.)
 - **The smoke test** asks for `https://<host>/api/auth/methods` and `/login`, and keeps trying for a while: traffic reached the new `api` up to 3.4 seconds after Helm said it was done. `/healthz` can't be used from outside: Traefik doesn't route it to `api`, so `web` answers 404.
 - **A rollback doesn't undo a migration.** The old `api` then runs on the new database. So a migration may add things freely, but removing or renaming something waits for a later release, when no version still uses it.
 
@@ -135,7 +135,7 @@ helm upgrade --install kubelab <chart> --namespace kubelab \
 ## 7. What this needs from others
 
 - **api#21 (Angela):** the init container runs the normal `api` image with one argument, `migrate`. It applies the migrations and exits: 0 when done or when there was nothing to do, anything else on failure. A mode of the same image, rather than a separate program, means nothing extra to build or keep in step.
-- **infra#15 (Filip):** adds the three triggers from §5, creates the Secrets, installs Helm 4 on the runner and gives it access to the cluster, tries the new `api` image first, and runs the smoke test.
+- **infra#15 (Filip):** adds the three triggers from §5, creates the Secrets, installs Helm 4 on `hetzner`, with one script the runner may run as root, and runs the smoke test.
 
 The chart was written and tried on the Mac on 2026-12-19, with a stand-in for that one step. The results are in `platform`'s README.
 
