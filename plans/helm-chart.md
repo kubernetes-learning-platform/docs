@@ -36,7 +36,7 @@ The Milestone 2 plan has a hook Job that Helm runs before an install or upgrade.
 
 | Option | For | Against |
 |---|---|---|
-| **Stop the old one, then start the new one** (chosen) | Never two at once. The lab already handles it: it shows "Reconnecting" and carries on. | The app is down for a few seconds on each deploy. If the new version is broken, it stays down until the rollback, at most 3 minutes (§5). |
+| **Stop the old one, then start the new one** (chosen) | Never two at once. The lab already handles it: it shows "Reconnecting" and carries on. | The app is down for about 10 seconds on each deploy (measured on the Mac). If the new version is broken, it stays down until the rollback, at most 3 minutes (§5). |
 | Start the new one first | No gap | Two instances for a moment, both holding the same sessions and both reading the result queue |
 
 Two instances would clash: both number a session's events from memory, `envmgr` allows one connection per sandbox and drops the older one, and both would read the result queue. A learner's connection drops on a deploy either way, because it belongs to the instance that stops. To catch a broken version before it takes the app down, the deploy first starts the new image in a throwaway pod (§5).
@@ -89,6 +89,20 @@ The chart sets `Proxy__TrustedNetworks` to `10.42.0.1/32` itself. That's the one
 
 ## 5. Deploying and rolling back
 
+**What starts a deploy** (DECIDED 2026-12-20). It works like the sandbox's: the repo that changed tells `infra`, and `infra`'s workflow runs on `hetzner`'s runner. Nobody has to start it.
+
+| Merge to | Applied |
+|---|---|
+| `api` or `web`, once its image is published | The chart from `platform`'s `main`, with the new image and the other one as it runs now |
+| `platform`, when the chart changed | The new chart, with both images as they run now |
+| `infra`, when the values file changed | The chart from `platform`'s `main` with the new values, and both images as they run now |
+
+- **The chart on `main` is what runs,** unless a deploy failed, which shows as a failed run in `infra`. `platform` is public, so the workflow downloads the chart without an extra token. Keeping a fixed chart commit in `infra` was the other option. It was dropped because `platform` would then show a chart that isn't running.
+- **A new required value goes into `infra` first,** then the chart that needs it is merged. The other way round, Helm refuses before it changes anything and the app keeps running, but every deploy fails until the value is there.
+- **No file says which images run.** The cluster does: `helm get values kubelab --namespace kubelab`.
+- **Deploys wait for each other** in one concurrency group with `queue: max`. By default GitHub keeps only one waiting run and cancels the rest, so merging `api` and then `web` during a deploy would lose `api`'s.
+- **The first deploy is started by hand** with both SHAs, because nothing runs yet. The same button puts back an older version.
+
 ```
 helm upgrade --install kubelab <chart> --namespace kubelab \
   --values <infra's file> --set api.tag=<SHA> --set web.tag=<SHA> \
@@ -98,7 +112,7 @@ helm upgrade --install kubelab <chart> --namespace kubelab \
 - **Helm 4** (4.3.3 today). It renamed ADR 0005's `--atomic` to `--rollback-on-failure`, which also waits for everything to be ready.
 - **Both tags are passed every time.** A deploy of `api` alone reads the running `web` tag first. Relying on Helm to remember old values would hide new defaults from the chart.
 - **Before the upgrade, the deploy tries the new `api` image** in a throwaway pod with the real settings, and stops there if it doesn't come up (infra#15). The running `api` isn't touched until then.
-- **The smoke test** asks for `https://<host>/api/auth/methods` and `/login`. `/healthz` can't be used from outside: Traefik doesn't route it to `api`, so `web` answers 404.
+- **The smoke test** asks for `https://<host>/api/auth/methods` and `/login`, and keeps trying for a while: traffic reached the new `api` up to 3.4 seconds after Helm said it was done. `/healthz` can't be used from outside: Traefik doesn't route it to `api`, so `web` answers 404.
 - **A rollback doesn't undo a migration.** The old `api` then runs on the new database. So a migration may add things freely, but removing or renaming something waits for a later release, when no version still uses it.
 
 ## 6. Limits and safety
@@ -121,9 +135,9 @@ helm upgrade --install kubelab <chart> --namespace kubelab \
 ## 7. What this needs from others
 
 - **api#21 (Angela):** the init container runs the normal `api` image with one argument, `migrate`. It applies the migrations and exits: 0 when done or when there was nothing to do, anything else on failure. A mode of the same image, rather than a separate program, means nothing extra to build or keep in step.
-- **infra#15 (Filip):** creates the Secrets, installs Helm 4 on the runner and gives it access to the cluster, tries the new `api` image first, and runs the smoke test.
+- **infra#15 (Filip):** adds the three triggers from §5, creates the Secrets, installs Helm 4 on the runner and gives it access to the cluster, tries the new `api` image first, and runs the smoke test.
 
-The chart can be written and tried before api#21, with a stand-in for that one step.
+The chart was written and tried on the Mac on 2026-12-19, with a stand-in for that one step. The results are in `platform`'s README.
 
 ## 8. Done when
 
