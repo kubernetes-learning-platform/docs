@@ -441,7 +441,7 @@ contracts/
 ├── ts/
 │   ├── package.json               # @kubernetes-learning-platform/contracts
 │   └── src/gen/                   # generated, not committed
-└── .github/workflows/ci.yml       # → platform/proto-ci.yml
+└── .github/workflows/            # ci.yml → platform's proto-ci action; pr.yml
 ```
 
 ### `sandbox`
@@ -567,19 +567,22 @@ web/
 ### `platform`
 ```
 platform/
-├── .github/workflows/                             # all `on: workflow_call`
-│   ├── pr-title.yml           # Conventional Commit PR titles; also runs on platform's own PRs
-│   ├── copilot-review.yml     # one Copilot review per PR; also runs on platform's own PRs
-│   ├── pr-assign.yml          # assigns each PR to its author; also runs on platform's own PRs
-│   ├── dotnet-ci.yml          # lint copies, format check, build, tests
-│   ├── node-ci.yml            # lint copies, biome ci, build, typecheck, tests
-│   ├── proto-ci.yml           # lint copies, buf lint/format/breaking, generate, both packages; publish (contracts#2)
+├── .github/actions/                               # composite actions every repo's ci.yml and pr.yml use
+│   ├── pr-title/              # Conventional Commit PR titles
+│   ├── copilot-review/        # one Copilot review per feat PR
+│   ├── pr-assign/             # assigns each PR to its author
+│   ├── dotnet-ci/             # lint copies, format check, build, tests
+│   ├── node-ci/               # lint copies, biome ci, build, typecheck, tests
+│   ├── proto-ci/              # lint copies, buf lint/format/breaking, generate, both packages
+│   └── update-branch/         # the update bot's commit step
+├── .github/workflows/                             # `on: workflow_call`, except ci.yml and pr.yml for platform's own PRs
+│   ├── ci.yml, pr.yml         # platform's own PRs: actionlint, shellcheck, sync.sh --check, the chart; the PR checks
+│   ├── proto-release.yml      # publishes contracts' packages and tag
 │   ├── contracts-bump.yml     # sets a new contracts version, builds, tests, pushes to main or opens a PR
 │   ├── lint-sync.yml          # syncs the lint copies after a lint/ change, builds, tests, pushes to main or opens a PR
 │   ├── container-publish.yml  # buildx → GHCR, multi-arch (sha + semver tags)
 │   ├── release-version.yml    # picks the next version from the commit subject; used by proto-release and sandbox-release
 │   ├── sandbox-release.yml    # harness (Native AOT), envmgr and sbx for linux-x64 + linux-arm64 → GitHub Release; SandboxClient → GitHub Packages
-│   ├── platform-check.yml     # platform's own PRs: actionlint, shellcheck, sync.sh --check
 │   └── sandbox-template.yml   # Packer → qcow2 sandbox template; self-hosted runner, started from `infra`
 ├── lint/
 │   ├── .editorconfig
@@ -614,7 +617,7 @@ infra/
   <img src="assets/diagrams/platform-light.svg" width="100%" alt="Which reusable workflow ships what, and which machine it ends up on.">
 </picture>
 
-- **Reusable workflows** live in `platform/.github/workflows`. Each repo's `ci.yml` is a short `uses: kubernetes-learning-platform/platform/.github/workflows/dotnet-ci.yml@main`. `platform` is public, so every repo can call them.
+- **Shared checks** live in `platform/.github/actions` as composite actions, and releases, images, deploys and the update bot in `platform/.github/workflows` as reusable workflows. Each repo's `ci.yml` ("CI") and `pr.yml` ("PR") have short jobs that use the actions at `@main`, so a check reads `CI / .NET` or `PR / Title`. File names and job ids are kebab-case, and every `name:` is sentence case. `platform` is public, so every repo can use them.
 - **Lint** (CALL): C# uses `.editorconfig` + `dotnet format --verify-no-changes` + `TreatWarningsAsErrors` + `AnalysisLevel=latest-recommended`. TS uses **Biome** for linting and formatting, checked in CI with `biome ci`, plus `tsc --noEmit`. Biome replaces ESLint (DECIDED by Filip) and Prettier (CALL, since Biome formats too). Proto uses `buf lint`. Canonical copies live in `platform/lint/`. Each repo commits its own copies, made by `lint/sync.sh`, which records the `platform` commit and the flags in the repo's `.lint-sync`. The reusable CI compares the copies against `platform` at that commit, so a hand edit fails but a newer `platform` change doesn't block the repo (platform#4). After a change to `lint/` merges, the update bot syncs the code repos (below). `docs` isn't synced and keeps its own `.editorconfig`.
 - **Architectures** (CALL): `envmgr`, the harness and `sbx` publish for **linux-x64 and linux-arm64**, and the node image and scenario images are multi-arch. The `api` and `web` images are multi-arch too. The qcow2 sandbox template is x64-only, for the course VM.
 - **Releases:** every merge to `main` in `api` or `web` publishes an image to GHCR, tagged with the commit SHA (platform#19). Every `feat` or `fix` merge to `sandbox` `main` publishes a release, versioned from the PR title like `contracts`: the `envmgr`, harness and `sbx` binaries and the `SandboxClient` package (DECIDED 2026-11-19, platform#20). `sandbox-template.yml` then builds a new sandbox template with the matching harness baked in. `contracts` publishes on every schema merge (§5). Nothing pulls from the internet at runtime (DECIDED).

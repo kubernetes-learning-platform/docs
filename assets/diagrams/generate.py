@@ -511,7 +511,7 @@ def repos():
     d.node("sandbox", 30, 18, 15, 9, "sandbox", ["envmgr · harness", "SandboxClient"], "own")
     d.node("api", 56, 18, 15, 9, "api", ["backend", "scenarios + helper"], "own")
     d.node("web", 81, 18, 15, 9, "web", ["Next.js", "frontend"], "own")
-    d.node("platform", 4, 37, 92, 7, "platform", "reusable CI workflows · lint configs · VM install script · deploy files", "ext")
+    d.node("platform", 4, 37, 92, 7, "platform", "shared CI checks and workflows · lint configs · deploy files", "ext")
     d.edge("contracts.R", "sandbox.L", "NuGet")
     d.edge("sandbox.R", "api.L", "SandboxClient")
     d.edge("contracts.T+2", "api.T", "NuGet", via=[(37, 12)], lp=(37, 12))
