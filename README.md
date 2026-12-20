@@ -169,10 +169,10 @@ The `scenarios` repo comes once the whole flow works end to end. Until then, the
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/repos-dark.svg">
-  <img src="assets/diagrams/repos-light.svg" width="100%" alt="The five code repositories. contracts publishes a NuGet and an npm package. sandbox and api install the NuGet package, web installs the npm package, and api also installs SandboxClient from sandbox. Every repo calls the CI workflows in platform.">
+  <img src="assets/diagrams/repos-light.svg" width="100%" alt="The five code repositories. contracts publishes a NuGet and an npm package. sandbox and api install the NuGet package, web installs the npm package, and api also installs SandboxClient from sandbox. Every repo uses the CI checks in platform.">
 </picture>
 
-An arrow means "installs a package from". `contracts` defines every message the programs send each other, and publishes them as a NuGet package for the .NET repos and an npm package for `web`. Every merge that changes the schema publishes a release, and a bot moves `sandbox`, `api` and `web` to it. `api` also installs `SandboxClient` from `sandbox`. Each repo's CI calls reusable workflows in `platform`.
+An arrow means "installs a package from". `contracts` defines every message the programs send each other, and publishes them as a NuGet package for the .NET repos and an npm package for `web`. Every merge that changes the schema publishes a release, and a bot moves `sandbox`, `api` and `web` to it. `api` also installs `SandboxClient` from `sandbox`. Each repo's CI uses shared checks in `platform`.
 
 ---
 
@@ -213,7 +213,8 @@ kubernetes-learning/                          # local workspace
 │       ├── state/                            # topology / view / scenario / session state
 │       └── theme/                            # the design's tokens and the MUI theme
 ├── platform/
-│   ├── .github/workflows/                    # reusable: dotnet-ci, node-ci, proto-ci, contracts-bump, lint-sync, container-publish, release-version, sandbox-release, sandbox-template, pr-title, copilot-review
+│   ├── .github/actions/                      # shared checks: dotnet-ci, node-ci, proto-ci, pr-title, pr-assign, copilot-review
+│   ├── .github/workflows/                    # reusable: contracts-bump, lint-sync, container-publish, release-version, proto-release, sandbox-release, sandbox-template
 │   ├── lint/                                 # canonical .editorconfig, analyzers, biome.json, sync.sh
 │   ├── scripts/                              # labels.json and sync-labels.sh: every repo's labels
 │   └── dev/                                  # local dev Compose: Postgres, RabbitMQ and Caddy, one origin on localhost:8080
