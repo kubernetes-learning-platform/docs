@@ -148,7 +148,7 @@ The voice is exact, calm, plain and brief. The design's Review board has the ful
 - **The helper** speaks in the first person, in one or two short sentences, and asks before it acts: "I’ll check what the node last reported."
 - **Commands, resource names and output** appear exactly as typed or returned, in mono.
 - Sentence case everywhere. Digits for counts, such as "1 of 2 checks passed". Contractions, with a typographic apostrophe: you’re, didn’t, can’t.
-- The design has the kubelab wordmark in the top bar, where the app's name used to be in text.
+- The top bar shows the kubelab wordmark where the app's name used to be in text (DECIDED 2026-12-20): `kubelab-wordmark.svg` from the kubelab brand v2 files, in `web`'s `public/`.
 
 ## 10. Where the app differs for now
 
@@ -157,4 +157,3 @@ The voice is exact, calm, plain and brief. The design's Review board has the ful
 | Home | Titled "Your cluster", with only the running session or "Start a blank cluster" | Scenarios exist |
 | Lab | The toolbar, one message per state and the canvas; no terminal or panels | web#20 for the terminal, later milestones for the panels |
 | Lab toolbar | The way back says "Home" instead of "Scenarios" | Scenarios exist |
-| Top bar on sign-in and home | "Kubernetes Lab" in text instead of the kubelab wordmark | Not planned yet (OPEN) |
