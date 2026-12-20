@@ -41,7 +41,7 @@ The Milestone 2 plan has a hook Job that Helm runs before an install or upgrade.
 
 Two instances would clash: both number a session's events from memory, `envmgr` allows one connection per sandbox and drops the older one, and both would read the result queue. A learner's connection drops on a deploy either way, because it belongs to the instance that stops. To catch a broken version before it takes the app down, Helm first runs the new image's `migrate` next to the old `api` (§5).
 
-`web` has no state, so its new pod starts before the old one stops.
+`web` has no state, so its new pod starts before the old one stops. The old one keeps answering for 5 more seconds, because Traefik needs about 2 to switch. Without that, a deploy of `web` dropped requests for about 2.5 seconds (measured on `hetzner`, 2026-12-20).
 
 ### C. Where the chart is tried before `hetzner`
 
