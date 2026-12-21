@@ -4,7 +4,7 @@
 - **Changes:** the agent-driven product shape, the control model and the lesson design in [ARCHITECTURE](../ARCHITECTURE.md) and [FEATURES](../FEATURES.md). It also overrides [PROJECT-BRIEF](../PROJECT-BRIEF.md) §11's rejection of a job queue, **for sandbox provisioning only**.
 - **Builds on:** [ADR 0001](0001-hosting-and-harness-transport.md). The isolated sandbox bridge doesn't change.
 - **Changed by:** [ADR 0003](0003-course-vm-hosting.md), 2026-11-14. The machine details below (the Hetzner box, the home PC, the mesh, RabbitMQ on `10.66.0.1`) are replaced by one course-provided VM reached over Tailscale. The demo runs on the VM, shown from Filip's laptop. Everything else here holds.
-- **Revised:** 2026-11-19, §4's scenario format, to match contracts `v0.1` ([schema plan](../plans/schema-v0.1.md)): checks gain a `title` and an optional `subject`, steps gain `optional`, and scenarios gain `summary` and `prerequisites`.
+- **Revised:** 2026-11-19, §4's scenario format, to match contracts `v0.1` ([schema plan](../plans/schema-v0.1.md)): checks gain a `title` and an optional `subject`, steps gain `optional`, and scenarios gain `summary` and `prerequisites`. **Revised:** 2026-12-17, the warm pool in §5 and §6 is dropped (DECIDED by Filip, [Milestone 2 plan](../plans/milestone-2.md)): every start creates a new sandbox, and `WarmPool__Size` no longer exists.
 
 Labels: **DECIDED** by Filip · **CALL** chosen while writing this, change freely · **OPEN** not decided.
 

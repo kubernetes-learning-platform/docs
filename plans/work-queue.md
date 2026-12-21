@@ -59,7 +59,7 @@ A consumer has 30 minutes to ack, RabbitMQ's default, before the message goes ba
 
 ## 4. `envmgr`
 
-- **Prefetch 1** on `sandbox.provision`. At `Sandbox__MaxConcurrent` it cancels that consumer, and starts it again when a sandbox is destroyed.
+- **One start at a time** from `sandbox.provision`, with prefetch 1. It consumes only while it has room, and cancels that consumer after each message, until the message is answered. At `Sandbox__MaxConcurrent` it waits until a sandbox is destroyed.
 - **A create that fails** is an answer, not a retry: it publishes `ProvisionResult.failed` and acks.
 - **A repeated start** (the same `request_id`) publishes the same result again while that sandbox exists, instead of making a second one.
 - **A teardown for a sandbox it doesn't have** is already done, so it acks. This assumes one sandbox host. A second one would need a teardown queue per host.
@@ -80,7 +80,7 @@ A consumer has 30 minutes to ack, RabbitMQ's default, before the message goes ba
 
 ## 6. When RabbitMQ is down
 
-- **`RabbitMQ.Client` reconnects after a drop, but not if the first connection fails.** Both programs need their own retry loop for that, with a pause between tries.
+- **`RabbitMQ.Client` reconnects after a drop, but not if the first connection fails.** Both programs need their own retry loop for that, with a pause between tries. `envmgr` uses its own loop for every drop, which also covers a channel the broker closed.
 - **`api` still starts,** and answers a new session with `UNAVAILABLE` ("try again") until it's connected.
 - **`envmgr` still starts,** keeps its sandboxes running and keeps serving gRPC.
 

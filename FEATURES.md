@@ -10,7 +10,7 @@ Every feature of the platform: first **what the user sees**, then **how it works
 **What you see:** click "Start", and seconds later you have a working Kubernetes cluster with nodes `cp`, `w1`, `w2`. You start with a scenario or a blank cluster, and you have full `kubectl` freedom either way.
 
 **How it works:**
-- Sandboxes run on one **course-provided VM**. **envmgr**, a daemon on that VM, keeps 1–2 **sandboxes** pre-booted (the "warm pool"). Each sandbox is a small VM of its own, a linked clone of one template, so making a new one takes seconds. If the course VM can't run nested VMs, sandboxes are containers instead.
+- Sandboxes run on one **course-provided VM**. **envmgr**, a daemon on that VM, creates a **sandbox** when you start a session and destroys it when you're done. Each one is a small VM of its own, a linked clone of one template. If the course VM can't run nested VMs, sandboxes are containers instead.
 - Inside each sandbox, the three nodes are small machines: Sysbox system containers running systemd, sshd and **k3s** (lightweight Kubernetes). They start in seconds, and `ssh w2`, `systemctl` and `journalctl` work as they do on real servers.
 - The sandbox VM itself is your workstation, where your shell and the harness run, so breaking a node never cuts you off ([ADR 0004](adr/0004-node-machines-in-the-sandbox.md)).
 - Every image the cluster needs is baked into the sandbox template. Nothing is downloaded when a session starts.

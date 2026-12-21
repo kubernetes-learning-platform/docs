@@ -84,7 +84,7 @@ The demo laptop, the team and the graders use the app from devices in the tailne
 1. The browser asks for a session, and `api` creates it as `queued`.
 2. `api` publishes a start request to the work queue.
 3. `envmgr` takes the request when it has room. Until then the request stays queued, and the learner sees their place in line.
-4. `envmgr` assigns a sandbox from the warm pool, or creates a new one from the template.
+4. `envmgr` creates a sandbox.
 5. `envmgr` publishes the result: the sandbox ID and its own address.
 6. `api` opens a direct gRPC stream to `envmgr` for the session. The queue isn't used after this point.
 7. The harness sends a full snapshot of the cluster.
@@ -189,7 +189,7 @@ kubernetes-learning/                          # local workspace
 │   └── ts/                                   # → @kubernetes-learning-platform/contracts (npm)
 ├── sandbox/
 │   ├── src/
-│   │   ├── KubernetesLearning.EnvManager/    # VM lifecycle, warm pool, gRPC service, harness relay
+│   │   ├── KubernetesLearning.EnvManager/    # sandbox lifecycle, work queue, gRPC service, harness relay
 │   │   ├── KubernetesLearning.Harness/       # exec, PTY, files, faults, watchers, topology, traffic probe
 │   │   ├── KubernetesLearning.SandboxClient/ # → NuGet, used by api (+ a fake sandbox for dev)
 │   │   └── KubernetesLearning.Sbx/           # dev CLI: create | exec | watch | destroy

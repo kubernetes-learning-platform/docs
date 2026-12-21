@@ -2,6 +2,7 @@
 
 - **Status:** Accepted · 2026-11-19 · **DECIDED** by Filip: the node machines, the workstation, the learner's rights, and the fallback without KVM. Which path the course VM runs stays **OPEN** until platform#6. **Revised** the same day: §5 now tests real sandboxes on a Hetzner test VM through the Sysbox provider, instead of Lima on the Mac (CALL).
 - **Changed by:** [ADR 0006](0006-staging-and-infra-as-code.md), 2026-11-21. §5's Hetzner test VM becomes two staging hosts: real sandboxes run on `home-sbx`, a nested VM with KVM on the home Proxmox server, through the Sysbox path now and the QEMU path later, and Hetzner holds the staging stack. **Revised** in ADR 0006 §6, 2026-12-08: the Sysbox path runs on `oracle`, an arm64 Oracle Cloud VM, and `home-sbx` keeps only the QEMU path.
+- **Revised:** 2026-12-21, §3: the harness starts the learner's shell through one sudoers rule ([Milestone 2 plan](../plans/milestone-2.md), DECIDED by Filip).
 - **Changes:** the k3d cluster inside each sandbox ([ADR 0002](0002-learner-driven-scenarios-and-scale-target.md), [ARCHITECTURE §4.2–4.3](../ARCHITECTURE.md#42-envmgr--net-10-self-contained-daemon-on-the-course-vm--filip), [FEATURES §1](../FEATURES.md#1-your-own-real-cluster-in-one-click)), and the no-KVM column of [ADR 0003 §3](0003-course-vm-hosting.md#3-the-sandbox-type-depends-on-kvm-open-until-checked) with its build order in §4. The KVM column of ADR 0003 §3 still holds: one QEMU/libvirt VM per session. The Docker provider of [ADR 0001](0001-hosting-and-harness-transport.md) is dropped.
 - **Builds on:** contracts `v0.1`, which already models nodes as machines (`Target`, `StopNode`, `StopService`), from the [schema plan](../plans/schema-v0.1.md).
 
@@ -39,7 +40,7 @@ Labels: **DECIDED** by Filip · **CALL** chosen while writing this, change freel
 | Who | Rights |
 |---|---|
 | **The learner** | A normal user on the VM, with **no sudo** and **not in the `docker` group**. Root only inside the nodes, through ssh and sudo there. Docker access on the VM would make them root on it and undo the user namespaces. |
-| **The harness** | Its own user. The token file `/etc/kubernetes-learning/harness.env` is owned by that user and readable only by it (`0600`), so the learner can't stop the harness or read the token. The harness needs Docker access on the VM to watch and stop node containers (CALL). |
+| **The harness** | Its own user. The token file `/etc/kubernetes-learning/harness.env` is owned by that user and readable only by it (`0600`), so the learner can't stop the harness or read the token. It may run one thing through `sudo`: the learner's login shell, as `learner`, which is how the terminal opens. The rule names that one command and gives no root (sandbox#29). The harness needs Docker access on the VM to watch and stop node containers (CALL). |
 | **A node** | Root inside a node is an unprivileged user on the VM, because of Sysbox's user namespaces. |
 
 - **Limits:** memory and CPU caps on the node containers and on the learner's processes, including a process limit, so a fork bomb or a full disk takes down only that session's VM (CALL: through a systemd slice for the learner and Docker limits for the nodes).

@@ -145,7 +145,7 @@ The sandbox type depends on whether the VM supports nested virtualization (**OPE
 | Area | Decision |
 |---|---|
 | **Machines** | Two roles, the **stack** and the **sandbox host**, connected by configured addresses. Today both are the course VM. Nothing may assume they're the same machine, or that there's only one sandbox host. |
-| **Capacity** | A hard cap per host, `Sandbox__MaxConcurrent`, set from that host's RAM. It counts every running sandbox, warm ones included. Over the cap, a session waits: `SessionStatus{queued, position}`. `WarmPool__Size` stays a setting and can be raised ahead of busy periods. |
+| **Capacity** | A hard cap per host, `Sandbox__MaxConcurrent`, set from that host's RAM. It counts every sandbox until it's destroyed. Over the cap, a session waits: `SessionStatus{queued, position}`. There is no warm pool ([Milestone 2 plan](plans/milestone-2.md)): every start is a cold one, and the starting screen shows its stages. |
 | **RAM** | The real limit. 4 GB per sandbox is an estimate: 30 would need about 120 GB before any sharing between identical clones. Measure real usage on the VM (platform#17), including KSM memory sharing between clones. |
 | **`api`** | One instance. 30 sessions should fit, and the load test confirms it. |
 | **Event log** | Persist-then-broadcast stays. Terminal output is batched (about 50 ms) before it's written, so typing doesn't mean one database row per chunk. |
@@ -252,7 +252,7 @@ No REST controllers. **One gRPC service** on a host address only the stack can r
 
 | gRPC `EnvironmentManagerService` | Purpose |
 |---|---|
-| `CreateSandbox` | Takes a sandbox from the warm pool (or clones one from the template). Returns sandbox id + status. Used by the `sbx` dev CLI; in Real mode, `api` starts sandboxes through the work queue (CALL). |
+| `CreateSandbox` | Creates a sandbox. Returns sandbox id + status. Used by the `sbx` dev CLI; in Real mode, `api` starts sandboxes through the work queue (CALL). |
 | `DestroySandbox` | Stops and deletes the sandbox, and frees its IP lease and token. Used by the `sbx` dev CLI; in Real mode, `api` uses the work queue (CALL). |
 | `GetSandbox` / `ListSandboxes` | Status. `ListSandboxes` is for debugging and demo (CALL). |
 | `WatchSandbox` | Stream: `booting → cluster_ready → failed / destroyed`. |
@@ -264,13 +264,13 @@ No REST controllers. **One gRPC service** on a host address only the stack can r
 - Process provider (tests and quick local runs): the harness is a child process with its settings in env vars.
 
 **Work queue** (DECIDED, details CALL, [ADR 0002 §6](adr/0002-learner-driven-scenarios-and-scale-target.md#6-rabbitmq-for-sandbox-start-and-teardown-only-decided); the queue names and settings are in [plans/work-queue.md](plans/work-queue.md)):
-- `envmgr` consumes `ProvisionRequest` and `TeardownRequest` with manual acks. It takes a warm sandbox or clones one, and pauses its consumer when no warm sandbox is free and it's at `Sandbox__MaxConcurrent`.
+- `envmgr` consumes `ProvisionRequest` and `TeardownRequest` with manual acks. It takes one start at a time, only while it has fewer than `Sandbox__MaxConcurrent` sandboxes, and takes teardowns always.
 - Redeliveries happen, so it records `requestId` with the sandbox and handles repeats idempotently.
 - It publishes `ProvisionResult{requestId, sandboxId, host}`, then acks. `host` is its own gRPC address.
 - After repeated failures (the queue's delivery limit), a request dead-letters and `api` marks the session failed.
 - Queues are quorum queues with one member, for the delivery limit and dead-lettering. One node gives no fault tolerance, which is accepted.
-- A second sandbox host later is one more consumer, with no scheduler to write.
-- It uses the official `RabbitMQ.Client` with automatic recovery. The harness never touches the broker, so Native AOT isn't affected.
+- A second sandbox host later is one more consumer, with no scheduler to write, plus a teardown queue per host.
+- It uses the official `RabbitMQ.Client`, with its own loop to reconnect: the client's automatic recovery covers neither a failed first connection nor a channel the broker closed. The harness never touches the broker, so Native AOT isn't affected.
 
 **QEMU provider** (used if the course VM has KVM, built after the Sysbox provider and tested on a home Proxmox server, [ADR 0003 §3](adr/0003-course-vm-hosting.md#3-the-sandbox-type-depends-on-kvm-open-until-checked)):
 - **Template:** a qcow2 image built by Packer with the QEMU builder from `sandbox/images/base/` (Ubuntu, Docker, Sysbox, kubectl, the node image, the harness, every scenario image), by the sandbox-template workflow on the course VM (platform#21).
@@ -285,8 +285,8 @@ Without KVM, the `SysboxProvider` runs the same node containers directly on the 
 |---|---|---|
 | Providers | `ISandboxProvider`, `SysboxProvider` (the staging sandbox host now, and the course VM's fallback without KVM), `QemuProvider` (the course VM, once platform#6 confirms KVM), `ProcessProvider` (tests and quick local runs) | Create / destroy / inspect / list |
 | QEMU | `Virsh`, `DomainXml`, `CloudInitWriter` | Defines, starts, stops and deletes domains and their qcow2 overlays through `virsh` and generated domain XML (DECIDED). Writes the per-sandbox cloud-init seed. |
-| Lifecycle | `SandboxRegistry`, `StateStore` (`/var/lib/kubernetes-learning`), `Reconciler` | **One reconcile loop** (CALL). Desired: `WarmPool__Size` idle sandboxes (DEFAULT) plus the ones in use, never more than `Sandbox__MaxConcurrent` in total. Actual: the sandboxes the provider lists. It clones or deletes until they match, deletes sandboxes past `Sandbox__MaxLifetime` (the hard backstop) and sandboxes it has no record of, and re-adopts running sandboxes after a restart (DECIDED). libvirt (or Docker) is the source of truth; `StateStore` keeps only tokens and IP leases. |
-| Queue | `ProvisionConsumer`, `TeardownConsumer` | The work queue above. |
+| Lifecycle | `SandboxRegistry`, `StateStore` (`/var/lib/kubernetes-learning`), `SandboxSweep` | Creates and destroys sandboxes, never more than `Sandbox__MaxConcurrent`. After a restart it re-adopts the ones it knows and destroys the ones it has no record of (DECIDED). `SandboxSweep` looks every 30 s: it destroys sandboxes past `Sandbox__MaxLifetime`, the hard backstop, set above `api`'s `Session__MaxLifetime`, and retries a destroy that failed. libvirt (or Docker) is the source of truth; `StateStore` keeps only tokens and IP leases. |
+| Queue | `WorkQueueWorker`, `WorkQueueChannel` | The work queue above. |
 | Relay | `HarnessRelay`, `HarnessWebSocketEndpoint` | Pairs each harness connection with its api `Connect` stream and buffers until both sides are present. If api's stream drops, the harness connection stays open. On reattach, envmgr sends the harness a `SnapshotRequest` (flow 10). |
 
 ### 4.3 `harness` — .NET 10 Native AOT, inside every sandbox · Filip
@@ -298,12 +298,12 @@ Runs on the workstation, the sandbox VM itself, as its own user, never on a node
 | `Program` / `HarnessHost` | Reads `Harness__Url`, `Harness__SandboxId` and `Harness__Token` (from `/etc/kubernetes-learning/harness.env`, written by cloud-init, or by `envmgr` on the fallback, and readable only by the `harness` user, or from env vars in the process provider), and the optional `Harness__Nodes`, the node names, which the workstation image sets. Dials with retry and sends `Hello{sandboxId, token, version}`. |
 | `IHarnessTransport` → `WebSocketTransport` | One `HarnessFrame` per binary WebSocket message. The interface stays so tests can use an in-memory transport. |
 | `FrameRouter` | Dispatches by `oneof body` |
-| `ExecHandler` · `PtyHandler` · `FileHandler` · `FaultHandler` · `CheckHandler` | The five request handlers. `ExecHandler` runs a command on the workstation, or on a node through `ssh <node>` as the harness's own user. `CheckHandler` runs a scenario's `resource`, `http` and `command` checks inside the sandbox, so they test real behaviour without an LLM. |
+| `ExecHandler` · `PtyHandler` · `FileHandler` · `FaultHandler` · `CheckHandler` | The five request handlers. `ExecHandler` runs a command on the workstation, or on a node through `ssh <node>` as the harness's own user. `PtyHandler` opens the learner's terminal: a login shell as `learner`, through the one sudoers rule that lets `harness` start it ([ADR 0004 §3](adr/0004-node-machines-in-the-sandbox.md)), on a pseudo-terminal that keeps running when the link drops. `CheckHandler` runs a scenario's `resource`, `http` and `command` checks inside the sandbox, so they test real behaviour without an LLM. |
 | `FaultLedger` | Records every fault (id, kind, targets, undo action) so it can be **reverted** and the UI can **mark** it. `StopNode` stops a node's container, `StopService` stops a unit inside a node, plus `DeletePod`, `BadImage` and later `Partition`. |
 | `TrafficProbe` | Starts a probe pod (baked image) that curls a service in a loop. It tails the probe's logs, where demo-web replies with its pod name, and emits `TrafficSample{serviceId, hitsByPod}` about once a second. |
-| `KubeWatcher` · `DockerWatcher` | Watch nodes, pods, deployments, replicasets, services, endpoints, ingresses and events, plus Docker events for node containers. More kinds, such as StatefulSets, get added as scenarios need them. |
-| `TopologyModel` → `TopologyPublisher` | Normalized graph. Sends a snapshot on connect and on every `SnapshotRequest`, then revisioned diffs. |
-| `ClusterBootstrap` | Waits until `cp`, `w1` and `w2` are Ready, then reports `ClusterStatus` `READY`, or `FAILED` after 5 minutes (CALL). Sends the result again on every new connection. A cluster that was up once never becomes `FAILED`, because scenarios stop nodes on purpose. |
+| `KubeProxy` · `KubeWatcher` · `ClusterWatch` | Watch nodes, pods, deployments, replicasets, services, endpoint slices and events through one `kubectl proxy` ([risk 1](#10-technical-risks-read-before-milestone-1)). More kinds, such as ingresses and StatefulSets, get added as scenarios need them, and so do Docker events for the node containers. |
+| `TopologyModel` → `StatePublisher` | Normalized graph. Sends the cluster's phase, then a snapshot, on connect and on every `SnapshotRequest`, then revisioned diffs and events. |
+| `ClusterBootstrap` | Reports `ClusterStatus` as the cluster boots: `BOOTING`, `NODES_UP`, `CONTROL_PLANE_READY`, then `READY` once `cp`, `w1` and `w2` are Ready, or `FAILED` after 5 minutes (CALL). The current phase goes out again on every new connection. A cluster that was up once never becomes `FAILED`, because scenarios stop nodes on purpose. |
 
 ### 4.4 `web` — Next.js (App Router) · Angela and Matea
 
@@ -380,7 +380,7 @@ Diagrams for flow 1 and for flows 3 to 4:
   <img src="assets/diagrams/two-streams-light.svg" width="100%" alt="The state stream from the cluster to the canvas, and the separate intent stream from the helper to the camera.">
 </picture>
 
-1. **Start a session.** web `POST /api/sessions` → `SessionService` creates a `queued` session → `ProvisionRequest` to RabbitMQ with a publisher confirm → `envmgr` takes it when it has room and uses a warm sandbox or clones one → `ProvisionResult` → api stores the host and opens `Connect` → harness sends `TopologySnapshot` → `TopologyCache`. With a scenario, `ScenarioRunner` then applies the first step. web opens `/ws/sessions/{id}` and receives `SessionStatus` (with its queue position while waiting), then the snapshot.
+1. **Start a session.** web `POST /api/sessions` → `SessionService` creates a `queued` session → `ProvisionRequest` to RabbitMQ with a publisher confirm → `envmgr` takes it when it has room and creates a sandbox → `ProvisionResult` → api stores the host and opens `Connect` → harness sends `TopologySnapshot` → `TopologyCache`. With a scenario, `ScenarioRunner` then applies the first step. web opens `/ws/sessions/{id}` and receives `SessionStatus` (with its queue position while waiting), then the snapshot.
 2. **Scenario step.** `ScenarioRunner` applies the step's `start` (or `enter` when arriving from the previous step) and any `faults` → it runs the checks about every 3 seconds and on topology changes → once all pass, `ScenarioProgress` goes out and progress is saved → the panel shows **Next**, and nothing changes in the cluster until the learner sends `ScenarioNext`.
 3. **Two streams (DECIDED).** The canvas renders **only** from snapshot/diff, with the helper on or off. The camera moves **only** from `ViewIntent`. The helper's words never change the graph.
 4. **Helper turn (DECIDED).** `ChatSend` → `AgentRunner.RunTurnAsync` → `HelperState{acting}`, and the terminal and inspector go read-only → LLM → tool calls through `ISandboxSession`, with every command mirrored into the terminal. View tools emit `ViewIntent` through the sink. Every outgoing message gets a `seq`, is persisted, then fanned out.
@@ -628,7 +628,7 @@ infra/
 - **Update bot** (DECIDED 2026-11-14, lint sync added 2026-11-15, platform#31): when `contracts` publishes, it notifies `sandbox`, `api` and `web` through a GitHub App token. Each runs `contracts-bump.yml` from `platform`: set the new version, build, test, and push `build: bump contracts to X.Y.Z` to `main` with the same App's token. When a change to `platform/lint/` merges, `platform` sends `lint-updated` with the commit to `contracts`, `sandbox`, `api` and `web`. Each runs `lint-sync.yml`: sync the copies at that commit, build, test, and push `chore: sync lint configs`, or nothing when no copy changed. The App is on the `main` ruleset bypass list in those four repos, so these updates need no PR. Its key is an organization secret available only to them and `platform`, and `platform` sends the event only from pushes to `main`, never from a PR. If the build fails, the bot opens a PR for that repo's owner instead. When `sandbox` releases, it notifies `api` the same way, and the bot pushes `build: bump sandbox-client to X.Y.Z` there (DECIDED 2026-12-19).
 - **Public repos** (DECIDED 2026-11-14, platform#27): all six repos are public; only `infra` and `.github-private` stay private. Every repo has secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting and CodeQL default setup.
 - **Branching** (CALL): trunk-based, short-lived branches named in each issue's `Branch:` line, squash merge, Conventional Commit PR titles. A ruleset on `main` in every repo blocks force-pushes and deletion and requires a PR, a passing `pr-title` check on a branch that is up to date with `main`, and one approval from someone other than the author. `CODEOWNERS` requests Filip's review on every PR, `pr-assign.yml` assigns the author, and repo admins can bypass the ruleset.
-- **Config** is env vars only (DECIDED). For example, api uses `ConnectionStrings__Db`, `RabbitMq__Url`, `Llm__Provider`, `Llm__ApiKey`, `Session__IdleMinutes`, `Agent__TokenBudget`, `Agent__MaxConcurrentTurns`, `Sandbox__Mode=Real|Fake`, `Sandbox__FakeScript`. envmgr uses `Provider=Qemu|Sysbox|Process`, `Grpc__Listen`, `Harness__Listen`, `RabbitMq__Url`, `Libvirt__Uri`, `Qemu__TemplateImage`, `Qemu__StoragePool`, `Sandbox__Subnet`, `Sandbox__MaxConcurrent`, `WarmPool__Size`, `StateDir`, `Sandbox__MaxLifetime`. The harness uses `Harness__Url`, `Harness__SandboxId`, `Harness__Token`.
+- **Config** is env vars only (DECIDED). For example, api uses `ConnectionStrings__Db`, `RabbitMq__Url`, `Llm__Provider`, `Llm__ApiKey`, `Session__IdleMinutes`, `Agent__TokenBudget`, `Agent__MaxConcurrentTurns`, `Sandbox__Mode=Real|Fake`, `Sandbox__FakeScript`. envmgr uses `Provider=Qemu|Sysbox|Process`, `Grpc__Listen`, `Harness__Listen`, `RabbitMq__Url`, `Libvirt__Uri`, `Qemu__TemplateImage`, `Qemu__StoragePool`, `Sandbox__Subnet`, `Sandbox__MaxConcurrent`, `StateDir`, `Sandbox__MaxLifetime`. The harness uses `Harness__Url`, `Harness__SandboxId`, `Harness__Token`.
 - **Tests** (DECIDED 2026-11-19): xUnit v3 for .NET, with `api`'s database tests on a real Postgres through Testcontainers, and Vitest for `web`. `dotnet-ci` and `node-ci` run them on every PR (platform#42). `sandbox`'s integration tests run `envmgr`, the harness and `SandboxClient` together on the process provider; real sandboxes are tested on the staging sandbox host. The tests start in Milestone 2 or 3, not Milestone 1 (DECIDED 2026-11-20; which of the two is OPEN until Milestone 2 is planned).
 
 ### Secrets
@@ -667,7 +667,7 @@ Milestones are named Milestone 1, Milestone 2 and so on, and each one is planned
 | | Filip | Angela and Matea, by feature |
 |---|---|---|
 | **Milestone 1** (planned) | `SandboxClient` and the fake first; `envmgr`, the harness and exec, on the process provider and then a real sandbox with Sysbox node machines on the staging sandbox host, through the `SysboxProvider`; re-adoption after restart; releases in CI; the dev Compose (tests move to Milestone 2 or 3) | Sign-in and sessions; the live lab on the fake sandbox: the session socket, the event log with `Resync`, the topology canvas |
-| **Milestone 2** (draft) Scenarios | Join the halves: `api` on the real sandbox. The `QemuProvider` and template if the course VM has KVM. Harness PTY, checks and reset; `ScenarioRunner`; the first scenario; RabbitMQ + `jobs.proto`; the `envmgr` consumers and warm pool; the course VM set up, first deploy of the stack | Scenario and progress endpoints, queue integration, `queued` state, PTY plumbing, batched terminal writes, idle reaper; home screen with scenarios, scenario panel (goal, checks, hints, reset), xterm.js terminal, queued state |
+| **Milestone 2** (draft) Scenarios | Join the halves: `api` on the real sandbox. The `QemuProvider` and template if the course VM has KVM. Harness PTY, checks and reset; `ScenarioRunner`; the first scenario; RabbitMQ + `jobs.proto`; the `envmgr` consumers; the course VM set up, first deploy of the stack | Scenario and progress endpoints, queue integration, `queued` state, PTY plumbing, batched terminal writes, idle reaper; home screen with scenarios, scenario panel (goal, checks, hints, reset), xterm.js terminal, queued state |
 | **Milestone 3** (draft) Live view | Watchers → `TopologyModel` → snapshot/diff, including Ingress | `TopologyCache` on real data; the real canvas, Monaco inspector + Apply |
 | **Milestone 4** (draft) Helper | Agent loop, `ILlmClient`, tools, `ask_user`, `reset_step`, view tools, fault tools + ledger, token budget | `AgentRunner` in `LiveSession`, `HelperState`, Stop, LLM limits, chat streaming; chat panel with streaming, question card, intent-driven camera and notes on the canvas |
 | **Milestone 5** (draft) Scenarios + scale | `scenarios` repo, the full 3–5 scenarios, CI scenario tests, traffic probe, recorded fallback sessions | Load test, `EventsController`; timeline + replay, traffic animation, polish |
@@ -680,8 +680,8 @@ The core works and can be demonstrated before any LLM work, because the product 
 
 ## 10. Technical risks (read before Milestone 1)
 
-1. **The official Kubernetes .NET client's AOT build has no watch support.** `KubernetesClient.Aot` omits `Watcher` and kubeconfig file loading (verified in the client's docs). The harness needs another route: either `kubectl get <kind> -A -w --output-watch-events -o json` subprocesses parsed with source-generated `System.Text.Json`, or a hand-rolled `?watch=true` HTTP stream. Recommendation: kubectl subprocesses first, since kubectl is already in the image.
-2. **PTY in .NET.** There's no built-in API. Use `openpty` + spawn with a new session and controlling TTY. **Never call `fork()` from a running .NET process.** Budget real time for this, or shell through `script`/`setsid` as a fallback.
+1. **The official Kubernetes .NET client's AOT build has no watch support.** `KubernetesClient.Aot` omits `Watcher` and kubeconfig file loading (verified in the client's docs). Solved in sandbox#30: one `kubectl proxy` on a Unix socket only the harness can open, and one HTTP watch per kind through it, parsed with source-generated `System.Text.Json`. `kubectl get -w` was the plan, but it doesn't mark the end of its first list, so after a restart the harness would keep objects deleted meanwhile, and one process per kind used about three times the memory.
+2. **PTY in .NET.** There's no built-in API. Solved in sandbox#29 with `posix_openpt` and `posix_spawn` through P/Invoke, with a new session and a controlling terminal. **Never call `fork()` from a running .NET process.**
 3. **envmgr restarts break the `Connect` stream.** Flow 10 (reconnect, `SnapshotRequest`, fresh snapshot) has to work from Milestone 1, not as polish. Test it by restarting envmgr in the middle of a scenario.
 4. **Demo day depends on the course VM and on Tailscale.** Test from the venue beforehand and keep a phone hotspot as a backup.
 5. **envmgr runs on the VM host and is the only thing a sandbox can reach.** Users get a real bash in the sandbox, so a bug in the harness endpoint is a host bug, on the same machine as the stack. Keep that endpoint tiny (token check, then frames).
@@ -715,7 +715,7 @@ Resolved on 2026-11-19 ([plans/milestone-1.md](plans/milestone-1.md)): course re
 New:
 - **The scenario list,** and whether Helm is included.
 - **Nested virtualization** on the course VM, which decides the sandbox type (platform#6).
-- **Real RAM per sandbox,** which sets `Sandbox__MaxConcurrent` and `WarmPool__Size` for the demo, and how many graders can try at once (platform#17).
+- **Real RAM per sandbox,** which sets `Sandbox__MaxConcurrent` for the demo, and how many graders can try at once (platform#17).
 - **Event log retention:** how long to keep `session_events` for finished sessions.
 - **Final project name:** see below.
 
