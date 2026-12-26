@@ -78,6 +78,7 @@ Nothing happens until you answer.
 **How it works:**
 - **xterm.js** in the browser connects to a real bash on the workstation through a **PTY** (pseudo-terminal) created by the harness.
 - You have no sudo on the workstation, and root only inside the nodes, through `ssh` and `sudo` there.
+- Up to six terminals can be open at once, on the workstation or on a node through `ssh`, each with its own PTY (planned, web#35).
 - Keystrokes go up as `TerminalInput`, and output comes back as `TerminalOutput`, over the same pipe as everything else.
 - The helper's commands run on a separate **exec channel**, so the LLM gets clean output and exit codes. They're mirrored into your terminal so you see everything.
 

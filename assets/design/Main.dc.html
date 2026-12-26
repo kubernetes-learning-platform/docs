@@ -14,7 +14,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div class="ui app">
+<div class="{{appCls}}">
 
 <header class="tbar">
 <div class="tbar-l">
@@ -260,14 +260,18 @@ body{margin:0}
 <div class="float fl-br"><span class="tray"><button class="ibtn" type="button" aria-label="Zoom out" onClick="{{zoomOut}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"></path></svg></button><span class="small num" style="width: 40px; text-align: center; color: var(--text-2)">{{zoomLabel}}</span><button class="ibtn" type="button" aria-label="Zoom in" onClick="{{zoomIn}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M8 4v8"></path></svg></button><button class="ibtn" type="button" aria-label="Fit the cluster in view" onClick="{{zoomFit}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"></path></svg></button></span><button class="{{legendBtn}}" type="button" aria-label="Show or hide the legend" aria-pressed="{{legend}}" onClick="{{toggleLegend}}" style="background: var(--raised)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2a1.9 1.9 0 1 1 2.7 1.9c-.6.3-.9.8-.9 1.4"></path><path d="M8 11.8v.1"></path></svg></button></div>
 </section>
 
-<section class="{{termPane}}" aria-label="Terminal">
-<div class="term-h"><sc-if value="{{tabsOff}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 10px"><b>Terminal</b><span class="mono c-3" style="font-size: 12px">learner@cp</span></span></sc-if><sc-if value="{{tabsOn}}" hint-placeholder-val="{{ false }}"><div class="seg" role="tablist" aria-label="Terminals"><sc-for list="{{tTabs}}" as="tt" hint-placeholder-count="4"><button class="{{tt.cls}}" type="button" role="tab" onClick="{{tt.pick}}"><i class="{{tt.glyph}}" aria-hidden="true"></i>{{tt.label}}</button></sc-for></div></sc-if><span class="grow"></span>
+<div class="{{splitCls}}" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize terminal" aria-controls="lab-term" aria-valuemin="160" aria-valuemax="{{thMax}}" aria-valuenow="{{th}}" aria-valuetext="{{thText}}" onPointerDown="{{splitDown}}" onPointerMove="{{splitMove}}" onPointerUp="{{splitUp}}" onPointerCancel="{{splitUp}}" onDoubleClick="{{splitReset}}" onKeyDown="{{splitKey}}"><i class="tsplit-grip" aria-hidden="true"></i></div>
+
+<section class="{{termPane}}" id="lab-term" aria-label="Terminal" style="{{termBox}}">
+<div class="term-h"><sc-if value="{{tabsOff}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 10px"><b>Terminal</b><span class="mono c-3" style="font-size: 12px">learner@cp</span></span></sc-if><sc-if value="{{tabsOn}}" hint-placeholder-val="{{ false }}"><div class="tabs" role="tablist" aria-label="Terminals" onKeyDown="{{tabKey}}"><sc-for list="{{tTabs}}" as="tt" hint-placeholder-count="4"><span class="{{tt.cls}}"><button class="tt-b" type="button" role="tab" id="{{tt.id}}" aria-selected="{{tt.sel}}" aria-controls="lab-term-out" tabindex="{{tt.ti}}" onClick="{{tt.pick}}"><sc-if value="{{tt.hasGlyph}}" hint-placeholder-val="{{ false }}"><i class="{{tt.glyph}}" aria-hidden="true"></i></sc-if>{{tt.label}}<span class="sr">{{tt.srState}}</span></button><sc-if value="{{tt.canClose}}" hint-placeholder-val="{{ true }}"><button class="tt-x" type="button" tabindex="-1" aria-label="{{tt.closeName}}" onClick="{{tt.close}}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"></path></svg></button></sc-if></span></sc-for></div></sc-if><sc-if value="{{tAdd}}" hint-placeholder-val="{{ false }}"><span class="tadd"><button class="ibtn" type="button" aria-label="{{addName}}" aria-haspopup="menu" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M8 4v8"></path></svg></button><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><div class="tmenu" role="menu" aria-label="Open a terminal" onKeyDown="{{menuKey}}"><sc-if value="{{notCapped}}" hint-placeholder-val="{{ true }}"><div class="tmenu-h" aria-hidden="true">Open a terminal on</div></sc-if><sc-for list="{{tMenu}}" as="mi" hint-placeholder-count="4"><button type="button" role="menuitem" onClick="{{mi.open}}"><span>{{mi.label}}</span><span class="mono">{{mi.cmd}}</span></button></sc-for><sc-if value="{{capped}}" hint-placeholder-val="{{ false }}"><div class="tmenu-cap" role="note"><b>{{tCount}}</b><span>That’s the limit. Close a tab to open another.</span></div></sc-if></div></sc-if></span></sc-if><span class="grow"></span>
 <sc-if value="{{hasPlaced}}" hint-placeholder-val="{{ false }}"><span class="pill">Press Enter to run</span></sc-if>
-<sc-if value="{{acting}}" hint-placeholder-val="{{ false }}"><span class="pill pill-helper"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"></path></svg>Read-only while the helper is typing</span></sc-if>
+<sc-if value="{{acting}}" hint-placeholder-val="{{ false }}"><span class="pill pill-helper"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"></path></svg>{{roText}}</span></sc-if>
 <sc-if value="{{isReconn}}" hint-placeholder-val="{{ false }}"><span class="pill"><i class="g g-tri c-warn" aria-hidden="true"></i>Paused</span></sc-if>
 <sc-if value="{{replay}}" hint-placeholder-val="{{ false }}"><span class="pill">Recorded</span></sc-if>
+<span class="tsize" role="group" aria-label="Text size"><button class="{{tsMinusCls}}" type="button" aria-label="Smaller text" disabled="{{tsMinOff}}" onClick="{{textSmaller}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"></path></svg></button><button class="{{tsValCls}}" type="button" aria-label="{{tsResetName}}" title="{{tsTitle}}" disabled="{{tsAtDef}}" onClick="{{textReset}}">{{tsLabel}}</button><button class="{{tsPlusCls}}" type="button" aria-label="Larger text" disabled="{{tsMaxOff}}" onClick="{{textLarger}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M8 4v8"></path></svg></button></span>
+<button class="{{maxBtnCls}}" type="button" aria-label="{{maxLabel}}" onClick="{{toggleMax}}"><sc-if value="{{maxed}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7H9V3"></path><path d="M9 7l4.5-4.5"></path><path d="M3 9h4v4"></path><path d="M7 9l-4.5 4.5"></path></svg></sc-if><sc-if value="{{notMaxed}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4"></path><path d="M13.5 2.5 9 7"></path><path d="M6.5 13.5h-4v-4"></path><path d="M2.5 13.5 7 9"></path></svg></sc-if></button>
 </div>
-<div class="term">
+<div class="term" id="lab-term-out" role="{{tpRole}}" aria-labelledby="{{tpBy}}" style="{{termText}}">
 <sc-if value="{{tabsOff}}" hint-placeholder-val="{{ true }}">
 <div style="display: contents">
 <sc-for list="{{lines}}" as="l" hint-placeholder-count="6">
@@ -284,6 +288,9 @@ body{margin:0}
 </sc-if>
 <sc-if value="{{acting}}" hint-placeholder-val="{{ false }}">
 <div class="ln"><span class="t-cur t-cur-ag"></span></div>
+</sc-if>
+<sc-if value="{{tEnded}}" hint-placeholder-val="{{ false }}">
+<div class="t-end"><span>{{tEndText}}</span><button class="btn btn-sm" type="button" onClick="{{reconnect}}">{{tEndBtn}}</button></div>
 </sc-if>
 <sc-if value="{{tPrompt}}" hint-placeholder-val="{{ true }}">
 <div class="ln ln-in"><span class="t-p">{{promptLabel}}</span><sc-if value="{{hasPlaced}}" hint-placeholder-val="{{ false }}"><span>{{placed}}</span></sc-if><span class="t-cur"></span><input class="t-in" type="text" aria-label="Terminal input" onKeyDown="{{termKey}}"></div>
@@ -518,7 +525,7 @@ body{margin:0}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["lab","replay"],"default":"lab","section":"Screen"},"scenario":{"editor":"enum","options":["ingress","pull","node"],"default":"ingress","section":"Screen"},"sidebar":{"editor":"enum","options":["open","closed"],"default":"open","section":"Screen"},"panel":{"editor":"enum","options":["auto","none","inspector","helper"],"default":"auto","section":"Screen"},"session":{"editor":"enum","options":["queued","starting","live","reconnecting","ended","failed"],"default":"live","section":"State"},"helper":{"editor":"enum","options":["idle","acting","waiting","off"],"default":"idle","section":"State"},"solved":{"editor":"enum","options":["no","yes"],"default":"no","section":"State"},"idea":{"editor":"enum","options":["none","predict","recap","cheatsheet","diff","terminal"],"default":"none","section":"Ideas, not planned"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["lab","replay"],"default":"lab","section":"Screen"},"scenario":{"editor":"enum","options":["ingress","pull","node"],"default":"ingress","section":"Screen"},"sidebar":{"editor":"enum","options":["open","closed"],"default":"open","section":"Screen"},"panel":{"editor":"enum","options":["auto","none","inspector","helper"],"default":"auto","section":"Screen"},"session":{"editor":"enum","options":["queued","starting","live","reconnecting","ended","failed"],"default":"live","section":"State"},"helper":{"editor":"enum","options":["idle","acting","waiting","off"],"default":"idle","section":"State"},"solved":{"editor":"enum","options":["no","yes"],"default":"no","section":"State"},"term":{"editor":"enum","options":["restored","maximized"],"default":"restored","section":"Terminal"},"termHeight":{"editor":"int","min":160,"max":640,"step":8,"unit":"px","default":264,"section":"Terminal"},"termHandle":{"editor":"enum","options":["rest","hover","focus","dragging"],"default":"rest","section":"Terminal"},"textSize":{"editor":"enum","options":["11","12","13","14","15","16","18","20","22","24"],"default":"14","section":"Terminal"},"idea":{"editor":"enum","options":["none","predict","recap","cheatsheet","diff","terminal"],"default":"none","section":"Ideas, not planned"},"tab":{"editor":"enum","options":["ws","cp","w1","w2"],"default":"ws","section":"Ideas, not planned"},"tabState":{"editor":"enum","options":["live","exited","cap"],"default":"live","section":"Ideas, not planned"},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
 componentWillUnmount() {
 this.stopTimers();
@@ -770,14 +777,129 @@ note: dv === 'mine' ? (fixed ? 'Applied' : '1 line changed') : (fixed ? '7 lines
 lines: dv === 'mine' ? mineLines : afterLines
 };
 
+// terminal panel: height, text size, maximize (Dec 21)
+const TS = [11, 12, 13, 14, 15, 16, 18, 20, 22, 24];
+const tsDef = 14;
+const fsRaw = Number(pick(s.fs, pick(p.textSize, tsDef)));
+const fsI = TS.indexOf(fsRaw) >= 0 ? TS.indexOf(fsRaw) : TS.indexOf(tsDef);
+const fs = TS[fsI];
+const lhOf = (n) => Math.round(n * 11 / 7);
+const textSmaller = () => { if (fsI > 0) { set({ fs: TS[fsI - 1] }); } };
+const textLarger = () => { if (fsI < TS.length - 1) { set({ fs: TS[fsI + 1] }); } };
+const textReset = () => set({ fs: tsDef });
+const thDef = replay ? 208 : 264;
+const thMin = 160;
+const thMax = Number(pick(s.thMax, 586));
+const th = Math.max(thMin, Math.min(Math.max(thMax, thMin), Number(pick(s.th, pick(p.termHeight, thDef)))));
+const maxed = !!pick(s.max, pick(p.term, 'restored') === 'maximized') && showCluster;
+const hState = pick(s.hs, pick(p.termHandle, 'rest'));
+const capOf = (el) => { const m = el && el.parentElement; const h = m ? m.getBoundingClientRect().height : 0; return h > 0 ? Math.max(thMin, Math.floor(h * 0.7)) : thMax; };
+const splitDown = (e) => {
+if (e.button !== undefined && e.button !== 0) { return; }
+const el = e.currentTarget;
+this._drag = { y: e.clientY, h: th, cap: capOf(el) };
+if (el.setPointerCapture) { el.setPointerCapture(e.pointerId); }
+e.preventDefault();
+set({ hs: 'dragging', thMax: this._drag.cap });
+};
+const splitMove = (e) => {
+const d = this._drag;
+if (!d) { return; }
+set({ th: Math.max(thMin, Math.min(d.cap, Math.round(d.h + (d.y - e.clientY)))) });
+};
+const splitUp = () => { if (!this._drag) { return; } this._drag = null; set({ hs: 'rest' }); };
+const splitReset = () => set({ th: thDef });
+const splitKey = (e) => {
+const cap = capOf(e.currentTarget);
+const steps = { ArrowUp: 16, ArrowDown: -16, PageUp: 64, PageDown: -64 };
+let h = null;
+if (steps[e.key] !== undefined) { h = th + steps[e.key]; }
+else if (e.key === 'Home') { h = thMin; }
+else if (e.key === 'End') { h = cap; }
+else if (e.key === 'Enter') { h = thDef; }
+if (h === null) { return; }
+e.preventDefault();
+set({ th: Math.max(thMin, Math.min(cap, h)), thMax: cap });
+};
+
+// terminal tabs: the main Workstation tab can't close; + opens more, several per machine, 6 at most
 const tabsOn = idea === 'terminal' && isLive;
-const tTab = pick(s.tt, 'ws');
-const TT = [['ws', 'Workstation', 'g g-dot c-ok'], ['cp', 'cp', 'g g-dot c-ok'], ['w1', 'w1', 'g g-dot c-ok'], ['w2', 'w2', sc.n2down ? 'g g-x c-err' : 'g g-dot c-ok']];
-const tTabs = TT.map((t) => ({ label: t[1], glyph: t[2], cls: tTab === t[0] ? 'is-on' : '', pick: () => set({ tt: t[0] }) }));
+const tabForced = pick(p.tabState, 'live');
+const TCAP = 6;
+const HOST = { ws: 'Workstation', cp: 'cp', w1: 'w1', w2: 'w2' };
+const T = (h, n) => ({ k: h + n, h: h, n: n });
+const termsDef = tabForced === 'cap' ? [T('ws', 1), T('cp', 1), T('w1', 1), T('w2', 1), T('w1', 2), T('ws', 2)] : [T('ws', 1), T('cp', 1), T('w1', 1), T('w2', 1)];
+const terms = pick(s.terms, termsDef);
+const ex = pick(s.ex, tabForced === 'exited' ? { w11: true } : {});
+let tKey = pick(s.tt, tabForced === 'exited' ? 'w11' : (tabForced === 'cap' ? 'w12' : pick(p.tab, 'ws') + '1'));
+if (!terms.some((t) => t.k === tKey)) { tKey = 'ws1'; }
+const tCur = terms.filter((t) => t.k === tKey)[0] || terms[0];
+const tTab = tCur.h;
+const tLabelOf = (t) => HOST[t.h] + (t.n > 1 ? ' (' + t.n + ')' : '');
+const tLabel = tLabelOf(tCur);
+const capped = terms.length >= TCAP;
+const menuOpen = tabsOn && !!pick(s.tmenu, tabForced === 'cap');
+const nodeDown = (h) => h === 'w2' && !!sc.n2down;
+const focusTab = (root, k) => { setTimeout(() => { const b = root && root.querySelector('#tt-' + k); if (b) { b.focus(); } }, 0); };
+const showTab = (k) => { setTimeout(() => { const b = document.getElementById('tt-' + k); if (b && b.scrollIntoView) { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, 0); };
+const closeTab = (k) => () => {
+if (k === 'ws1') { return; }
+const i = terms.map((t) => t.k).indexOf(k);
+const rest = terms.filter((t) => t.k !== k);
+const ne = Object.assign({}, ex); delete ne[k];
+set({ terms: rest, ex: ne, tt: tKey === k ? rest[Math.max(0, i - 1)].k : tKey });
+};
+const openOn = (h) => () => {
+if (capped) { return; }
+let n = 1;
+while (terms.some((t) => t.h === h && t.n === n)) { n += 1; }
+const nt = T(h, n);
+set({ terms: terms.concat([nt]), tt: nt.k, tmenu: false });
+showTab(nt.k);
+};
+const tTabs = terms.map((t) => {
+const on = t.k === tKey;
+const exd = !!ex[t.k];
+const dn = nodeDown(t.h);
+const main = t.k === 'ws1';
+return {
+id: 'tt-' + t.k, label: tLabelOf(t), sel: on, ti: on ? 0 : -1,
+cls: 'tt' + (on ? ' is-on' : '') + (exd ? ' is-exited' : '') + (main ? ' tt-solo' : ''),
+hasGlyph: exd || dn, glyph: exd ? 'g g-sq' : 'g g-x c-err',
+srState: exd ? ', session ended' : (dn ? ', node NotReady' : ''),
+canClose: !main, closeName: 'Close ' + tLabelOf(t),
+pick: () => set({ tt: t.k, tmenu: false }), close: closeTab(t.k)
+};
+});
+const tabKey = (e) => {
+if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Delete'].indexOf(e.key) < 0) { return; }
+if (!e.target || e.target.getAttribute('role') !== 'tab') { return; }
+e.preventDefault();
+const root = e.currentTarget;
+const ks = terms.map((t) => t.k);
+const i = Math.max(0, ks.indexOf(tKey));
+if (e.key === 'Delete') { if (tKey !== 'ws1') { closeTab(tKey)(); focusTab(root, ks[Math.max(0, i - 1)]); } return; }
+let j = i;
+if (e.key === 'ArrowLeft') { j = (i - 1 + ks.length) % ks.length; }
+if (e.key === 'ArrowRight') { j = (i + 1) % ks.length; }
+if (e.key === 'Home') { j = 0; }
+if (e.key === 'End') { j = ks.length - 1; }
+set({ tt: ks[j] });
+focusTab(root, ks[j]);
+};
+const tMenu = capped ? [] : ['ws', 'cp', 'w1', 'w2'].map((h) => ({ label: HOST[h], cmd: h === 'ws' ? 'new shell' : 'ssh ' + h, open: openOn(h) }));
+const menuKey = (e) => {
+const items = Array.prototype.slice.call(e.currentTarget.querySelectorAll('[role=menuitem]'));
+const i = items.indexOf(document.activeElement);
+if (e.key === 'Escape') { e.preventDefault(); set({ tmenu: false }); return; }
+if (e.key === 'ArrowDown' && items.length) { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+if (e.key === 'ArrowUp' && items.length) { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+};
+const tEnded = tabsOn && !!ex[tKey];
 const wsP = 'learner@workstation:~$';
 const nodeP = (n) => 'root@' + n + ':~#';
 const promptLabel = tabsOn ? (tTab === 'ws' ? wsP : nodeP(tTab)) : 'learner@cp:~$';
-const lk = (t, id) => ({ t: t, link: true, plain: false, cls: 'tlink' + (sel === id ? ' is-sel' : ''), pick: () => set({ sel: id }) });
+const lk = (t, id) => ({ t: t, link: true, plain: false, cls: 'tlink' + (sel === id ? ' is-sel' : ''), pick: () => set({ sel: id, max: false }) });
 const tx = (t, c) => ({ t: t, link: false, plain: true, cls: c || '', pick: null });
 const SL = (pr1, pc1, segs) => ({ p: pr1, pc: pc1, segs: segs });
 const podRest = (pv) => pad('', 15 - pv.name.length) + pad(pv.ready, 8) + pad(pv.st, 19) + pad(pv.restarts, 11) + '6m12s';
@@ -802,7 +924,8 @@ SL(nodeP(tTab), 't-p', [tx(' crictl pods --namespace shop -q | wc -l')]),
 SL('', '', [tx(tTab === 'cp' ? '0' : '1')])
 ];
 }
-const tLines = tBase.concat(tlog.map((l) => SL(l.pc === 't-p' ? promptLabel : l.p, l.pc, [tx(l.t, l.tc)])));
+const exitLines = !tEnded ? [] : (tTab === 'ws' ? [SL(wsP, 't-p', [tx(' exit')]), SL('', '', [tx('logout')])] : [SL(nodeP(tTab), 't-p', [tx(' exit')]), SL('', '', [tx('logout')]), SL('', '', [tx('Connection to ' + tTab + ' closed.')])]);
+const tLines = tBase.concat(tlog.map((l) => SL(l.pc === 't-p' ? promptLabel : l.p, l.pc, [tx(l.t, l.tc)])), exitLines);
 const popPod = tabsOn && (sel === 'p1' || sel === 'p2') ? (sel === 'p1' ? p1 : p2) : null;
 const cmdPop = popPod ? { name: popPod.name, items: ['kubectl -n shop describe pod ' + popPod.name, 'kubectl -n shop logs ' + popPod.name + ' --previous', 'kubectl -n shop get pod ' + popPod.name + ' -o yaml'].map((c) => ({ cmd: c, put: put(c) })) } : { name: '', items: [] };
 
@@ -825,12 +948,16 @@ if (c === 'help') { return { lines: ['kubectl get pods | get endpoints | get nod
 return { lines: ['This prototype supports a few commands. Type help to list them.'], fix: false };
 };
 const termKey = (e) => {
+if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); textLarger(); return; }
+if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); textSmaller(); return; }
+if ((e.ctrlKey || e.metaKey) && e.key === '0') { e.preventDefault(); textReset(); return; }
 if (e.key !== 'Enter') { return; }
 const el = e.target;
 const cmd = String(el.value || '').trim() || placed;
 el.value = '';
 if (!cmd) { return; }
 if (cmd === 'clear') { set({ log: [], cleared: true, placed: '' }); return; }
+if (tabsOn && cmd === 'exit') { const ne = Object.assign({}, ex); ne[tKey] = true; set({ ex: ne, placed: '' }); return; }
 const r = respond(cmd);
 const next = tlog.concat([L('cmd', cmd)], outs(r.lines));
 if (r.fix) { set({ log: next, fixed: true, edited: false, placed: '' }); } else { set({ log: next, placed: '' }); }
@@ -922,7 +1049,7 @@ leftBtn: 'ibtn' + (scen ? ' is-on' : ''),
 rightBtn: 'ibtn' + (rightOpen ? ' is-on' : ''),
 sideL: 'side side-l' + (scen ? '' : ' is-shut'),
 sideR: 'side side-r' + (rightOpen ? '' : ' is-shut'),
-midClass: 'mid' + (showCluster ? '' : ' is-stage'),
+midClass: 'mid' + (showCluster ? '' : ' is-stage') + (maxed ? ' is-max' : ''),
 cvClass: 'cv' + (isReconn ? ' cv-stale' : ''),
 termPane: 'panel p-term' + (replay ? ' p-term-replay' : '') + (acting ? ' ro' : ''),
 rpClass: 'panel ' + (tab === 'help' ? 'is-help' : (tab === 'cheat' ? 'is-cheat' : 'is-insp')) + (acting && tab === 'insp' ? ' ro' : ''),
@@ -934,6 +1061,25 @@ predOn: predOn, pr: pr,
 recapOn: recapOn, hintsOn: !recapOn, rc: rc,
 yamlOn: !diffOn, diffOn: diffOn, df: df,
 tabsOn: tabsOn, tabsOff: !tabsOn, tTabs: tTabs, tLines: tLines, promptLabel: promptLabel,
+tabKey: tabKey, tAdd: tabsOn, menuOpen: menuOpen, toggleMenu: () => set({ tmenu: !menuOpen }), tMenu: tMenu, menuKey: menuKey,
+capped: capped, notCapped: !capped, tCount: terms.length + ' of ' + TCAP + ' terminals open', addName: capped ? 'Open a terminal, ' + TCAP + ' of ' + TCAP + ' open' : 'Open a terminal',
+tpRole: tabsOn ? 'tabpanel' : 'presentation', tpBy: tabsOn ? 'tt-' + tKey : null,
+tEnded: tEnded, tEndText: tTab === 'ws' ? 'This shell has ended.' : 'The connection to ' + tTab + ' has ended.', tEndBtn: tTab === 'ws' ? 'Start a new shell' : 'Reconnect to ' + tTab,
+reconnect: () => { const ne = Object.assign({}, ex); delete ne[tKey]; set({ ex: ne }); },
+roText: tabsOn ? 'Read-only' : 'Read-only while the helper is typing',
+appCls: 'ui app' + (s.hs === 'dragging' ? ' is-dragging' : ''),
+splitCls: 'tsplit' + (hState === 'hover' ? ' is-hover' : '') + (hState === 'focus' ? ' is-focus' : '') + (hState === 'dragging' ? ' is-drag' : ''),
+th: th, thMax: thMax, thText: 'Terminal height ' + th + ' pixels',
+splitDown: splitDown, splitMove: splitMove, splitUp: splitUp, splitReset: splitReset, splitKey: splitKey,
+termBox: maxed ? 'flex: 1 1 0' : 'flex-basis: ' + th + 'px',
+termText: 'font-size: ' + fs + 'px; line-height: ' + lhOf(fs) + 'px',
+maxed: maxed, notMaxed: !maxed, maxLabel: maxed ? 'Restore terminal' : 'Maximize terminal', toggleMax: () => set({ max: !maxed }),
+maxBtnCls: 'ibtn' + (maxed ? ' is-on' : ''),
+tsMinusCls: 'ibtn', tsPlusCls: 'ibtn', tsValCls: 'tsize-v',
+tsLabel: fs + ' px', tsAtDef: fs === tsDef, tsMinOff: fsI === 0, tsMaxOff: fsI === TS.length - 1,
+tsResetName: fs === tsDef ? 'Text size 14 px' : 'Text size ' + fs + ' px. Reset to 14 px',
+tsTitle: fs === tsDef ? 'Text size' : 'Reset to 14 px',
+textSmaller: textSmaller, textLarger: textLarger, textReset: textReset,
 cmdPopOn: !!popPod, cmdPop: cmdPop,
 placed: placed, hasPlaced: placed !== '' && isLive && !acting && !replay,
 inspTab: 'tab tab-insp' + (hasInsp ? '' : ' is-empty'),
@@ -979,7 +1125,7 @@ n2: cls(sc.n2down ? 'node node-down' : 'node', 'n2')
 pk: { ing: pickOf('ing'), svc: pickOf('svc'), dep: pickOf('dep'), rs: pickOf('rs'), p1: pickOf('p1'), p2: pickOf('p2'), n0: pickOf('n0'), n1: pickOf('n1'), n2: pickOf('n2') },
 
 lines: lines,
-tPrompt: isLive && !acting && !replay,
+tPrompt: isLive && !acting && !replay && !tEnded,
 termKey: termKey,
 
 inspFootMsg: inspFootMsg,

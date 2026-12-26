@@ -2,7 +2,7 @@
 
 How the app looks and speaks. Every screen in `web` follows this page.
 
-- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12, the sign-in states added and the copy reworded 2026-12-19): 19 screens, a component sheet and a token sheet. Anyone with the link can open it.
+- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12, the sign-in states added and the copy reworded 2026-12-19, the terminal's controls and tabs added 2026-12-21): the screens, a component sheet, a token sheet and a sheet for the terminal. Anyone with the link can open it.
 - **Copy for tools:** [`assets/design/`](assets/design/) has the same screens as HTML and their stylesheet, [`app.css`](assets/design/app.css), so a coding agent can read exact sizes and markup. Don't edit these files. Change the design first, then copy it here again.
 - **In code:** `web/src/theme/` holds these values. `constants.ts` has the tokens and `theme.ts` turns them into the MUI theme.
 - **Precedence:** when this page and the design disagree, the design wins; fix this page. [ARCHITECTURE](ARCHITECTURE.md) and [FEATURES](FEATURES.md) decide what the app does, and the design decides how it looks.
@@ -126,15 +126,40 @@ Drawn only from cluster state (ARCHITECTURE §4.4). On a dotted background:
 | Reconnecting | | `LabReconnecting` | The canvas dimmed on its last state, with a notice over it; the terminal paused |
 | Helper driving, waiting, off | | `LabActing`, `LabWaiting`, `LabOff` | Who is driving, in the middle of the toolbar. Blue outline and a Stop button while the helper acts |
 | Other scenarios | | `LabPull`, `LabNode` | The same lab with a blocked image pull, and with a worker node down |
+| Terminal, resized, maximized, restored | | `TermResize`, `TermMaximized`, `TermRestored` | The edge while it's dragged, the terminal filling the middle column with the canvas hidden, and back again |
+| Terminal tabs | | `TermTabs`, `TermTabsExited`, `TermTabsCap` | Tabs with a node that's down, with a shell that ended, and with 6 of 6 open |
 | Replay | `/session/[id]/replay` | `Replay` | The same lab, read-only, with a timeline |
-| Components, tokens | | `Components`, `Tokens` | The sheets behind sections 2 to 6 |
+| Components, tokens, terminal | | `Components`, `Tokens`, `TermSpec` | The sheets behind sections 2 to 6, and every state of the terminal's controls |
 | Ideas, not planned | | `IdeaPredict`, `IdeaRecap`, `IdeaCheatSheet`, `IdeaDiff`, `IdeaTerminal`, `IdeaHome`, `IdeaLesson` | Previews of [plans/frontend-ideas.md](plans/frontend-ideas.md), in the canvas's last row. Not planned, so `web` doesn't build them yet |
 
-The `SignIn*` files only set a state on `SignIn`. The `Lab*`, `Replay` and `Idea*` files, except `IdeaHome` and `IdeaLesson`, only set a state on `Main`, which has the markup for all of them. The ideas use `Main`'s `idea` setting, which is `none` everywhere else.
+The `SignIn*` files only set a state on `SignIn`. The `Lab*`, `Replay`, `Term*` and `Idea*` files, except `TermSpec`, `IdeaHome` and `IdeaLesson`, only set a state on `Main`, which has the markup for all of them. The ideas and the `TermTabs*` files use `Main`'s `idea` setting, which is `none` everywhere else.
 
 **The lab's toolbar** (52 px): the way back, the session's name, its status and running time on the left; who is driving in the middle; the panel buttons and End session on the right. The app's header isn't shown there.
 
-**The lab's panels:** the scenario is 264 to 340 px wide, the inspector and helper 328 to 420 px, the terminal 264 px high. Both side panels slide shut. Below 900 px the panels stack.
+**The lab's panels:** the scenario is 264 to 340 px wide, the inspector and helper 328 to 420 px, the terminal 264 px high to start with. Both side panels slide shut. Below 900 px the panels stack.
+
+**The terminal's header** (40 px) has the title and host, or the tabs, on the left. On the right: a status pill when there is one, then text size, then maximize. These keep their place in every state.
+
+| Part | Values | Keys and pointer | Names |
+|---|---|---|---|
+| **Resize handle**, in the 10 px gap above the terminal, 16 px to grab | Default 264 px, smallest 160 px, largest 70% of the lab's height | Drag. ↑ ↓ move it 16 px, Page Up and Page Down 64 px, Home and End to the smallest and largest. Double-click or Enter goes back to 264 px | "Resize terminal" |
+| **Text size** | 11, 12, 13, **14**, 15, 16, 18, 20, 22, 24 px, with a line height of 11/7 | The buttons, or Ctrl or ⌘ with `=`, `-` and `0` while the focus is in the terminal. Pressing the size goes back to 14 | "Smaller text", "Larger text", "Text size 16 px. Reset to 14 px" |
+| **Maximize** | Fills the middle column; the canvas and the handle are hidden. Restoring goes back to the last height | The button. Picking a resource's name in the terminal restores the canvas and selects it | "Maximize terminal", "Restore terminal" |
+
+The handle's grip is 40 × 4 px in `--line-strong`: `--text-3` on hover, `--text-2` with a white ring on focus, and white, 56 px wide, with a 1 px line along the edge while it's dragged.
+
+**Terminal tabs.** The main tab, "Workstation", is first and has no close button. "+" comes right after the last tab and asks for the machine: "Workstation" opens a new shell, and a node opens `ssh` to it. At most 6 terminals are open, the main one included; then the menu says "6 of 6 terminals open" and "That’s the limit. Close a tab to open another."
+
+| Tab | How it looks |
+|---|---|
+| Active | `--hover` fill, white text, close button shown |
+| Inactive | No fill, `--text-2`, close button hidden |
+| Hover, focus | `--raised` fill and white text; a white 2 px ring. Both show the close button |
+| Same machine again | Numbered from the second one: "w1 (2)", "Workstation (2)" |
+| Node down | A red cross before the name while the node is NotReady |
+| Shell ended | A square before the name, `--text-3`. The panel says "The connection to w1 has ended." with "Reconnect to w1", or "This shell has ended." with "Start a new shell" |
+
+← →, Home and End move between tabs and open them, and Delete closes one. When the tabs don't fit, their row scrolls sideways and keeps the active one in view; "+", text size and maximize never scroll away. With tabs, the helper's pill is shortened to "Read-only".
 
 ## 9. Wording
 
@@ -155,5 +180,7 @@ The voice is exact, calm, plain and brief. The design's Review board has the ful
 | Where | Difference | Until |
 |---|---|---|
 | Home | Titled "Your cluster", with only the running session or "Start a blank cluster" | Scenarios exist |
-| Lab | The toolbar, one message per state and the canvas; no terminal or panels | web#20 for the terminal, later milestones for the panels |
+| Lab | The toolbar, one message per state, the canvas and the terminal, with no side panels | Later milestones |
+| Lab terminal | 120 to 640 px high in steps of 20, text from 10 to 24 px in steps of 2, and its own names for the controls | `web` takes the values above |
+| Lab terminal | One terminal, no tabs | web#35 |
 | Lab toolbar | The way back says "Home" instead of "Scenarios" | Scenarios exist |
