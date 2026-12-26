@@ -138,32 +138,32 @@ Once Filip's part is done, he plans the agent and starts it.
 
 ## 9. Issues
 
-Not created yet. "Blocked by" uses the letters.
+Created on 2026-12-26, each in its repo's **Milestone 3**, on the board as Todo, with GitHub's blocked-by links. The issues are the source of truth from here.
 
-| | Repo | Issue | Blocked by | Who | Priority |
-|---|---|---|---|---|---|
-| A | contracts | Show when a scenario step is being applied | | Filip | High |
-| B | sandbox | Add checks, apply and manifests to `SandboxClient` and the fake | | Filip | High |
-| C | api | Write the scenario "Fix a broken ingress" | | Filip | High |
-| D | sandbox | Run a step's checks in the harness | B | Filip | High |
-| E | sandbox | Apply and read manifests in the harness | B | Filip | High |
-| F | sandbox | Show Ingress in the topology | | Filip | High |
-| G | sandbox | Put a small set of images on the nodes | | Filip | High |
-| H | sandbox | Add the missing shell tools and an editor | | Filip | Medium |
-| I | sandbox | Limit how much disk a sandbox can use | | Filip | Medium |
-| J | sandbox | Show when `cp`'s API server is down | | Filip | Low |
-| K | docs | Design the `kube-system` switch | | Filip | Low |
-| L | web | Hide `kube-system` on the diagram | K | Filip | Low |
-| M | api | Write the scenario "Stop a crash loop" | D, E, G | Filip | Medium |
-| N | api | Prove every scenario in CI | C, D, E, O | Filip | Medium |
-| O | api | Load scenarios and list them | C | Matea | High |
-| P | api | Remember progress per account | O | Matea | Medium |
-| Q | web | Show scenarios on Home | O | Matea | High |
-| R | api | Run a scenario's steps | A, B, O | Angela | High |
-| S | api | Reset a step | R | Angela | High |
-| T | web | Add the scenario panel | R | Angela | High |
-| U | api | Read and apply manifests from the inspector | B | Matea | Medium |
-| V | web | Add the inspector with Apply | U | Matea | Medium |
+| Issue | Blocked by | Who | Priority |
+|---|---|---|---|
+| contracts#26 Show when a scenario step is being applied |  | Filip | High |
+| sandbox#55 Add checks, apply and manifests to `SandboxClient` and the fake |  | Filip | High |
+| api#44 Write the scenario "Fix a broken ingress" |  | Filip | High |
+| sandbox#56 Run a step's checks in the harness | sandbox#55 | Filip | High |
+| sandbox#57 Apply and read manifests in the harness | sandbox#55 | Filip | High |
+| sandbox#58 Show Ingress in the topology |  | Filip | High |
+| sandbox#59 Put a small set of images on the nodes |  | Filip | High |
+| sandbox#60 Add the missing shell tools and an editor |  | Filip | Medium |
+| sandbox#61 Limit how much disk a sandbox can use |  | Filip | Medium |
+| sandbox#62 Show when cp's API server is down |  | Filip | Low |
+| docs#10 Design the `kube-system` switch |  | Filip | Low |
+| web#39 Hide `kube-system` on the diagram | docs#10 | Filip | Low |
+| api#49 Write the scenario "Stop a crash loop" | sandbox#56, sandbox#57, sandbox#59, api#47 | Filip | Medium |
+| api#50 Prove every scenario in CI | api#44, sandbox#56, sandbox#57, api#45 | Filip | Medium |
+| api#45 Load scenarios and list them | api#44 | Matea | High |
+| api#46 Remember progress per account | api#45 | Matea | Medium |
+| web#40 Show scenarios on Home | api#45 | Matea | High |
+| api#47 Run a scenario's steps | contracts#26, sandbox#55, api#45 | Angela | High |
+| api#48 Reset a step | api#47 | Angela | High |
+| web#41 Add the scenario panel | api#47 | Angela | High |
+| api#51 Read and apply manifests from the inspector | sandbox#55 | Matea | Medium |
+| web#42 Add the inspector with Apply | api#51 | Matea | Medium |
 
 That's 14 for Filip, 3 for Angela and 5 for Matea.
 
@@ -178,8 +178,8 @@ That's 14 for Filip, 3 for Angela and 5 for Matea.
 
 | Risk | What we do |
 |---|---|
-| More images make every boot slower. Booting already limits `oracle` to 2 sandboxes. | Measure in issue G. If a boot takes over 15 seconds longer, the second nginx version goes. |
-| Checks load the workstation, which has one CPU | Measure `kubectl`'s cost in issue D. If it's too high, read through the harness's `kubectl proxy`. |
+| More images make every boot slower. Booting already limits `oracle` to 2 sandboxes. | Measure in sandbox#59. If a boot takes over 15 seconds longer, the second nginx version goes. |
+| Checks load the workstation, which has one CPU | Measure `kubectl`'s cost in sandbox#56. If it's too high, read through the harness's `kubectl proxy`. |
 | A namespace hangs while it's deleted, so Reset never ends | Reset gives up after 60 seconds and offers Start over. |
 | Learners change things outside the scenario's namespaces | Reset doesn't undo that. Start over does, and the panel says so. |
 | Angela waits on Matea's catalog | It's Matea's first issue, and Angela has api#37 meanwhile. |
