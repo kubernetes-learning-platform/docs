@@ -194,7 +194,7 @@ Health: `MapHealthChecks("/healthz")`, not a controller.
 | Persistence | `AppDbContext` (EF Core + Npgsql), `EventStore`, migrations | Tables below. |
 | Auth | `IAuthProvider`, `NameOnlyAuthProvider` | Name only for now: the name is the account (DECIDED for Milestone 1). A sturdier mechanism is planned later (OPEN). Anyone who types a name gets that account; that's an accepted risk (§10). Details under **Sign-in** below. |
 
-**Scenarios library** (`KubernetesLearning.Scenarios`, Filip). No LLM dependency, so everything here works with the helper off (CALL):
+**Scenarios library** (`KubernetesLearning.Scenarios`, Angela and Matea from Milestone 3; Filip reviews). No LLM dependency, so everything here works with the helper off (CALL):
 
 | Area | Classes | Role |
 |---|---|---|
@@ -667,8 +667,8 @@ Milestones are named Milestone 1, Milestone 2 and so on, and each one is planned
 | | Filip | Angela and Matea, by feature |
 |---|---|---|
 | **Milestone 1** (planned) | `SandboxClient` and the fake first; `envmgr`, the harness and exec, on the process provider and then a real sandbox with Sysbox node machines on the staging sandbox host, through the `SysboxProvider`; re-adoption after restart; releases in CI; the dev Compose (tests move to Milestone 2 or 3) | Sign-in and sessions; the live lab on the fake sandbox: the session socket, the event log with `Resync`, the topology canvas |
-| **Milestone 2** (draft) Scenarios | Join the halves: `api` on the real sandbox. The `QemuProvider` and template if the course VM has KVM. Harness PTY, checks and reset; `ScenarioRunner`; the first scenario; RabbitMQ + `jobs.proto`; the `envmgr` consumers; the course VM set up, first deploy of the stack | Scenario and progress endpoints, queue integration, `queued` state, PTY plumbing, batched terminal writes, idle reaper; home screen with scenarios, scenario panel (goal, checks, hints, reset), xterm.js terminal, queued state |
-| **Milestone 3** (draft) Live view | Watchers → `TopologyModel` → snapshot/diff, including Ingress | `TopologyCache` on real data; the real canvas, Monaco inspector + Apply |
+| **Milestone 2** (done, [plan](plans/milestone-2.md)) | A real sandbox in the browser: the harness's terminal and watchers, `envmgr`'s queue consumer, the Helm chart, the stack's deploy, the public site | GitHub and Google sign-in, the queue, the terminal, live sessions on the real sandbox, the idle reaper |
+| **Milestone 3** (planned, [plan](plans/milestone-3.md)) Scenarios | Checks, apply and Ingress in the harness, images and tools in the sandbox, the first two scenarios and the CI job that proves them | The Scenarios library, the scenario panel, progress, Home with scenarios, the inspector and Apply |
 | **Milestone 4** (draft) Helper | Agent loop, `ILlmClient`, tools, `ask_user`, `reset_step`, view tools, fault tools + ledger, token budget | `AgentRunner` in `LiveSession`, `HelperState`, Stop, LLM limits, chat streaming; chat panel with streaming, question card, intent-driven camera and notes on the canvas |
 | **Milestone 5** (draft) Scenarios + scale | `scenarios` repo, the full 3–5 scenarios, CI scenario tests, traffic probe, recorded fallback sessions | Load test, `EventsController`; timeline + replay, traffic animation, polish |
 

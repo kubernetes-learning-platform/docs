@@ -293,8 +293,8 @@ The full list is in [platform → Conventions](https://github.com/kubernetes-lea
 | Milestone | Demoable result |
 |---|---|
 | **Milestone 1** | A real sandbox with three node machines comes up from the `sbx` CLI on the team's staging sandbox host, and commands run over the harness WebSocket. In the browser, you sign in, start a session and watch the fake cluster live on the canvas ([plan](plans/milestone-1.md)) |
-| **Milestone 2** Scenarios | The two halves joined: one click starts a queued real sandbox; a real terminal; the first scenario with checks and reset, no LLM needed; the stack is deployed on the course VM |
-| **Milestone 3** Live view | Real topology from the cluster's watch streams, including Ingress; YAML inspector |
+| **Milestone 2** A real sandbox in the browser | On the public site, behind GitHub and Google sign-in, one click starts a queued real sandbox with a real terminal and a live diagram of the real cluster |
+| **Milestone 3** Scenarios | A learner picks a scenario on Home, fixes it in the terminal or the YAML inspector, and watches the checks pass, with hints and reset and no LLM ([plan](plans/milestone-3.md)) |
 | **Milestone 4** Helper | The optional helper: typed tools, streamed answers, demonstrations with feedback questions, an agent-driven camera |
 | **Milestone 5** Scenarios + scale | The full 3–5 scenarios, the `scenarios` repo, a load test, timeline + replay, traffic animation |
 
