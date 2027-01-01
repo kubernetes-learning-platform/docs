@@ -75,7 +75,7 @@ Goals, hints and wording are drafts for Filip's issues.
 | Checks | Service `web` exists in `shop` · the site answers 200 | The Deployment has all its replicas ready |
 | Images | nginx | busybox |
 
-**Check first:** the design's text says the site returns 503. k3s's Traefik may answer 404 when the Service is missing. The goal's text has to match what the learner really sees.
+**Checked** on 2027-01-01 with the nodes' k3s: Traefik answers 404 when the Service is missing and 503 when its selector matches no pod. So step 1 says 404 and step 2 says 503. The design's boards still say 503 for both.
 
 ## 5. What each repo gets
 
