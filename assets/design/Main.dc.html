@@ -203,7 +203,7 @@ body{margin:0}
 <div class="elabel" style="position: absolute; left: 448px; top: 110px">{{m.selLabel}}</div>
 <div class="nlabel" style="position: absolute; left: 30px; top: 148px"><b>cp</b>control plane</div>
 <div class="nstat c-ok" style="position: absolute; left: 154px; top: 148px; width: 64px"><i class="g g-dot"></i>Ready</div>
-<div class="nnote" style="position: absolute; left: 30px; top: 190px; width: 188px">7 system pods, hidden by the namespace filter</div>
+<div class="nnote" style="position: absolute; left: 30px; top: 190px; width: 188px">{{sysNote}}</div>
 <div class="nfoot" style="position: absolute; left: 30px; top: 308px">10.0.0.10</div>
 <div class="nlabel" style="position: absolute; left: 266px; top: 148px"><b>w1</b>worker</div>
 <div class="nstat c-ok" style="position: absolute; left: 390px; top: 148px; width: 64px"><i class="g g-dot"></i>Ready</div>
@@ -257,7 +257,7 @@ body{margin:0}
 <span><i class="g g-ring c-3" style="margin: 0 8px"></i>Not matched by the selector</span>
 </div>
 </sc-if>
-<div class="float fl-br"><span class="tray"><button class="ibtn" type="button" aria-label="Zoom out" onClick="{{zoomOut}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"></path></svg></button><span class="small num" style="width: 40px; text-align: center; color: var(--text-2)">{{zoomLabel}}</span><button class="ibtn" type="button" aria-label="Zoom in" onClick="{{zoomIn}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M8 4v8"></path></svg></button><button class="ibtn" type="button" aria-label="Fit the cluster in view" onClick="{{zoomFit}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"></path></svg></button></span><button class="{{legendBtn}}" type="button" aria-label="Show or hide the legend" aria-pressed="{{legend}}" onClick="{{toggleLegend}}" style="background: var(--raised)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2a1.9 1.9 0 1 1 2.7 1.9c-.6.3-.9.8-.9 1.4"></path><path d="M8 11.8v.1"></path></svg></button></div>
+<div class="float fl-br"><button class="btn btn-sm" type="button" aria-pressed="{{sys}}" title="Show or hide what Kubernetes itself runs, in kube-system" onClick="{{toggleSys}}" style="color: {{sysColor}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{sysIcon}}"></path></svg>System pods</button><span class="tray"><button class="ibtn" type="button" aria-label="Zoom out" onClick="{{zoomOut}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"></path></svg></button><span class="small num" style="width: 40px; text-align: center; color: var(--text-2)">{{zoomLabel}}</span><button class="ibtn" type="button" aria-label="Zoom in" onClick="{{zoomIn}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8M8 4v8"></path></svg></button><button class="ibtn" type="button" aria-label="Fit the cluster in view" onClick="{{zoomFit}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3"></path></svg></button></span><button class="{{legendBtn}}" type="button" aria-label="Show or hide the legend" aria-pressed="{{legend}}" onClick="{{toggleLegend}}" style="background: var(--raised)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 6.2a1.9 1.9 0 1 1 2.7 1.9c-.6.3-.9.8-.9 1.4"></path><path d="M8 11.8v.1"></path></svg></button></div>
 </section>
 
 <div class="{{splitCls}}" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize terminal" aria-controls="lab-term" aria-valuemin="160" aria-valuemax="{{thMax}}" aria-valuenow="{{th}}" aria-valuetext="{{thText}}" onPointerDown="{{splitDown}}" onPointerMove="{{splitMove}}" onPointerUp="{{splitUp}}" onPointerCancel="{{splitUp}}" onDoubleClick="{{splitReset}}" onKeyDown="{{splitKey}}"><i class="tsplit-grip" aria-hidden="true"></i></div>
@@ -1020,6 +1020,7 @@ const hints = sc.hints.slice(0, shown).map((t) => ({ t: t }));
 const zooms = [0.7, 0.85, 1, 1.15, 1.3];
 const zi = pick(s.zi, 2);
 const legend = !!s.legend;
+const sys = !!s.sys;
 
 let inspFootMsg = dirty ? '1 line changed' : 'No changes to apply';
 if (acting) { inspFootMsg = 'Read-only while the helper is driving'; }
@@ -1097,6 +1098,8 @@ showFoot: showCluster && !replay && !done,
 nextOff: passed < checks.length,
 
 zoom: zooms[zi], zoomLabel: Math.round(zooms[zi] * 100) + '%',
+sys: sys, sysColor: sys ? 'var(--text)' : 'var(--text-2)', sysNote: sys ? 'coredns, traefik, metrics-server and 4 more' : '',
+sysIcon: sys ? 'M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8ZM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4' : 'M2.5 2.5l11 11M6.6 6.6a2 2 0 0 0 2.8 2.8M4.6 4.7C2.6 5.9 1.5 8 1.5 8S4 12.5 8 12.5c1.2 0 2.3-.4 3.2-.9M6.8 3.6c.4-.1.8-.1 1.2-.1 4 0 6.5 4.5 6.5 4.5s-.6 1.1-1.7 2.2',
 legend: legend, legendBtn: 'ibtn' + (legend ? ' is-on' : ''),
 hasChange: !!sc.change && !popPod,
 chg: sc.change ? { who: sc.change[0], from: sc.change[1], to: sc.change[2], ago: sc.change[3] } : { who: '', from: '', to: '', ago: '' },
@@ -1164,7 +1167,8 @@ startOver: () => { this.stopTimers(); set(fresh); },
 zoomIn: () => set({ zi: Math.min(zooms.length - 1, zi + 1) }),
 zoomOut: () => set({ zi: Math.max(0, zi - 1) }),
 zoomFit: () => set({ zi: 2 }),
-toggleLegend: () => set({ legend: !legend })
+toggleLegend: () => set({ legend: !legend }),
+toggleSys: () => set({ sys: !sys })
 };
 }
 }

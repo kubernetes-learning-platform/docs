@@ -2,7 +2,7 @@
 
 How the app looks and speaks. Every screen in `web` follows this page.
 
-- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12, the sign-in states added and the copy reworded 2026-12-19, the terminal's controls and tabs added 2026-12-21): the screens, a component sheet, a token sheet and a sheet for the terminal. Anyone with the link can open it.
+- **Source:** the [Kubernetes lab interface](https://claude.ai/artifact/LTqCYa9CfJUoBPra1nRER5) design by Filip (2026-11-12, the sign-in states added and the copy reworded 2026-12-19, the terminal's controls and tabs added 2026-12-21, the system pods switch added 2027-01-01): the screens, a component sheet, a token sheet and a sheet for the terminal. Anyone with the link can open it.
 - **Copy for tools:** [`assets/design/`](assets/design/) has the same screens as HTML and their stylesheet, [`app.css`](assets/design/app.css), so a coding agent can read exact sizes and markup. Don't edit these files. Change the design first, then copy it here again.
 - **In code:** `web/src/theme/` holds these values. `constants.ts` has the tokens and `theme.ts` turns them into the MUI theme.
 - **Precedence:** when this page and the design disagree, the design wins; fix this page. [ARCHITECTURE](ARCHITECTURE.md) and [FEATURES](FEATURES.md) decide what the app does, and the design decides how it looks.
@@ -106,6 +106,7 @@ Drawn only from cluster state (ARCHITECTURE §4.4). On a dotted background:
 - **Pods** are cards in their node's lane, with a status shape, the name in mono and the status in words. The outline repeats the state: solid when running, dashed when pending, heavier when failing, dotted with the name struck through when terminating.
 - **Ingress, Service, Deployment and ReplicaSet** are cards outside the lanes, with the kind above the name.
 - **Edges:** solid for "Routes traffic to", dashed for "Manages". An edge to something that doesn't exist ends in a cross at an empty dashed outline. On each line from a Service, a shape says whether that pod is a ready endpoint, not ready, or not matched by the selector, which is written beside it.
+- **System pods:** everything in `kube-system` is left out, with its lines, so the learner's own resources fill the diagram without gaps. A small raised button at the bottom right, beside the zoom controls and the legend, shows and hides it: "System pods", with an open eye and `--text` when they're shown, a crossed-out eye and `--text-2` when they aren't. It's a toggle (`aria-pressed`), its tooltip is "Show or hide what Kubernetes itself runs, in kube-system", and the browser remembers the choice. With nothing in `kube-system`, it isn't there.
 - **Selection** is a white outline, and opens the resource in the inspector.
 - **A status change** draws one ring around the card. A tag such as "8s ago" sits on its corner for ten seconds, and the same change is written out in the canvas's bottom left corner.
 - **An injected fault** gets a white "Fault injected" badge, never red, so it doesn't read as a second failure.
