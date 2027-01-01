@@ -2,7 +2,7 @@
 
 > A live Kubernetes lab with an optional AI helper. Learners work on a real, disposable cluster and see every change as it happens.
 
-University team project · demo only · hosted on one course-provided VM, reached over Tailscale · "kubernetes-learning" is a placeholder name
+University team project · demo only · public, with sign-in for listed people · "kubernetes-learning" is a placeholder name
 
 ---
 
@@ -26,7 +26,7 @@ The sandbox is deleted when the session ends.
   <img src="assets/diagrams/system-map-light.svg" width="100%" alt="The whole system. A browser in the tailnet reaches the Traefik proxy on the course VM, which serves web and forwards to api. api uses Postgres, RabbitMQ and an LLM API, and reaches envmgr on the same VM. envmgr relays to the harness inside a sandbox VM, which drives three Sysbox node machines.">
 </picture>
 
-A browser in the team's Tailscale tailnet connects to the stack on the course-provided VM. The same VM runs `envmgr` and one sandbox per session.
+A browser opens the public site, and the stack on `hetzner` answers. `oracle` runs `envmgr` and one sandbox per session. The diagram shows the plan for the course-provided VM, where one machine runs both.
 
 | Component | Responsibility |
 |---|---|
@@ -50,7 +50,9 @@ We write `web`, `api`, `envmgr` and `harness`. Postgres, RabbitMQ and Traefik co
 
 ### Hosting
 
-One **course-provided VM** (16 vCPU, 32 GB RAM) runs everything. Nothing is public: the VM is reached over **Tailscale**, and Traefik serves the app on our own domain with a certificate from the DNS-01 challenge. The details are in [ARCHITECTURE §3.1](ARCHITECTURE.md#31-hosting), [ADR 0003](adr/0003-course-vm-hosting.md) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md).
+There is **one environment**, on two of Filip's machines: the stack runs on `hetzner`, and `envmgr` and the sandboxes on `oracle`. Every release deploys itself there ([ADR 0006](adr/0006-staging-and-infra-as-code.md)). Traefik serves the app to the internet on our own domain, with a certificate from the DNS-01 challenge, and only listed people can sign in ([ADR 0007](adr/0007-public-app-with-provider-sign-in.md)). The two machines reach each other over **Tailscale**. The details are in [ARCHITECTURE §3.1](ARCHITECTURE.md#31-hosting) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md).
+
+If the **course-provided VM** (16 vCPU, 32 GB RAM) arrives, the environment moves there ([ADR 0003](adr/0003-course-vm-hosting.md)). The plan for it:
 
 | On the VM | Runs |
 |---|---|
@@ -58,7 +60,7 @@ One **course-provided VM** (16 vCPU, 32 GB RAM) runs everything. Nothing is publ
 | **envmgr** | A systemd service on the host, because it needs `/dev/kvm` and libvirt |
 | **The sandboxes** | One per session, on an isolated network: a QEMU/libvirt VM if the VM supports nested virtualization (OPEN until checked), with three Sysbox node machines inside ([ADR 0004](adr/0004-node-machines-in-the-sandbox.md)). |
 
-The demo laptop, the team and the graders use the app from devices in the tailnet.
+The demo laptop, the team and the graders open the public site. Nobody needs Tailscale to use it.
 
 ### Services
 
@@ -70,7 +72,7 @@ The demo laptop, the team and the graders use the app from devices in the tailne
 | **harness** | .NET 10 Native AOT | inside every sandbox | Frame router → `Exec`, `Pty`, `File`, `Fault`, `Check` handlers + Kubernetes/Docker watchers |
 | Postgres | off the shelf | The stack on the VM | Users, sessions, progress, append-only event log |
 | RabbitMQ | off the shelf | The stack on the VM | Sandbox start and teardown requests only; live streams stay direct |
-| Traefik | off the shelf | The stack on the VM | `/` → web, `/api` + `/ws` → api, HTTPS on the Tailscale address only |
+| Traefik | off the shelf | The stack on the VM | `/` → web, `/api` + `/ws` → api, HTTPS on the public address |
 
 ---
 
@@ -141,7 +143,7 @@ See [ARCHITECTURE §6.1](ARCHITECTURE.md#61-who-drives-decided-adr-0002) and [FE
 | [FEATURES.md](FEATURES.md) | Every feature, explained twice: what the user sees and how it works technically |
 | [DESIGN.md](DESIGN.md) | How the app looks and speaks: colors, type, components, status shapes, the diagram and every screen |
 | [PROJECT-BRIEF.md](PROJECT-BRIEF.md) | The original brief: product intent, sandbox design, agent tools, rejected alternatives |
-| [adr/](adr/) | Architecture decision records, one per decision. [0001](adr/0001-hosting-and-harness-transport.md): the WebSocket-only harness; its hosting plan is superseded by 0003. [0002](adr/0002-learner-driven-scenarios-and-scale-target.md): learner-driven scenarios, the optional helper, RabbitMQ, the 30-sandbox design target. [0003](adr/0003-course-vm-hosting.md): one course-provided VM runs the stack and the sandboxes, reached over Tailscale. [0004](adr/0004-node-machines-in-the-sandbox.md): cluster nodes are Sysbox machines inside the sandbox VM, which is the workstation. [0005](adr/0005-stack-on-k3s-with-helm.md): the stack runs as a Helm chart on single-node k3s (Proposed). [0006](adr/0006-staging-and-infra-as-code.md): staging on two hosts, every machine set up with Ansible from the private `infra` repo |
+| [adr/](adr/) | Architecture decision records, one per decision. [0001](adr/0001-hosting-and-harness-transport.md): the WebSocket-only harness; its hosting plan is superseded by 0003. [0002](adr/0002-learner-driven-scenarios-and-scale-target.md): learner-driven scenarios, the optional helper, RabbitMQ, the 30-sandbox design target. [0003](adr/0003-course-vm-hosting.md): one course-provided VM runs the stack and the sandboxes, reached over Tailscale. [0004](adr/0004-node-machines-in-the-sandbox.md): cluster nodes are Sysbox machines inside the sandbox VM, which is the workstation. [0005](adr/0005-stack-on-k3s-with-helm.md): the stack runs as a Helm chart on single-node k3s (Proposed). [0006](adr/0006-staging-and-infra-as-code.md): one environment on two hosts, every machine set up with Ansible from the private `infra` repo. [0007](adr/0007-public-app-with-provider-sign-in.md): the app is public, behind GitHub and Google sign-in |
 | [plans/](plans/) | Plans for upcoming work. [schema-v0.1](plans/schema-v0.1.md): every message of contracts v0.1, file by file. [milestone-1](plans/milestone-1.md): what Milestone 1 builds in each repo, and in what order. [staging-and-infra](plans/staging-and-infra.md): the staging hosts, the pipelines and the Ansible playbook, with its [implementation plan](plans/staging-and-infra-implementation.md). [helm-chart](plans/helm-chart.md): how the stack is packaged, deployed and rolled back on k3s. [work-queue](plans/work-queue.md): the RabbitMQ queues `api` and `envmgr` share, with their settings and rules |
 
 [`assets/diagrams/generate.py`](assets/diagrams/generate.py) draws the diagrams. To change one, edit its definition there and run the script.
@@ -241,7 +243,7 @@ Requirements:
 - Docker Desktop (OrbStack on a Mac), for the dev Compose
 - The GitHub CLI (`gh`), signed in as a member of the organization, for the `contracts` packages (below)
 
-You don't need KVM for day-to-day development. `api` runs against a **fake sandbox** that plays a scripted cluster, on Windows and macOS. Real sandboxes run on the team's staging sandbox host until the course VM arrives ([ADR 0006](adr/0006-staging-and-infra-as-code.md)), so no VM runs on your machine. To open the deployed app, join the team's Tailscale tailnet; ask Filip for an invite.
+You don't need KVM for day-to-day development. `api` runs against a **fake sandbox** that plays a scripted cluster, on Windows and macOS. Real sandboxes run on `oracle` ([ADR 0006](adr/0006-staging-and-infra-as-code.md)), so no VM runs on your machine. The deployed app is public; to sign in, ask Filip to add your GitHub or Google email to the list.
 
 ### The contracts packages
 

@@ -1,6 +1,6 @@
 # kubernetes-learning — Architecture & Repository Plan
 
-> Planning output, 2026-11-02, updated by four decision records. [ADR 0001](adr/0001-hosting-and-harness-transport.md): the harness speaks WebSocket only (its hosting plan is superseded). [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md): the learner drives, the agent is an optional helper that acts when asked, scenarios replace lessons, RabbitMQ handles sandbox start and teardown, and the design target is 30 concurrent sandboxes. [ADR 0003](adr/0003-course-vm-hosting.md): one course-provided VM runs the stack, `envmgr` and the sandboxes, and is reached over Tailscale. [ADR 0004](adr/0004-node-machines-in-the-sandbox.md): the cluster nodes are Sysbox system containers inside the sandbox VM, and the VM is the learner's workstation. Builds on the original brief in [PROJECT-BRIEF.md](PROJECT-BRIEF.md), which is still the source for the cluster design and the agent tool list. This document decides **how the work is split into repos, services, machines and code**.
+> Planning output, 2026-11-02, updated by the decision records. [ADR 0001](adr/0001-hosting-and-harness-transport.md): the harness speaks WebSocket only (its hosting plan is superseded). [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md): the learner drives, the agent is an optional helper that acts when asked, scenarios replace lessons, RabbitMQ handles sandbox start and teardown, and the design target is 30 concurrent sandboxes. [ADR 0003](adr/0003-course-vm-hosting.md): one course-provided VM runs the stack, `envmgr` and the sandboxes, and is reached over Tailscale. [ADR 0004](adr/0004-node-machines-in-the-sandbox.md): the cluster nodes are Sysbox system containers inside the sandbox VM, and the VM is the learner's workstation. [ADR 0006](adr/0006-staging-and-infra-as-code.md): until the course VM arrives, one environment on two of Filip's machines runs everything, and every release deploys itself there. [ADR 0007](adr/0007-public-app-with-provider-sign-in.md): the app is public, behind GitHub and Google sign-in. Builds on the original brief in [PROJECT-BRIEF.md](PROJECT-BRIEF.md), which is still the source for the cluster design and the agent tool list. This document decides **how the work is split into repos, services, machines and code**.
 >
 > **"kubernetes-learning" is a placeholder name** (the old working name is dropped). See [§12](#12-naming) for where the name appears and when to replace it.
 >
@@ -15,7 +15,7 @@
 | **Repos** | **7** | `docs` (parent), `contracts`, `sandbox`, `api`, `web`, `platform`, and the private `infra`. An eighth, `scenarios`, is created once the flow is up and working (DECIDED). |
 | **Services we write** | **4** | `web`, `api`, `envmgr`, `harness` |
 | **Off-the-shelf services** | **3** | Postgres, Traefik (reverse proxy, DECIDED; Caddy in local dev), RabbitMQ (sandbox start and teardown, DECIDED) |
-| **Machines** | **1 + 2** | One course-provided VM (16 vCPU, 32 GB) runs the stack, `envmgr` and the sandboxes as prod. It is reached over Tailscale. Two of Filip's machines are staging ([ADR 0006](adr/0006-staging-and-infra-as-code.md)). |
+| **Machines** | **2** | One environment on two of Filip's machines: `hetzner` runs the stack, and `oracle` runs `envmgr` and the sandboxes ([ADR 0006](adr/0006-staging-and-infra-as-code.md)). It moves to the course-provided VM (16 vCPU, 32 GB) if that arrives. |
 | **Libraries we write** | **4** | Contracts (C# + TS), SandboxClient, Scenarios, Agent |
 | **REST controllers** | **4** | Auth, Sessions, Scenarios, Events (+ 1 WebSocket endpoint) |
 | **gRPC services** | **1** | EnvironmentManagerService (in `envmgr`) |
@@ -29,11 +29,11 @@
 | **Product** | **One click gives you a ready cluster and a real terminal, with full `kubectl` freedom.** You start with a scenario or a blank cluster (CALL). | The learner drives. Everything except the helper works with no LLM. |
 | **Helper** | **Optional, and acts only when asked.** It shows every command, then asks feedback questions it writes itself. | A helper turn only starts from a learner's message or answer. There's no control lock and no take-control step (§6.1). |
 | **Scenarios** | **3–5 from simple to complex, one folder each, on one shared sandbox template.** Automatic checks on real behaviour, and reset goes back to the step's start. | Adding a scenario is a folder and a PR. The list, and whether Helm is included, are decided later (OPEN). |
-| **Demo shape** | **Final demo by June 2027**, on a projector from Filip's laptop with the stack and sandboxes on the course VM, plus 1–2 extra sessions for graders to try | Tailnet only (graders try from a device in the tailnet) · no spectator mode · light auth is enough · the mobile layout is nice-to-have |
+| **Demo shape** | **Final demo by June 2027**, on a projector from Filip's laptop, on the public site, plus 1–2 extra sessions for graders to try | Graders open the public site, with their email on the list ([ADR 0007](adr/0007-public-app-with-provider-sign-in.md)) · no spectator mode · the mobile layout is nice-to-have |
 | **Scale** | **Design target: 30 concurrent sandboxes.** Provision only what the demo needs. | A capacity cap and a wait line, no single-host assumptions, a load test in Milestone 5 (§3.3). Multiple `api` instances, high availability and autoscaling stay out of scope. |
 | **Work queue** | **RabbitMQ for sandbox start and teardown only.** | Requests wait for capacity and survive `envmgr` restarts. Live streams stay direct. |
 | **Progress** | **Saved per account.** No admin tools. | The home screen shows what you've finished and what's next. |
-| **Hosting** (2026-11-14, [ADR 0003](adr/0003-course-vm-hosting.md)) | **One course-provided VM runs everything, reached over Tailscale.** The stack is a Helm chart on single-node k3s, and Traefik serves our domain with a DNS-01 certificate ([ADR 0005](adr/0005-stack-on-k3s-with-helm.md)). Sandboxes are VMs if the course VM has nested virtualization (OPEN), with Sysbox node machines inside ([ADR 0004](adr/0004-node-machines-in-the-sandbox.md)). | Nothing is public, so light auth stays enough. `api` and `envmgr` share a machine. vsock is gone ([ADR 0001](adr/0001-hosting-and-harness-transport.md)): the harness speaks WebSocket for every provider. |
+| **Hosting** (2026-12-19, [ADR 0006](adr/0006-staging-and-infra-as-code.md)) | **One environment, `hetzner` and `oracle`, and every release deploys itself to it.** It moves to the course-provided VM ([ADR 0003](adr/0003-course-vm-hosting.md)) if that arrives. The stack is a Helm chart on single-node k3s, and Traefik serves our domain with a DNS-01 certificate ([ADR 0005](adr/0005-stack-on-k3s-with-helm.md)). Sandboxes are VMs if the course VM has nested virtualization (OPEN), with Sysbox node machines inside ([ADR 0004](adr/0004-node-machines-in-the-sandbox.md)). | The app is public, so it has real sign-in ([ADR 0007](adr/0007-public-app-with-provider-sign-in.md)). `api` and `envmgr` are on different machines and talk over Tailscale. vsock is gone ([ADR 0001](adr/0001-hosting-and-harness-transport.md)): the harness speaks WebSocket for every provider. |
 | **BYO repo** | **Stretch goal** | MVP sandboxes are fully offline. Registry/package egress, building in the sandbox and opening apps in the browser all come after Milestone 5. |
 | **Traffic** | **Static edges + scenario probe** | `routes-to` edges come from Endpoints. demo-web replies with its pod name, and a probe pod lets the canvas animate hits per pod. No network plugin changes. |
 
@@ -100,25 +100,24 @@ All seven live in the GitHub organization [`kubernetes-learning-platform`](https
 
 Everything in the brief's §2–§5 still holds, except hosting, which [ADR 0003](adr/0003-course-vm-hosting.md) replaces, the harness transport, which [ADR 0001](adr/0001-hosting-and-harness-transport.md) replaces, and the product shape, which [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md) replaces. Additions from this plan:
 
-- **Reverse proxy:** k3s's bundled Traefik (DECIDED, [ADR 0005 §2](adr/0005-stack-on-k3s-with-helm.md#2-ingress-k3ss-bundled-traefik-decided)), and Caddy with the same three routes in local dev. One origin for the browser: `/` → web, `/api/*` and `/ws/*` → api. Cookies stay same-origin and there's no CORS setup. It listens only on the VM's Tailscale address and serves our Cloudflare domain with a certificate that cert-manager gets through the DNS-01 challenge (DECIDED, [ADR 0003 §2](adr/0003-course-vm-hosting.md#2-access-over-tailscale-served-on-our-own-domain-decided)). HTTPS still matters inside the tailnet: browsers only give secure contexts (clipboard, `crypto.randomUUID`) to HTTPS pages. It's off-the-shelf like Postgres, so the DECIDED rule "only web and api are images we build" still holds.
+- **Reverse proxy:** k3s's bundled Traefik (DECIDED, [ADR 0005 §2](adr/0005-stack-on-k3s-with-helm.md#2-ingress-k3ss-bundled-traefik-decided)), and Caddy with the same three routes in local dev. One origin for the browser: `/` → web, `/api/*` and `/ws/*` → api. Cookies stay same-origin and there's no CORS setup. It listens on `hetzner`'s public address (DECIDED, [ADR 0007](adr/0007-public-app-with-provider-sign-in.md)) and serves our Cloudflare domain with a certificate that cert-manager gets through the DNS-01 challenge (DECIDED, [ADR 0005 §3](adr/0005-stack-on-k3s-with-helm.md#3-tls-cert-manager-with-cloudflare-dns-01-decided)). The app needs HTTPS for more than privacy: browsers only give secure contexts (clipboard, `crypto.randomUUID`) to HTTPS pages. It's off-the-shelf like Postgres, so the DECIDED rule "only web and api are images we build" still holds.
 - **Harness traffic reaches api through envmgr** (brief §5's recommendation, adopted as CALL). envmgr relays each harness connection as one bidirectional gRPC `Connect` stream per session. api has one code path regardless of provider, and the sandbox never needs a route to api.
 - **RabbitMQ for sandbox start and teardown only** (DECIDED). Starts arrive in bursts and capacity is limited, so requests wait in a work queue, and `envmgr` takes one only when it has room. Chat, tool calls, terminal, topology, checks and the event log never touch the broker: they're per-session, ordered and latency-sensitive, so they stream directly.
 
 ### 3.1 Hosting
 
-**DECIDED** by Filip, 2026-11-14 ([ADR 0003](adr/0003-course-vm-hosting.md)). One course-provided VM (16 vCPU, 32 GB RAM, full root access) runs everything.
+**DECIDED** by Filip, 2026-12-19 ([ADR 0006](adr/0006-staging-and-infra-as-code.md)). There is one environment, on two of Filip's machines, with no staging or prod. [ADR 0003](adr/0003-course-vm-hosting.md)'s course-provided VM (16 vCPU, 32 GB RAM, full root access) hasn't arrived. If it does, the environment moves there, and both rows below share that machine.
 
-| On the VM | Runs |
+| Host | Runs |
 |---|---|
-| **The stack** | `web`, `api`, Postgres and RabbitMQ from one Helm chart on single-node k3s, behind k3s's Traefik (DECIDED, [ADR 0005](adr/0005-stack-on-k3s-with-helm.md)) |
-| **`envmgr`** | A systemd service on the host, outside k3s, because it needs `/dev/kvm` and libvirt |
-| **The sandboxes** | One per session, of the type chosen in §3.2 |
+| **`hetzner`**, a cloud VM (x64, 2 vCPUs, 3.7 GB) | **The stack:** `web`, `api`, Postgres and RabbitMQ from one Helm chart on single-node k3s, behind k3s's Traefik (DECIDED, [ADR 0005](adr/0005-stack-on-k3s-with-helm.md)) |
+| **`oracle`**, a cloud VM (arm64, 2 cores, 12 GB) | **`envmgr`**, a systemd service on the host, and **the sandboxes**, one per session, from the `SysboxProvider` (§3.2) |
 
-- **Nothing is public.** The VM is in the team's **Tailscale** tailnet, and a tailnet ACL allows only SSH and the app's HTTPS port. No port is open to the internet. The demo laptop, the team and the graders use the app from devices in the tailnet.
-- **Our own domain.** A DNS-only Cloudflare record points at the VM's Tailscale address. Traefik listens only on that address, and cert-manager gets the certificate through DNS-01, so nothing has to reach it from the internet.
-- `api` reaches `envmgr`'s gRPC service on the same machine over plain HTTP/2, on an address only the stack can reach (CALL). The address still comes from each `ProvisionResult`, not from a single setting, so nothing assumes one sandbox host.
-- `envmgr` connects to RabbitMQ on the same machine with its own credentials (CALL). Sandboxes can't reach it.
-- Services bound to the Tailscale address must start after Tailscale.
+- **Only the app is public** (DECIDED, [ADR 0007](adr/0007-public-app-with-provider-sign-in.md)). Traefik's 80 and 443 on `hetzner` are open to the internet, and only listed people can sign in. Nobody needs Tailscale to use the app. Apart from SSH with a key, nothing else on either host answers from the internet.
+- **Our own domain.** A DNS-only Cloudflare record points at `hetzner`'s public address. cert-manager gets the certificate through DNS-01.
+- **The hosts reach each other over Tailscale.** `api` calls `envmgr`'s gRPC service on `oracle` over plain HTTP/2, on a port that admits only `hetzner` (CALL). The address still comes from each `ProvisionResult`, not from a single setting, so nothing assumes one sandbox host.
+- `envmgr` connects to RabbitMQ on `hetzner`'s Tailscale address with its own credentials (CALL). Sandboxes can't reach it.
+- Services bound to a Tailscale address must start after Tailscale.
 
 ### 3.2 Sandboxes and their network
 
@@ -144,7 +143,7 @@ The sandbox type depends on whether the VM supports nested virtualization (**OPE
 
 | Area | Decision |
 |---|---|
-| **Machines** | Two roles, the **stack** and the **sandbox host**, connected by configured addresses. Today both are the course VM. Nothing may assume they're the same machine, or that there's only one sandbox host. |
+| **Machines** | Two roles, the **stack** and the **sandbox host**, connected by configured addresses. Today they're `hetzner` and `oracle`. Nothing may assume they're the same machine, or different ones, or that there's only one sandbox host. |
 | **Capacity** | A hard cap per host, `Sandbox__MaxConcurrent`, set from that host's RAM. It counts every sandbox until it's destroyed. Over the cap, a session waits: `SessionStatus{queued, position}`. There is no warm pool ([Milestone 2 plan](plans/milestone-2.md)): every start is a cold one, and the starting screen shows its stages. |
 | **RAM** | The real limit. 4 GB per sandbox is an estimate: 30 would need about 120 GB before any sharing between identical clones. Measure real usage on the VM (platform#17), including KSM memory sharing between clones. |
 | **`api`** | One instance. 30 sessions should fit, and the load test confirms it. |
@@ -168,7 +167,7 @@ The sandbox type depends on whether the VM supports nested virtualization (**OPE
 
 | Controller | Routes | Purpose |
 |---|---|---|
-| `AuthController` | `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | Delegates to `IAuthProvider`. Name only for Milestone 1 (DECIDED); a sturdier mechanism later is **OPEN**, but the abstraction is fixed. |
+| `AuthController` | `GET /api/auth/methods` · `GET /api/auth/login/{provider}` · `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` | GitHub and Google sign-in on the deployed site, name only in local development (DECIDED, [ADR 0007](adr/0007-public-app-with-provider-sign-in.md)). The providers return to `/api/auth/callback/github` and `/api/auth/callback/google`, which their handlers own. |
 | `SessionsController` | `POST /api/sessions` (body: `scenarioId?`, none means a blank cluster; `repoUrl?` is stretch) · `GET /api/sessions` · `GET /api/sessions/{id}` · `DELETE /api/sessions/{id}` | Start/list/inspect/end. A start creates a `queued` session. Enforces one active session per user (DEFAULT). One scenario per session: picking another starts a new sandbox (CALL). |
 | `ScenariosController` | `GET /api/scenarios` · `GET /api/scenarios/{id}` | Scenario catalog for the home screen, with this account's progress. Goals and hint counts are included. Hint text arrives over the socket (`HintRequest`), and the `helper` notes and `solution` are never sent (CALL). |
 | `EventsController` | `GET /api/sessions/{id}/events?afterSeq=&limit=` | Event log pages for timeline + replay. Returns `application/x-protobuf` `EventBatch`. |
@@ -192,7 +191,8 @@ Health: `MapHealthChecks("/healthz")`, not a controller.
 | Realtime | `SessionSocketEndpoint`, `EventFanout`, `TopologyCache` | Assigns `seq`, **persists first, then broadcasts**, batching terminal output (about 50 ms) before writing it. Keeps the latest topology so a fresh socket gets a snapshot immediately. `Resync` replays from the store. |
 | Sandbox link | `LiveSession` + `SandboxClient` | `envmgr` is a separate process and can restart. If the `Connect` stream drops, the session goes `SessionStatus{reconnecting}`, in-flight tool calls fail with a retryable error, `SandboxClient` redials with backoff and jitter, and the fresh `TopologySnapshot` sent on reattach replaces the cached topology (flow 10). |
 | Persistence | `AppDbContext` (EF Core + Npgsql), `EventStore`, migrations | Tables below. |
-| Auth | `IAuthProvider`, `NameOnlyAuthProvider` | Name only for now: the name is the account (DECIDED for Milestone 1). A sturdier mechanism is planned later (OPEN). Anyone who types a name gets that account; that's an accepted risk (§10). Details under **Sign-in** below. |
+| Auth | `ExternalSignIn`, `Accounts`, `AllowedEmails`, `AuthCookie`, `NameOnlyAuthProvider` | One path for GitHub and Google, and the name-only login, which exists only in Development. Details under **Sign-in** below. |
+| Security | `SameOriginRule`, `SignInRateLimit`, `TrustedProxy` | What guards the public site, under **Sign-in** below |
 
 **Scenarios library** (`KubernetesLearning.Scenarios`, Angela and Matea from Milestone 3; Filip reviews). No LLM dependency, so everything here works with the helper off (CALL):
 
@@ -217,7 +217,8 @@ Health: `MapHealthChecks("/healthz")`, not a controller.
 **Database** (CALL):
 
 ```
-users           (id, display_name, auth_provider, auth_subject, created_at)   UNIQUE (auth_provider, auth_subject)
+users           (id, display_name, email?, created_at)   UNIQUE (email)   -- lower case; name-only accounts have none
+user_logins     (provider, subject, user_id, created_at)   PK (provider, subject)
 sessions        (id, user_id, sandbox_id?, sandbox_host?, scenario_id?, repo_url?, status, tokens_used, created_at, ended_at?)
                 UNIQUE (user_id) WHERE status IN ('queued', 'starting', 'live', 'reconnecting')   -- one active session per user
 session_events  (session_id, seq, at, kind, payload bytea)   PK (session_id, seq)  -- append-only
@@ -225,15 +226,19 @@ scenario_progress (user_id, scenario_id, step_id, status, helper_demonstrated, u
 data_protection_keys (id, friendly_name, xml)   -- ASP.NET Core Data Protection keys, via PersistKeysToDbContext
 ```
 
-`auth_provider` names the `IAuthProvider` that made the account (`name` for `NameOnlyAuthProvider`), and `auth_subject` is that provider's stable ID for the user. A later provider adds its own accounts without colliding with the name-based ones (CALL).
+`user_logins.provider` is `github`, `google` or `name`, and `subject` is the provider's stable ID for the user. An account can have several logins, so GitHub and Google with the same email reach one account (DECIDED).
 
-**Sign-in** (CALL unless marked):
+**Sign-in** (CALL unless marked; the decisions are in [ADR 0007](adr/0007-public-app-with-provider-sign-in.md) and the details in the [sign-in plan](plans/sign-in.md)):
 
-- **Names.** `display_name` is trimmed and must be 1–40 characters with no control characters, or login returns 400 with `Error{INVALID_ARGUMENT}`. The name-only provider's `auth_subject` is the trimmed name, case-folded with `ToUpperInvariant`, so "Alice", "alice " and "ALICE" are one account. `display_name` keeps the spelling from the first sign-in.
-- **Find or create** is one upsert (`INSERT … ON CONFLICT (auth_provider, auth_subject) DO NOTHING`, then a select), so two tabs signing in at once get the same account.
-- **Cookie.** ASP.NET Core cookie authentication: `HttpOnly`, `SameSite=Lax`, `Secure` outside local dev, sliding expiry of 7 days. Logout deletes it.
+- **Who gets in** (DECIDED). On the deployed site, a GitHub or Google account with a verified email on the list, `Auth__AllowedEmails`. Anyone else goes back to the login page and nothing is stored. The list is checked again on every request.
+- **Closed by default** (DECIDED). Every endpoint and the socket answer 401 without a valid cookie, except the sign-in routes and `/healthz`.
+- **Names.** In local development, `display_name` is trimmed and must be 1–40 characters with no control characters, or login returns 400 with `Error{INVALID_ARGUMENT}`. Names match without case, so "Alice", "alice " and "ALICE" are one account, which keeps the spelling from the first sign-in.
+- **Find or create** runs one sign-in at a time, under a Postgres advisory lock, so two tabs signing in at once get the same account.
+- **Cookie.** ASP.NET Core cookie authentication: `HttpOnly`, `SameSite=Lax`, `Secure` outside local dev, sliding expiry of 7 days, and 14 days after the sign-in at most (DECIDED). Logout deletes it.
 - **Keys survive restarts.** The cookie is encrypted with Data Protection keys, kept in `data_protection_keys`, so a redeploy or pod restart doesn't sign everyone out.
-- **Socket upgrade.** `/ws/sessions/{id}` checks that `Origin` is our own origin before it checks the cookie, against cross-site WebSocket hijacking. Then only the session's owner may connect (close code 1008).
+- **Same origin.** A change, or a socket upgrade, whose `Origin` isn't our own host gets 403. There's no CORS policy.
+- **Rate limit.** The provider sign-in routes allow 30 requests a minute per client address, then answer 429.
+- **Socket upgrade.** `/ws/sessions/{id}` answers 401 before the upgrade without a valid cookie. Only the session's owner may connect (close code 1008).
 
 `session_events.payload` is the serialized `ServerMessage`, so replay feeds the browser **exactly** what it saw live.
 
@@ -277,13 +282,13 @@ No REST controllers. **One gRPC service** on a host address only the stack can r
 - **Clone:** a linked clone per sandbox, a qcow2 file backed by the template, so creating one takes seconds. Domains are named `kl-sbx-<id>`, in a dedicated libvirt storage pool.
 - **Identity:** a cloud-init NoCloud seed with a static address on `10.67.0.0/24` and user-data that writes `/etc/kubernetes-learning/harness.env` (sandbox id, token, envmgr URL). Every clone is otherwise identical.
 
-Without KVM, the `SysboxProvider` runs the same node containers directly on the course VM, with a Sysbox workstation container per session ([ADR 0004 §4](adr/0004-node-machines-in-the-sandbox.md#4-without-kvm-decided-as-the-fallback)). Then `envmgr` stops node containers and reports their Docker events itself, because the workstation never gets the course VM's Docker socket. The staging sandbox host runs the same provider, so it's built first ([ADR 0006](adr/0006-staging-and-infra-as-code.md)).
+Without KVM, the `SysboxProvider` runs the same node containers directly on the course VM, with a Sysbox workstation container per session ([ADR 0004 §4](adr/0004-node-machines-in-the-sandbox.md#4-without-kvm-decided-as-the-fallback)). Then `envmgr` stops node containers and reports their Docker events itself, because the workstation never gets the course VM's Docker socket. `oracle` runs the same provider today, so it was built first ([ADR 0006](adr/0006-staging-and-infra-as-code.md)).
 
 **Internal services**:
 
 | Area | Classes | Role |
 |---|---|---|
-| Providers | `ISandboxProvider`, `SysboxProvider` (the staging sandbox host now, and the course VM's fallback without KVM), `QemuProvider` (the course VM, once platform#6 confirms KVM), `ProcessProvider` (tests and quick local runs) | Create / destroy / inspect / list |
+| Providers | `ISandboxProvider`, `SysboxProvider` (`oracle` now, and the course VM's fallback without KVM), `QemuProvider` (the course VM, once platform#6 confirms KVM), `ProcessProvider` (tests and quick local runs) | Create / destroy / inspect / list |
 | QEMU | `Virsh`, `DomainXml`, `CloudInitWriter` | Defines, starts, stops and deletes domains and their qcow2 overlays through `virsh` and generated domain XML (DECIDED). Writes the per-sandbox cloud-init seed. |
 | Lifecycle | `SandboxRegistry`, `StateStore` (`/var/lib/kubernetes-learning`), `SandboxSweep` | Creates and destroys sandboxes, never more than `Sandbox__MaxConcurrent`. After a restart it re-adopts the ones it knows and destroys the ones it has no record of (DECIDED). `SandboxSweep` looks every 30 s: it destroys sandboxes past `Sandbox__MaxLifetime`, the hard backstop, set above `api`'s `Session__MaxLifetime`, and retries a destroy that failed. libvirt (or Docker) is the source of truth; `StateStore` keeps only tokens and IP leases. |
 | Queue | `WorkQueueWorker`, `WorkQueueChannel` | The work queue above. |
@@ -454,7 +459,7 @@ sandbox/
 │   │   ├── Grpc/EnvironmentManagerService.cs      # the only "controller"
 │   │   ├── Relay/{HarnessRelay,HarnessWebSocketEndpoint}.cs
 │   │   ├── Providers/Qemu/{QemuProvider,Virsh,DomainXml,CloudInitWriter}.cs
-│   │   ├── Providers/Sysbox/SysboxProvider.cs     # the staging sandbox host now; the course VM's fallback without KVM
+│   │   ├── Providers/Sysbox/SysboxProvider.cs     # `oracle` now; the course VM's fallback without KVM
 │   │   ├── Providers/Process/ProcessProvider.cs   # tests and quick local runs: the harness as a plain process
 │   │   ├── Lifecycle/{SandboxRegistry,StateStore,Reconciler}.cs
 │   │   └── Queue/{ProvisionConsumer,TeardownConsumer}.cs
@@ -514,7 +519,8 @@ api/
 │   │   ├── Realtime/{SessionSocketEndpoint,SocketConnection,EventFanout,TopologyCache}.cs
 │   │   ├── Sessions/{SessionService,SessionRegistry,LiveSession,SessionStatuses,IdleReaper}.cs
 │   │   ├── Provisioning/{RabbitMqProvisioner,FakeProvisioner}.cs
-│   │   ├── Auth/NameOnlyAuthProvider.cs           # name only for now
+│   │   ├── Auth/{SignInSetup,ExternalSignIn,Accounts,AllowedEmails,AuthCookie,NameOnlyAuthProvider}.cs
+│   │   ├── Security/{SameOriginRule,SignInRateLimit,TrustedProxy}.cs
 │   │   ├── Persistence/{AppDbContext,EventStore}.cs
 │   │   ├── Persistence/Migrations/
 │   │   └── Formatting/{ApiErrors,ProtoJson,ProtoJsonInputFormatter,ProtoJsonOutputFormatter}.cs
@@ -598,12 +604,14 @@ platform/
 ```
 infra/
 ├── .github/workflows/
-│   ├── ci.yml                 # PRs: ansible-lint, syntax check on both inventories, gitleaks
-│   └── deploy-sandbox.yml     # each sandbox release → the staging sandbox host (infra#3)
-├── inventories/
-│   ├── staging/               # SSH aliases only: hetzner (the stack), oracle (the sandboxes)
-│   └── prod/                  # the course VM, once it arrives
-├── roles/                     # base, docker, sysbox, runner; later envmgr, tailscale, k3s, libvirt
+│   ├── ci.yml, pr.yml         # PRs: ansible-lint, syntax check, gitleaks; the PR checks
+│   ├── deploy-sandbox.yml     # each sandbox release → oracle (infra#3)
+│   ├── deploy-stack.yml       # each api or web image, chart or values change → hetzner (infra#15)
+│   └── check-secrets.yml      # checks that the deploy can read the parameters
+├── inventories/staging/       # the one environment, SSH aliases only: hetzner (the stack), oracle (the sandboxes)
+├── roles/                     # base, tailscale, k3s, stack, docker, sysbox, runner, envmgr; later libvirt
+├── stack/values.yaml          # the chart's values that aren't secret
+├── tailscale/policy.hujson    # the tailnet's access rules, pasted in by hand
 ├── site.yml                   # the one playbook, run by Filip from the Mac
 └── requirements.yml           # pinned collections
 ```
@@ -621,15 +629,15 @@ infra/
 - **Lint** (CALL): C# uses `.editorconfig` + `dotnet format --verify-no-changes` + `TreatWarningsAsErrors` + `AnalysisLevel=latest-recommended`. TS uses **Biome** for linting and formatting, checked in CI with `biome ci`, plus `tsc --noEmit`. Biome replaces ESLint (DECIDED by Filip) and Prettier (CALL, since Biome formats too). Proto uses `buf lint`. Canonical copies live in `platform/lint/`. Each repo commits its own copies, made by `lint/sync.sh`, which records the `platform` commit and the flags in the repo's `.lint-sync`. The reusable CI compares the copies against `platform` at that commit, so a hand edit fails but a newer `platform` change doesn't block the repo (platform#4). After a change to `lint/` merges, the update bot syncs the code repos (below). `docs` isn't synced and keeps its own `.editorconfig`.
 - **Architectures** (CALL): `envmgr`, the harness and `sbx` publish for **linux-x64 and linux-arm64**, and the node image and scenario images are multi-arch. The `api` and `web` images are multi-arch too. The qcow2 sandbox template is x64-only, for the course VM.
 - **Releases:** every merge to `main` in `api` or `web` publishes an image to GHCR, tagged with the commit SHA (platform#19). Every `feat` or `fix` merge to `sandbox` `main` publishes a release, versioned from the PR title like `contracts`: the `envmgr`, harness and `sbx` binaries and the `SandboxClient` package (DECIDED 2026-11-19, platform#20). `sandbox-template.yml` then builds a new sandbox template with the matching harness baked in. `contracts` publishes on every schema merge (§5). Nothing pulls from the internet at runtime (DECIDED).
-- **Self-hosted runners** (DECIDED, [ADR 0006](adr/0006-staging-and-infra-as-code.md), infra#7): one runner per server, the staging hosts now and the course VM later, as its own user, with one label per host, registered only to the private `infra` repo. Only the deploy workflows and `sandbox-template.yml`, which needs KVM, use them, and all start from `infra` because the code repos are public. Every other workflow stays on GitHub-hosted runners.
-- **Machine setup** (DECIDED, [ADR 0006](adr/0006-staging-and-infra-as-code.md)): one Ansible playbook in `infra`, run by Filip from the Mac, sets up every machine with our own roles: the base system, Docker and Sysbox and the runner now, and later `envmgr`, Tailscale, k3s and libvirt (infra#2, infra#4 to #7). The machines themselves aren't created by code. Packer in `sandbox/images/base/` builds the sandbox template. **Sandboxes themselves are not IaC:** envmgr's reconcile loop owns them, because per-session state files and a plan/apply cycle on every create would be slow and go stale whenever a VM is deleted outside the tool.
-- **Deploy** (DECIDED, [ADR 0003 §6](adr/0003-course-vm-hosting.md#6-deploys-decided)): a manual `workflow_dispatch` in the private `infra` repo takes the image SHAs to deploy, updates the stack on the VM, smoke-tests `/healthz`, and restores the previous version if the test fails (infra#8). Only Filip can start it. Each deploy records a deployment and its status on `api` and `web` through a GitHub App, so both repos show the commit running in `production` (infra#9). **Staging** gets every release on its own: each `sandbox` release deploys to the staging sandbox host (infra#3), and from Milestone 2 each `api` and `web` image, and each change to the chart, to the staging stack host ([ADR 0006](adr/0006-staging-and-infra-as-code.md)). The stack deploys with `helm upgrade --install --rollback-on-failure`, which rolls back on its own when a version never becomes ready (DECIDED, [ADR 0005 §6](adr/0005-stack-on-k3s-with-helm.md#6-deploys-decided-refines-adr-0003-6)). `envmgr` runs as a systemd unit.
+- **Self-hosted runners** (DECIDED, [ADR 0006](adr/0006-staging-and-infra-as-code.md), infra#7): one runner per server, as its own user, with one label per host, registered only to the private `infra` repo. Only the deploy workflows and `sandbox-template.yml`, which needs KVM, use them, and all start from `infra` because the code repos are public. Every other workflow stays on GitHub-hosted runners.
+- **Machine setup** (DECIDED, [ADR 0006](adr/0006-staging-and-infra-as-code.md)): one Ansible playbook in `infra`, run by Filip from the Mac, sets up every machine with our own roles: the base system, Tailscale, k3s, the stack's deploy, Docker and Sysbox, `envmgr` and the runner, and libvirt if the QEMU path starts (infra#2, infra#4 to #7). The machines themselves aren't created by code. Packer in `sandbox/images/base/` builds the sandbox template. **Sandboxes themselves are not IaC:** envmgr's reconcile loop owns them, because per-session state files and a plan/apply cycle on every create would be slow and go stale whenever a VM is deleted outside the tool.
+- **Deploy** (DECIDED, [ADR 0006](adr/0006-staging-and-infra-as-code.md)): every release deploys itself to the one environment, from the private `infra` repo. Each `api` or `web` image, each change to the chart and each change to `infra`'s `stack/values.yaml` goes to `hetzner` (infra#15), and each `sandbox` release to `oracle` (infra#3). Both workflows can also be started by hand with a version, for example to go back to an older one. The stack deploys with `helm upgrade --install --rollback-on-failure`, which rolls back on its own when a version never becomes ready (DECIDED, [ADR 0005 §6](adr/0005-stack-on-k3s-with-helm.md#6-deploys-decided-refines-adr-0003-6)), and the previous version also comes back if `/api/auth/methods` and `/login` don't answer on the live site afterwards. `envmgr` runs as a systemd unit, and its deploy goes back the same way. Recording each deploy on `api` and `web` through a GitHub App is planned (infra#9).
 - **Observability while testing** (CALL, platform#18): Prometheus, Grafana, Loki and a log collector on the VM, with no published port. Grafana is served through Traefik. Harness logs reach Loki through `envmgr`.
 - **Update bot** (DECIDED 2026-11-14, lint sync added 2026-11-15, platform#31): when `contracts` publishes, it notifies `sandbox`, `api` and `web` through a GitHub App token. Each runs `contracts-bump.yml` from `platform`: set the new version, build, test, and push `build: bump contracts to X.Y.Z` to `main` with the same App's token. When a change to `platform/lint/` merges, `platform` sends `lint-updated` with the commit to `contracts`, `sandbox`, `api` and `web`. Each runs `lint-sync.yml`: sync the copies at that commit, build, test, and push `chore: sync lint configs`, or nothing when no copy changed. The App is on the `main` ruleset bypass list in those four repos, so these updates need no PR. Its key is an organization secret available only to them and `platform`, and `platform` sends the event only from pushes to `main`, never from a PR. If the build fails, the bot opens a PR for that repo's owner instead. When `sandbox` releases, it notifies `api` the same way, and the bot pushes `build: bump sandbox-client to X.Y.Z` there (DECIDED 2026-12-19).
 - **Public repos** (DECIDED 2026-11-14, platform#27): all six repos are public; only `infra` and `.github-private` stay private. Every repo has secret scanning with push protection, Dependabot alerts and security updates, private vulnerability reporting and CodeQL default setup.
 - **Branching** (CALL): trunk-based, short-lived branches named in each issue's `Branch:` line, squash merge, Conventional Commit PR titles. A ruleset on `main` in every repo blocks force-pushes and deletion and requires a PR, a passing `pr-title` check on a branch that is up to date with `main`, and one approval from someone other than the author. `CODEOWNERS` requests Filip's review on every PR, `pr-assign.yml` assigns the author, and repo admins can bypass the ruleset.
 - **Config** is env vars only (DECIDED). For example, api uses `ConnectionStrings__Db`, `RabbitMq__Url`, `Llm__Provider`, `Llm__ApiKey`, `Session__IdleMinutes`, `Agent__TokenBudget`, `Agent__MaxConcurrentTurns`, `Sandbox__Mode=Real|Fake`, `Sandbox__FakeScript`. envmgr uses `Provider=Qemu|Sysbox|Process`, `Grpc__Listen`, `Harness__Listen`, `RabbitMq__Url`, `Libvirt__Uri`, `Qemu__TemplateImage`, `Qemu__StoragePool`, `Sandbox__Subnet`, `Sandbox__MaxConcurrent`, `StateDir`, `Sandbox__MaxLifetime`. The harness uses `Harness__Url`, `Harness__SandboxId`, `Harness__Token`.
-- **Tests** (DECIDED 2026-11-19): xUnit v3 for .NET, with `api`'s database tests on a real Postgres through Testcontainers, and Vitest for `web`. `dotnet-ci` and `node-ci` run them on every PR (platform#42). `sandbox`'s integration tests run `envmgr`, the harness and `SandboxClient` together on the process provider; real sandboxes are tested on the staging sandbox host. The tests start in Milestone 2 or 3, not Milestone 1 (DECIDED 2026-11-20; which of the two is OPEN until Milestone 2 is planned).
+- **Tests** (DECIDED 2026-11-19): xUnit v3 for .NET, with `api`'s database tests on a real Postgres through Testcontainers, and Vitest for `web`. `dotnet-ci` and `node-ci` run them on every PR (platform#42). `sandbox`'s integration tests run `envmgr`, the harness and `SandboxClient` together on the process provider; real sandboxes are tested on `oracle`. The tests start in Milestone 2 or 3, not Milestone 1 (DECIDED 2026-11-20; which of the two is OPEN until Milestone 2 is planned).
 
 ### Secrets
 
@@ -646,7 +654,7 @@ infra/
 | LLM API key, Grafana admin password | `api`, Grafana | Parameter Store |
 | AWS credentials | Filip's Mac | macOS Keychain through `aws-vault`; CI uses GitHub OIDC |
 
-- Everything lives in `eu-north-1`, the account's only region, under `/kubernetes-learning/test/` (the staging hosts) and `/kubernetes-learning/prod/` (the course VM).
+- Everything lives in `eu-north-1`, the account's only region, under `/kubernetes-learning/default/`. There is one set of values, for the one environment (DECIDED, 2026-12-19).
 - The VMs hold no AWS credentials except the backup upload key. The deploy workflows read parameters through GitHub OIDC (platform#45) and hand them to the stack, as Kubernetes Secrets under ADR 0005; Ansible writes the host services' env files, mode `0600` (infra#10).
 - Nothing is committed in plain text. Break-glass copies of what can't be regenerated stay in Filip's Keychain.
 - How the AWS account is set up (Builder ID with a passkey and no root user, `aws-vault` with Touch ID and MFA, the budget) is in `platform`'s README.
@@ -655,7 +663,7 @@ infra/
 
 | Person | Runs locally |
 |---|---|
-| Filip | No VMs on the Mac. OrbStack runs the dev Compose, and `envmgr` with the process provider runs the harness as a plain process, for quick runs. Real sandboxes run on staging: `oracle`, an arm64 Oracle Cloud VM, gets every `sandbox` release and runs the `SysboxProvider`. The QEMU path is tested later on `home-sbx`, a nested Ubuntu VM with KVM on a small home Proxmox server ([ADR 0006 §6](adr/0006-staging-and-infra-as-code.md#6-the-sysbox-sandboxes-move-to-oracle-decided-2026-12-08), sandbox#11). |
+| Filip | No VMs on the Mac. OrbStack runs the dev Compose, and `envmgr` with the process provider runs the harness as a plain process, for quick runs. Real sandboxes run on `oracle`, an arm64 Oracle Cloud VM, which gets every `sandbox` release and runs the `SysboxProvider`. The QEMU path is tested later on `home-sbx`, a nested Ubuntu VM with KVM on a small home Proxmox server ([ADR 0006 §6](adr/0006-staging-and-infra-as-code.md#6-the-sysbox-sandboxes-move-to-oracle-decided-2026-12-08), sandbox#11). |
 | Angela and Matea | Windows. `platform/dev` Compose runs Postgres, RabbitMQ and Caddy. `api` (`dotnet run`, port 5149) and `web` (`next dev`, port 3000) run on the host behind Caddy on `localhost:8080`, with the same routes as production. `api` runs with `Sandbox__Mode=Fake`: `FakeSandboxSession` plays a scripted cluster, picked with `Sandbox__FakeScript`, so no broker or sandbox is needed. |
 
 ---
@@ -683,28 +691,32 @@ The core works and can be demonstrated before any LLM work, because the product 
 1. **The official Kubernetes .NET client's AOT build has no watch support.** `KubernetesClient.Aot` omits `Watcher` and kubeconfig file loading (verified in the client's docs). Solved in sandbox#30: one `kubectl proxy` on a Unix socket only the harness can open, and one HTTP watch per kind through it, parsed with source-generated `System.Text.Json`. `kubectl get -w` was the plan, but it doesn't mark the end of its first list, so after a restart the harness would keep objects deleted meanwhile, and one process per kind used about three times the memory.
 2. **PTY in .NET.** There's no built-in API. Solved in sandbox#29 with `posix_openpt` and `posix_spawn` through P/Invoke, with a new session and a controlling terminal. **Never call `fork()` from a running .NET process.**
 3. **envmgr restarts break the `Connect` stream.** Flow 10 (reconnect, `SnapshotRequest`, fresh snapshot) has to work from Milestone 1, not as polish. Test it by restarting envmgr in the middle of a scenario.
-4. **Demo day depends on the course VM and on Tailscale.** Test from the venue beforehand and keep a phone hotspot as a backup.
+4. **Demo day depends on `hetzner`, `oracle` and the Tailscale link between them.** The browser only needs the internet. Test from the venue beforehand and keep a phone hotspot as a backup.
 5. **envmgr runs on the VM host and is the only thing a sandbox can reach.** Users get a real bash in the sandbox, so a bug in the harness endpoint is a host bug, on the same machine as the stack. Keep that endpoint tiny (token check, then frames).
-6. **Nested virtualization is unknown, twice.** Without `/dev/kvm` on the course VM (platform#6), sandboxes fall back to Sysbox node containers and a workstation container on the course VM, sharing its kernel with the stack ([ADR 0004 §4](adr/0004-node-machines-in-the-sandbox.md#4-without-kvm-decided-as-the-fallback)). Until then, the Sysbox path is tested on the staging sandbox host, `oracle`, and the QEMU path on `home-sbx`, a nested VM with KVM on a small home Proxmox server, one sandbox at a time. Nested VMs boot slower than on bare metal.
-7. **Tailscale start order.** Traefik listens only on the VM's Tailscale address, so whatever runs it must start after Tailscale, or the port binding fails at boot.
+6. **Nested virtualization is unknown, twice.** Without `/dev/kvm` on the course VM (platform#6), sandboxes fall back to Sysbox node containers and a workstation container on the course VM, sharing its kernel with the stack ([ADR 0004 §4](adr/0004-node-machines-in-the-sandbox.md#4-without-kvm-decided-as-the-fallback)). Until then, sandboxes run on the Sysbox path on `oracle`, and the QEMU path is tested on `home-sbx`, a nested VM with KVM on a small home Proxmox server, one sandbox at a time. Nested VMs boot slower than on bare metal.
+7. **Tailscale start order.** `envmgr`'s gRPC port and RabbitMQ's port for it listen on Tailscale addresses, so what runs them must start after Tailscale, or the port binding fails at boot.
 8. **GitHub Packages needs a token to install, even for public packages.** Each person gives the GitHub CLI `read:packages` once and exports `GITHUB_PACKAGES_TOKEN`, which the committed `nuget.config` and `.npmrc` read ([README → The contracts packages](README.md#the-contracts-packages)). CI passes `GITHUB_TOKEN` with `packages: read`, and each consuming repo is granted read access on both packages under **Manage Actions access**; a new consumer needs the same grant, or its restore fails with 403.
 9. **The repos are public.** Everything committed is public at once. Push protection blocks known token formats, but real `.env` files, keys and personal data must never be committed. Commits use Filip's noreply address and are signed.
-10. **Memory and CPU on the staging sandbox host.** `oracle`'s 12 GB and 2 cores cap how many sandboxes it holds, and CPU likely runs out first. Measure one sandbox there (sandbox#15) before trusting the 3–4 GB estimate.
+10. **Memory and CPU on the sandbox host.** `oracle`'s 12 GB and 2 cores cap how many sandboxes it holds, and CPU likely runs out first. Measure one sandbox there (sandbox#15) before trusting the 3–4 GB estimate.
 11. **RabbitMQ is one more service, and it can be down.** A message published while disconnected is lost, so `api` uses publisher confirms and returns "try again" when the broker can't be reached. Consumers must handle redeliveries. It also shares the VM with the stack and the sandboxes, so measure its memory.
 12. **Checks run real commands in every sandbox.** They run every few seconds, so each one must stay cheap.
 13. **Scenario reset only covers the scenario's namespaces.** Scenarios must keep their resources inside them. Anything else needs **Start over**.
-14. **Sysbox nodes with systemd, sshd and k3s are untried here.** Check them first, with the node image on the staging sandbox host (sandbox#12), before anything depends on them.
+14. **Sysbox nodes with systemd, sshd and k3s are untried here.** Check them first, with the node image on `oracle` (sandbox#12), before anything depends on them.
 15. **The app is public, so everything before sign-in is exposed.** Anyone on the internet reaches the login page, `web`'s static files, the provider callbacks and `api`'s auth endpoints. Everything else answers 401 without the cookie, only listed verified emails get an account, the sign-in routes allow 30 requests a minute per address, and Dependabot keeps the packages current. If a sign-in check fails, `infra`'s `k3s_app_public: false` puts the site back on the Tailscale address until it's fixed.
 
 ---
 
 ## 11. Open questions
 
-Carried from the brief: LLM provider + token budget · auth mechanism beyond Milestone 1's name-only sign-in (a light one is enough, since the stack is reachable only over Tailscale) · egress policy (deferred with BYO; MVP sandboxes are fully offline).
+Carried from the brief: LLM provider + token budget · egress policy (deferred with BYO; MVP sandboxes are fully offline).
 
 Resolved by [ADR 0003](adr/0003-course-vm-hosting.md): hosting (one course-provided VM) · the network (Tailscale) · the HTTPS name (our domain, DNS-01) · VM image tooling (Packer with the QEMU builder, CALL).
 
 Resolved by [ADR 0005](adr/0005-stack-on-k3s-with-helm.md): the deploy format (a Helm chart on single-node k3s).
+
+Resolved by [ADR 0006](adr/0006-staging-and-infra-as-code.md): the environments (one, with automatic deploys, 2026-12-19).
+
+Resolved by [ADR 0007](adr/0007-public-app-with-provider-sign-in.md): sign-in (GitHub and Google, listed emails only) · who can reach the app (anyone on the internet, up to the login page).
 
 Resolved by [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md): the final demo date (by June 2027).
 

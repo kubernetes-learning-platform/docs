@@ -22,7 +22,7 @@ One-liner: *an AI tutor combined with a live Kubernetes lab, where every explana
 
 ### Context
 - University team project (generic team-project course). The deadline is far off, but the team wants to build ASAP. **DECIDED**
-- **Demo/presentation only.** Not public, single-host deployment on one team member's PC. **DECIDED** *(Superseded by ADR 0003: still demo-only and not public, on one course-provided VM reached over Tailscale.)*
+- **Demo/presentation only.** Not public, single-host deployment on one team member's PC. **DECIDED** *(Superseded by ADR 0003: still demo-only and not public, on one course-provided VM reached over Tailscale. Then by ADR 0006 and [ADR 0007](adr/0007-public-app-with-provider-sign-in.md): on two of Filip's machines, and public behind GitHub and Google sign-in.)*
 
 ### Scope
 - **Kubernetes only.** **DECIDED**

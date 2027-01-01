@@ -2,7 +2,7 @@
 
 The plan for replacing name-only sign-in on the deployed sites with GitHub and Google sign-in, limited to a list of emails, and for opening the app to the internet. It covers who can sign in, how logins map to accounts, the sign-in flow, which endpoints stay open, the login page, the hosting changes and the work split. The issues come from this plan in a separate step. Once they exist, they are the source of truth and this plan is history.
 
-**Status:** brainstormed with Filip and approved on 2026-12-12. Planned for Milestone 2, before real sandboxes sit behind the app. Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**.
+**Status:** brainstormed with Filip and approved on 2026-12-12, built in Milestone 2 (api#22, api#23, web#19), and public since 2026-12-20 ([ADR 0007](../adr/0007-public-app-with-provider-sign-in.md)). **Revised** 2027-01-01 to match the code: accounts (§6), how long a sign-in lasts, the proxy headers and the rate limit (§7), the same-origin rule (§8), the secrets and OAuth apps (§5, §11) and what was left to the builder (§13). Since 2026-12-19 there is one environment ([ADR 0006](../adr/0006-staging-and-infra-as-code.md)), so "staging" below is that environment and "prod" is history. Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**.
 
 **Inputs:** [ADR 0003](../adr/0003-course-vm-hosting.md) §2, [ADR 0005](../adr/0005-stack-on-k3s-with-helm.md) §3, §4 and §6, [ADR 0006](../adr/0006-staging-and-infra-as-code.md), [ARCHITECTURE](../ARCHITECTURE.md) §4.1 **Sign-in** and §10 risk 15, [DESIGN](../DESIGN.md), and `api`'s and `web`'s sign-in code on 2026-12-12.
 
@@ -68,7 +68,7 @@ A doesn't need the app to be public. The provider sends the browser back to us, 
 
 ## 5. Who can sign in
 
-- **The list** is a set of emails in `api`'s config, `Auth__AllowedEmails`, comma-separated (CALL). It's personal data, so it lives only in Parameter Store under each environment's prefix, never in a repo (CALL). The deploy hands it to `api` as a Secret, like the other values (ADR 0005 §6).
+- **The list** is a set of emails in `api`'s config, `Auth__AllowedEmails`, comma-separated (CALL). It's personal data, so it lives only in Parameter Store, under `/kubernetes-learning/default/`, never in a repo (CALL). The deploy hands it to `api` as a Secret, like the other values (ADR 0005 §6).
 - **Matching** is case-insensitive after trimming, with no other normalising: no dropped dots or `+` tags (CALL).
 - **Verified only.** An email counts only if the provider says it's verified (CALL):
   - **Google:** the `email` claim, with `email_verified` true.
@@ -82,7 +82,7 @@ Today `users` holds `auth_provider` and `auth_subject` with UNIQUE (`auth_provid
 
 ```
 users        (id, display_name, email, created_at)
-             UNIQUE (lower(email)) WHERE email IS NOT NULL
+             UNIQUE (email), stored in lower case
 user_logins  (provider, subject, user_id → users.id, created_at)
              PRIMARY KEY (provider, subject)
 ```
@@ -92,8 +92,8 @@ user_logins  (provider, subject, user_id → users.id, created_at)
   1. a `user_logins` row for (`provider`, `subject`) → that user
   2. else a user whose `email` is the allowed email → link a new `user_logins` row to it
   3. else create the user with that email and link the login
-  - Each step is safe to run twice at once, like today's upsert.
-- `users.email` is updated to the allowed email matched at each sign-in (CALL).
+  - One sign-in runs at a time, under a Postgres advisory lock, so two at once get the same account.
+- **When a login's address changes** to another listed one, it keeps its account, and `users.email` changes with it. If another account already has that address, the login moves to that account (CALL).
 - **`display_name`:** set at the first sign-in from the provider's name, falling back to the GitHub login or the email's local part, then trimmed to 40 characters (CALL).
 - **Name-only accounts** keep `email` null and a `name` login. They exist only in local dev.
 - **Migration:** one EF migration moves each existing `users` row's (`auth_provider`, `auth_subject`) into `user_logins` and drops the two columns. Nothing is deployed yet, so only local databases carry data.
@@ -112,10 +112,11 @@ user_logins  (provider, subject, user_id → users.id, created_at)
 | `GET /api/auth/me` | Signed in | Unchanged: `User` or 401 |
 
 - **Packages:** `Microsoft.AspNetCore.Authentication.Google` (Microsoft's) and `AspNet.Security.OAuth.GitHub` (aspnet-contrib, 10.x for .NET 10) (CALL).
-- **The cookie** stays `kubelab_auth`: `HttpOnly`, `SameSite=Lax`, `Secure` outside dev, 7-day sliding, Data Protection keys in Postgres. It holds our user ID, display name and the allowed email, and nothing from the provider (no tokens) (CALL).
+- **The cookie** stays `kubelab_auth`: `HttpOnly`, `SameSite=Lax`, `Secure` outside dev, Data Protection keys in Postgres. It holds our user ID, display name and the allowed email, and nothing from the provider (no tokens) (CALL).
+- **How long a sign-in lasts** (DECIDED by Filip): the cookie has a sliding expiry of 7 days, and stops working 14 days after the sign-in however much it's used. Then you sign in again. The cookie keeps the time of the sign-in in its own properties, because renewing it resets its issue date.
 - **Errors** are `not_allowed` (signed in with the provider, email not on the list) and `failed` (the provider refused, the user cancelled, or the state check failed). The login page shows one line for each.
-- **Behind a proxy:** the return address the provider gets is built from the request. Behind Traefik (or Caddy in dev), `api` must read `X-Forwarded-Proto` and `X-Forwarded-Host` from the proxy only, or it builds an `http://` address that the provider rejects. `api` uses the forwarded-headers middleware with the proxy as the only trusted source (CALL; which addresses to trust is the builder's).
-- **Rate limit:** the sign-in start and callbacks get a per-client-address limit, using the forwarded address (CALL; the numbers are the builder's).
+- **Behind a proxy:** the return address the provider gets is built from the request. Behind Traefik (or Caddy in dev), `api` must read `X-Forwarded-Proto` from the proxy only, or it builds an `http://` address that the provider rejects. `api` takes `X-Forwarded-Proto` and `X-Forwarded-For` only from its own machine and from the networks in `Proxy__TrustedNetworks` (CALL). It never reads `X-Forwarded-Host`, because Traefik and Caddy keep the real `Host`.
+- **Rate limit:** 30 requests a minute per client address, using the forwarded address (CALL). The sign-in start and the callbacks count together, so that's about 15 sign-ins. The minute is a fixed window, and an IPv6 client counts by its /64 network. Over the limit, the answer is 429 with `Retry-After`. Nothing else in `api` has this limit.
 
 ## 8. Everything else is closed
 
@@ -123,7 +124,7 @@ user_logins  (provider, subject, user_id → users.id, created_at)
 - **`/healthz`** stays open for Kubernetes' readiness probe, and Traefik still doesn't route it from outside (ADR 0005 routes only `/`, `/api` and `/ws`).
 - **The list on every request.** The cookie's validation step checks the email in the cookie against the current list and signs the user out if it's gone, so removing someone takes effect at their next request, after the redeploy that changes the list. It reads only the cookie and the in-memory list, with no database query (CALL). Name-only cookies skip it, since they only exist in Development.
 - **The socket** answers 401 before the WebSocket upgrade when there's no valid cookie, instead of accepting and then closing. The `Origin` check and the owner check stay, after it.
-- **Cross-site requests:** `SameSite=Lax` keeps the cookie off cross-site `POST` and `DELETE` requests, and the socket checks `Origin`, so there are no CSRF tokens (CALL).
+- **Changes come from the app's own address** (the same-origin rule, CALL). Any request except `GET`, `HEAD` and `OPTIONS` whose `Origin` isn't this host gets 403, before sign-in is checked, and so does a socket upgrade. `SameSite=Lax` already keeps the cookie off `POST` and `DELETE` requests from other sites, but browsers count everything under our domain as one site, so another site there would get through. A request with no `Origin` passes, because browsers always send one with a change from another site. So there are no CSRF tokens. There's no CORS policy either: the app and `api` share one address, and a policy would only let other sites in.
 - **Startup checks.** Outside Development, `api` refuses to start if name-only sign-in is configured, if no OAuth provider is configured, or if the list is empty (CALL).
 
 ## 9. `web`
@@ -135,7 +136,7 @@ user_logins  (provider, subject, user_id → users.id, created_at)
 
 ## 10. Opening the app to the internet
 
-ADR 0003 §2 ("no port is open to the internet") and ADR 0005 §4 ("only the Tailscale address serves the app") are revised by a new ADR 0007 written from this plan.
+ADR 0003 §2 ("no port is open to the internet") and ADR 0005 §4 ("only the Tailscale address serves the app") are revised by [ADR 0007](../adr/0007-public-app-with-provider-sign-in.md). The site opened on 2026-12-20, after the sign-in checks in the [Milestone 2 plan](milestone-2.md) §9 (infra#16).
 
 - **Staging (Hetzner):** Traefik's 80 and 443 bind to the public address instead of the Tailscale one, and `ufw` allows both from anywhere. Port 80 only redirects to 443 (CALL). The k3s API, the kubelet, Postgres, RabbitMQ and Grafana stay closed, and SSH stays as it is.
 - **The DNS record** points at the public address instead of the Tailscale one, and stays DNS-only, not proxied through Cloudflare (CALL, 2026-12-12). Certificates still come through DNS-01 (ADR 0005 §3), so nothing changes there. Proxying would hide the address and absorb floods, but the address is no secret (SSH already answers on it), hiding it would also mean limiting 443 to Cloudflare's ranges, and Cloudflare would end TLS and carry the socket. Not worth it for a handful of listed users.
@@ -148,13 +149,14 @@ ADR 0003 §2 ("no port is open to the internet") and ADR 0005 §4 ("only the Tai
 
 | Setting | Where |
 |---|---|
-| `Auth__Methods` (`name`, or `github,google`) | Helm values per environment; `name` in local dev (CALL) |
-| `Auth__AllowedEmails` | Parameter Store, per environment, as a Secret |
-| `Auth__GitHub__ClientId`, `Auth__GitHub__ClientSecret` | Parameter Store, per environment, as a Secret |
-| `Auth__Google__ClientId`, `Auth__Google__ClientSecret` | Parameter Store, per environment, as a Secret |
+| `Auth__Methods` (`name`, or `github,google`) | `infra`'s `stack/values.yaml`; `name` in local dev when it isn't set (CALL) |
+| `Proxy__TrustedNetworks` | The Helm chart |
+| `Auth__AllowedEmails` | Parameter Store, as a Secret |
+| `Auth__GitHub__ClientId`, `Auth__GitHub__ClientSecret` | Parameter Store, as a Secret |
+| `Auth__Google__ClientId`, `Auth__Google__ClientSecret` | Parameter Store, as a Secret |
 
-- **One OAuth app per provider per environment** (CALL): a GitHub OAuth App owned by the `kubernetes-learning-platform` org, and a Google OAuth client in a Google Cloud project of Filip's, each with that environment's return address. Google's consent screen asks only for `openid`, `email` and `profile`.
-- **Testing the flow locally** is optional: a dev GitHub OAuth App whose return address is `http://localhost:8080/api/auth/callback/github`, with its values in an uncommitted local env file. The default stays name-only.
+- **One OAuth app per provider** (DECIDED by Filip, 2026-12-19): a GitHub OAuth App owned by the `kubernetes-learning-platform` org, and a Google OAuth client in a Google Cloud project of Filip's. Each returns to the deployed site and to `localhost:8080`. Google's consent screen asks only for `openid`, `email` and `profile`.
+- **Testing the flow locally** is optional: the same apps, with their values in an uncommitted local env file. The default stays name-only.
 
 ## 12. Work split
 
@@ -174,7 +176,9 @@ A proposal; Filip assigns the issues.
 
 ## 13. Left to the builder
 
-- How the external-login handlers hand over to the shared sign-in step (their events, or a short-lived external cookie and a completion endpoint), as long as there's one code path for both providers and the cookie holds only what §7 lists.
-- Which proxy addresses `api` trusts for forwarded headers, and the rate limit's numbers.
-- The exact shape of `AuthMethods` (a list of strings or an enum).
-- Whether the GitHub handler fetches emails itself or `api` calls GitHub's emails API in the shared step.
+Settled in the code:
+
+- **The hand-over** uses the external-login handlers' own events, with one shared step for both providers (`ExternalSignIn`).
+- **The trusted proxies and the rate limit's numbers** are in §7.
+- **`AuthMethods`** is a list of `AuthMethod` enum values.
+- **GitHub's emails:** `api` calls GitHub's emails API itself, because the GitHub package takes the profile's address without checking that it's verified.

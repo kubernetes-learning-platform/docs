@@ -1,6 +1,7 @@
 # ADR 0006: Staging on two hosts, set up with Ansible from a private infra repo
 
-- **Status:** Accepted · 2026-11-21 · **DECIDED** by Filip: a staging environment with automatic deploys on two of his machines, prod by hand on the course VM, one self-hosted runner per server, and one Ansible playbook with our own roles in a private `infra` repo. Planned in the [staging plan](../plans/staging-and-infra.md). **Revised** 2026-12-08, **DECIDED** by Filip: the Sysbox sandboxes move from `home-sbx` to `oracle`, an Oracle Cloud VM, and `home-sbx` comes back only for the QEMU path (§6). §2, §3, the consequences and the labels below are updated for it.
+- **Status:** Accepted · 2026-11-21 · **DECIDED** by Filip: a staging environment with automatic deploys on two of his machines, prod by hand on the course VM, one self-hosted runner per server, and one Ansible playbook with our own roles in a private `infra` repo. Planned in the [staging plan](../plans/staging-and-infra.md). **Revised** 2026-12-08, **DECIDED** by Filip: the Sysbox sandboxes move from `home-sbx` to `oracle`, an Oracle Cloud VM, and `home-sbx` comes back only for the QEMU path (§6). §2, §3, the consequences and the labels below are updated for it. **Revised** 2026-12-19, **DECIDED** by Filip: there is **one environment**, `hetzner` for the stack and `oracle` for the sandboxes, with no staging or prod. Every release deploys itself there. The manual prod deploy, the prod inventory and the freeze before the demo are dropped, and if the course VM arrives, the environment moves to it. The text below keeps its wording: read "staging" as the one environment, and what it says about prod as history.
+- **Changed by:** [ADR 0007](0007-public-app-with-provider-sign-in.md), 2026-12-12: the app is public, so §2's "reached only over the tailnet" no longer holds for it.
 - **Changes:** [ADR 0003](0003-course-vm-hosting.md) §6, which had only prod and a private deploy repo, and §7, "no infrastructure code". [ADR 0004](0004-node-machines-in-the-sandbox.md) §5, where one Hetzner test VM ran the Sysbox path and the home server's nested VM only the QEMU path.
 - **Refines:** [ADR 0005](0005-stack-on-k3s-with-helm.md): "the private deploy repo" is `infra`, and §8's check 3 moves to the staging sandbox host.
 
@@ -96,6 +97,7 @@ Every VM we can reach over SSH gets its setup from one Ansible playbook: the sta
 | The staging sandbox host | `home-sbx` for both paths (DECIDED, 2026-11-21) | `oracle` for the Sysbox path, `home-sbx` only for QEMU (DECIDED, 2026-12-08) |
 | When Hetzner runs out of memory | The hosts swap (DECIDED, 2026-11-21) | `oracle` joins as a k3s agent and takes Postgres and RabbitMQ (CALL, 2026-12-09) |
 | Environments | Prod only (DECIDED, ADR 0003 §6) | Staging with automatic deploys, prod by hand (DECIDED) |
+| Environments, revised | Staging with automatic deploys, prod by hand (DECIDED, 2026-11-21) | One environment on `hetzner` and `oracle`, with automatic deploys (DECIDED, 2026-12-19) |
 | The deploy repo | A private deploy repo (DECIDED, ADR 0003 §6) | The private `infra` repo (DECIDED) |
 | Self-hosted runners | One, on the course VM (DECIDED, ADR 0003 §6) | One per server, registered only to `infra` (DECIDED) |
 
@@ -113,9 +115,9 @@ Every VM we can reach over SSH gets its setup from one Ansible playbook: the sta
 
 ## Still OPEN
 
-- When the freeze before the demo starts.
-- Which tailnet the staging hosts join, and how Angela and Matea reach staging (Milestone 2).
 - Whether staging runs the tests once they exist (Milestone 2 or 3).
 - Where the qcow2 sandbox template is built (sandbox#18): on a self-hosted runner with KVM, or on GitHub-hosted runners if they give Packer KVM.
 - Whether Sysbox runs on `oracle`'s 7.0 kernel, or the host moves to the generic 6.8 kernel (checked in sandbox#11).
 - How many sandboxes `oracle` holds at once, from sandbox#15's measurement.
+
+Settled by the 2026-12-19 revision and [ADR 0007](0007-public-app-with-provider-sign-in.md): there is no freeze, and the team opens the public site, so nobody else has to join the tailnet.

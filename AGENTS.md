@@ -30,7 +30,7 @@ docs/
 ├── FEATURES.md
 ├── DESIGN.md
 ├── PROJECT-BRIEF.md
-├── adr/                    # 0001 harness transport, 0002 learner-driven scenarios, 0003 course VM hosting, 0004 node machines, 0005 stack on k3s, 0006 staging and infra
+├── adr/                    # 0001 harness transport, 0002 learner-driven scenarios, 0003 course VM hosting, 0004 node machines, 0005 stack on k3s, 0006 staging and infra, 0007 public app with sign-in
 ├── plans/                  # plans for upcoming work, e.g. milestone-1.md, staging-and-infra.md
 ├── assets/diagrams/        # generate.py + <sheet>-{light,dark}.svg
 ├── assets/design/          # copies of the design's screens and stylesheet, never edited here

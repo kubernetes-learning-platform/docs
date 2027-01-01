@@ -2,7 +2,7 @@
 
 The plan for the second implementation milestone: what it builds in each repo, the order of work, the issues, and when it's done. It also re-cuts the drafts of Milestones 3 to 5 and records the pace check that was postponed on 2026-12-09. The issues come from this plan in a separate step, and the GitHub milestone is named **Milestone 2**. Once the issues exist, they are the source of truth and this plan is history.
 
-**Status:** brainstormed with Filip on 2026-12-17. Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**.
+**Status:** brainstormed with Filip on 2026-12-17. Labels follow the docs rules: **DECIDED**, **DEFAULT**, **OPEN**, **CALL**. **Changed on 2026-12-19, DECIDED** by Filip: there is one environment and no prod ([ADR 0006](../adr/0006-staging-and-infra-as-code.md)), so "staging" below is that environment. Its secrets are under `/kubernetes-learning/default/`, not the `test` and `prod` paths in §9, and one pair of OAuth apps serves both the site and local development.
 
 **Inputs:** [ARCHITECTURE](../ARCHITECTURE.md) §9's draft, [ADR 0002](../adr/0002-learner-driven-scenarios-and-scale-target.md) §6 and §8, [ADR 0005](../adr/0005-stack-on-k3s-with-helm.md), [ADR 0006](../adr/0006-staging-and-infra-as-code.md), the [sign-in plan](sign-in.md), the [staging plan](staging-and-infra.md), the [Milestone 1 plan](milestone-1.md), the [frontend ideas](frontend-ideas.md), contracts `v0.1.1`, and the code in `sandbox`, `api` and `web` on 2026-12-17.
 

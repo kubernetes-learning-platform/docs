@@ -59,7 +59,7 @@ Nothing happens until you answer.
 **How it works:**
 - The **harness**, a small program inside the sandbox, **watches** the Kubernetes API (nodes, pods, deployments, replicasets, services, endpoints, ingresses, events) and Docker events. More kinds get added as scenarios need them.
 - It keeps a normalized **graph model** of entities and edges ("owns", "runs on", "routes to"). It sends a full **snapshot** first, then only **diffs**, each with a revision number.
-- Path: harness → **WebSocket** on an isolated sandbox network → envmgr → gRPC stream → api, all on the course VM → WebSocket over **Tailscale** → browser.
+- Path: harness → **WebSocket** on an isolated sandbox network → envmgr → gRPC stream over **Tailscale** → api → WebSocket → browser.
 - If envmgr restarts, the lab shows "reconnecting", and the graph reloads from a fresh snapshot once the link is back.
 - **React Flow** draws it, and **elkjs** computes the layout.
 - **Key principle:** the graph is drawn *only* from real cluster state, with the helper on or off, never from what the helper *says*. If it claims "it worked" while a pod is crashing, the screen shows the crash.
@@ -148,13 +148,13 @@ Nothing happens until you answer.
 - **No secrets in the sandbox.** Keys stay in api. The sandbox only gets its own one-time token.
 - **No root on the workstation.** You have no sudo and no Docker access on the sandbox VM, and root only inside the nodes, where Sysbox maps it to an unprivileged user. The harness runs as its own user, and only it can read its token ([ADR 0004 §3](adr/0004-node-machines-in-the-sandbox.md#3-who-can-do-what-inside-the-sandbox-decided)).
 - **MVP sandboxes are fully offline.**
-- **Nothing is public.** The whole app is only reachable over Tailscale.
+- **Only the app is public, and only listed people get in.** Past the login page, every request to `api` needs a sign-in, and `api` and envmgr talk over Tailscale ([ADR 0007](adr/0007-public-app-with-provider-sign-in.md)).
 
 ## 15. Where it runs (invisible)
-- **One course-provided VM** (16 vCPU, 32 GB) runs `web`, `api`, Postgres and RabbitMQ as a Helm chart on single-node k3s, plus envmgr and the sandboxes.
-- **Tailscale** connects it to the demo laptop and the team's devices. No port is open to the internet.
+- **One environment on two machines.** `hetzner` runs `web`, `api`, Postgres and RabbitMQ as a Helm chart on single-node k3s. `oracle` runs envmgr and the sandboxes. Every release deploys itself, and if the course-provided VM arrives, all of it moves there.
+- **Tailscale** connects the two machines. Only the app's web ports and SSH are open to the internet.
 - Traefik serves the app on our own domain with a real certificate, obtained through the DNS-01 challenge.
-- See [ADR 0003](adr/0003-course-vm-hosting.md) and [ADR 0005](adr/0005-stack-on-k3s-with-helm.md).
+- See [ADR 0003](adr/0003-course-vm-hosting.md), [ADR 0005](adr/0005-stack-on-k3s-with-helm.md), [ADR 0006](adr/0006-staging-and-infra-as-code.md) and [ADR 0007](adr/0007-public-app-with-provider-sign-in.md).
 
 ## 16. Built for 30 at once (invisible)
 - The design target is **30 concurrent sandboxes**, though only what the demo needs gets provisioned. See [ADR 0002](adr/0002-learner-driven-scenarios-and-scale-target.md).
